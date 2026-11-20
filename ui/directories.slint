@@ -1,0 +1,62 @@
+
+import { ScrollView, VerticalBox, GroupBox, HorizontalBox, LineEdit, Button, SpinBox } from "std-widgets.slint";
+import { Hint } from "components/hint.slint";
+import { Theme } from "theme.slint";
+
+export global DirectoriesState {
+    in-out property <int> max-size-mb: 256;
+    in-out property <string> download-dir;
+
+    callback browse-download-dir();
+    callback changed();
+}
+
+export component DirectoriesPage inherits Rectangle {
+    ScrollView {
+        VerticalBox {
+            GroupBox {
+                title: @tr("Storage");
+
+                VerticalBox {
+                    HorizontalBox {
+                        Text {
+                            text: @tr("Download folder");
+                            vertical-alignment: center;
+                        }
+                        LineEdit {
+                            text: DirectoriesState.download-dir;
+                            read-only: true;
+                            horizontal-stretch: 1;
+                        }
+                        Button {
+                            text: @tr("Browse…");
+                            icon: Theme.is-dark-theme ? @image-url("images/folder-search-2.svg") : @image-url("images/light/folder-search-2.svg");
+                            clicked => { DirectoriesState.browse-download-dir(); }
+                        }
+                    }
+                    HorizontalBox {
+                        alignment: start;
+                        Text {
+                            text: @tr("Keep downloads under");
+                            vertical-alignment: center;
+                        }
+                        SpinBox {
+                            value <=> DirectoriesState.max-size-mb;
+                            minimum: 0;
+                            maximum: 1048576;
+                            edited(v) => { DirectoriesState.changed(); }
+                        }
+                        Text {
+                            text: @tr("MB (0 = no limit)");
+                            vertical-alignment: center;
+                        }
+                    }
+                    Hint {
+                        text: @tr("Past the limit, the oldest downloads are deleted. Favorites and files you added yourself are never touched.");
+                    }
+                }
+            }
+
+        }
+    }
+}

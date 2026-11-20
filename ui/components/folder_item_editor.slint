@@ -1,0 +1,9 @@
+
+import { HorizontalBox } from "std-widgets.slint";
+export component FolderItemEditor inherits HorizontalBox {
+    in property <int> idx;
+    in-out property <string> directory;
+
+    callback browse-directory();
+    callback remove-directory();
+}
