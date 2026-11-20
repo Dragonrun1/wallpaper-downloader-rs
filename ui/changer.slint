@@ -10,6 +10,7 @@ import {
     VerticalBox,
     ScrollView,
 } from "std-widgets.slint";
+import { Theme } from "./theme.slint";
 
 export struct ScreenInfo {
     name: string,
@@ -162,7 +163,7 @@ export component ChangerPage inherits Rectangle {
             }
 
             GroupBox {
-                title: @tr("Wallpaper directories");
+                title: @tr("Wallpaper Directories");
 
                 VerticalBox {
                     if root.directories.length == 0: Text {
@@ -177,16 +178,19 @@ export component ChangerPage inherits Rectangle {
 
                         Button {
                             text: @tr("Browse…");
+                            icon: Theme.is-dark-theme ? @image-url("images/folder-search-2.svg") : @image-url("images/light/folder-search-2.svg");
                             clicked => { root.browse-directory(i); }
                         }
 
                         Button {
                             text: @tr("Remove");
+                            icon: Theme.is-dark-theme ? @image-url("images/folder-x.svg") : @image-url("images/light/folder-x.svg");
                             clicked => { root.remove-directory(i); }
                         }
                     }
                     Button {
                         text: @tr("Add directory…");
+                        icon: Theme.is-dark-theme ? @image-url("images/folder-plus.svg") : @image-url("images/light/folder-plus.svg");
                         clicked => { root.add-directory(); }
                     }
                 }
@@ -209,6 +213,7 @@ export component ChangerPage inherits Rectangle {
                     }
                     HorizontalBox {
                         alignment: start;
+
                         Button {
                             text: @tr("Change Now");
                             clicked => { root.change-now(); }

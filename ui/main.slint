@@ -6,15 +6,15 @@ export { ProvidersState, ProviderCard, TargetSize } from "providers.slint";
 export { GalleryItem, WallpapersState } from "wallpapers.slint";
 export { ScreenInfo } from "changer.slint";
 
-component SettingsPage inherits Rectangle {
+component GeneralPage inherits Rectangle {
     Text {
-        text: "Settings";
+        text: "General";
     }
 }
 
-component DownloadsPage inherits Rectangle {
+component DirectoriesPage inherits Rectangle {
     Text {
-        text: "Downloads";
+        text: "Directories";
     }
 }
 
@@ -69,15 +69,15 @@ export component MainWindow inherits Window {
         current-index <=> root.current-tab;
 
         Tab {
-            title: @tr("Providers");
+            title: @tr("General");
 
-            ProvidersPage { }
+            GeneralPage { }
         }
 
         Tab {
-            title: @tr("Settings");
+            title: @tr("Providers");
 
-            SettingsPage { }
+            ProvidersPage { }
         }
 
         Tab {
@@ -108,9 +108,9 @@ export component MainWindow inherits Window {
         }
 
         Tab {
-            title: @tr("Downloads");
+            title: @tr("Directories");
 
-            DownloadsPage { }
+            DirectoriesPage { }
         }
 
         Tab {

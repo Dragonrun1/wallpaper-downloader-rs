@@ -1,5 +1,7 @@
 import { Button, CheckBox, ComboBox, GroupBox, HorizontalBox, LineEdit, ScrollView, SpinBox, Switch, VerticalBox } from "std-widgets.slint";
 import { Theme } from "./theme.slint";
+import { Hint } from "components/hint.slint";
+import { StringListEditor } from "components/string_list_editor.slint";
 
 export struct TargetSize {
     width: int,
@@ -62,61 +64,6 @@ export global ProvidersState {
     callback remove-keyword(int);
     callback remove-target(int);
     callback reset-targets();
-}
-
-component Hint inherits Text {
-    font-size: 11px;
-    opacity: 0.7;
-    wrap: word-wrap;
-}
-
-// A list of strings with a remove button per row and an input to add more.
-component StringListEditor inherits VerticalLayout {
-    in property <[string]> items;
-    in property <string> placeholder;
-    callback added(string);
-    callback removed(int);
-
-    spacing: 6px;
-
-    for item[i] in root.items : HorizontalLayout {
-        spacing: 6px;
-        Text {
-            text: item;
-            vertical-alignment: center;
-            overflow: elide;
-            horizontal-stretch: 1;
-        }
-        Button {
-            text: @tr("Remove");
-            icon: Theme.is-dark-theme ? @image-url("images/square-x.svg") : @image-url("images/light/square-x.svg");
-            clicked => { root.removed(i); }
-        }
-    }
-    HorizontalLayout {
-        spacing: 6px;
-        input := LineEdit {
-            placeholder-text: root.placeholder;
-            horizontal-stretch: 1;
-            accepted(text) => {
-                root.added(text);
-                self.text = "";
-            }
-        }
-        Button {
-            text: @tr("Add");
-            enabled: input.text != "";
-            icon: input.text == ""
-                ? @image-url("images/dimmed/square-plus.svg")
-                : Theme.is-dark-theme
-                    ? @image-url("images/square-plus.svg")
-                    : @image-url("images/light/square-plus.svg");
-            clicked => {
-                root.added(input.text);
-                input.text = "";
-            }
-        }
-    }
 }
 
 component ProviderCardView inherits VerticalLayout {

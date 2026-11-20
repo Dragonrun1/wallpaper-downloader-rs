@@ -115,8 +115,8 @@ pub enum KeyUse {
     Required,
 }
 
-/// Which settings a provider actually uses. The Providers tab reads this to
-/// decide which controls to show.
+/// Which settings a provider actually uses.
+/// The Providers tab reads this to decide which controls to show.
 #[derive(Debug, Clone, Copy)]
 pub struct Capabilities {
     pub sorts: &'static [Sort],
@@ -302,13 +302,14 @@ pub struct ProviderSettings {
 #[serde(default)]
 pub struct ProvidersConfig {
     pub download_dir: String,
-    /// The app's own downloads may use at most this many MB; the oldest
-    /// non-favorites are deleted past that. 0 means unlimited.
+    /// The app's own downloads may use at most this many megabyte;
+    /// the oldest non-favorites are deleted past that.
+    /// 0 means unlimited.
     pub max_folder_size_mb: u64,
     pub schedule: ScheduleConfig,
     pub resolution: ResolutionFilter,
-    /// Shared by every provider that supports searching. One is picked at
-    /// random for each run; empty means no keyword.
+    /// Shared by every provider that supports searching.
+    /// One is picked at random for each run; empty means no keyword.
     pub keywords: Vec<String>,
     /// Images with a tag containing any of these (case-insensitive) are skipped.
     pub forbidden_tags: Vec<String>,
