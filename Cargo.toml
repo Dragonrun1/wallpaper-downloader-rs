@@ -39,7 +39,12 @@ image = {
 }
 
 [build-dependencies]
-slint-build = "1.18.1"
+slint-build = "1.19.0"
+
+[profile.dev]
+incremental = true
+lto = false
+opt-level = 0
 
 [profile.release]
 codegen-units = 1
