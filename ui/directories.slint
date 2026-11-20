@@ -1,7 +1,15 @@
-
-import { ScrollView, VerticalBox, GroupBox, HorizontalBox, LineEdit, Button, SpinBox } from "std-widgets.slint";
+// ==========================================
+// FILE: directories.slint
+// ==========================================
+import {
+    ScrollView,
+    VerticalBox,
+    GroupBox,
+    HorizontalBox,
+    SpinBox,
+} from "std-widgets.slint";
+import { FolderPickerField } from "components/folder_picker_field.slint";
 import { Hint } from "components/hint.slint";
-import { Theme } from "theme.slint";
 
 export global DirectoriesState {
     in-out property <int> max-size-mb: 256;
@@ -18,45 +26,38 @@ export component DirectoriesPage inherits Rectangle {
                 title: @tr("Storage");
 
                 VerticalBox {
-                    HorizontalBox {
-                        Text {
-                            text: @tr("Download folder");
-                            vertical-alignment: center;
-                        }
-                        LineEdit {
-                            text: DirectoriesState.download-dir;
-                            read-only: true;
-                            horizontal-stretch: 1;
-                        }
-                        Button {
-                            text: @tr("Browse…");
-                            icon: Theme.is-dark-theme ? @image-url("images/folder-search-2.svg") : @image-url("images/light/folder-search-2.svg");
-                            clicked => { DirectoriesState.browse-download-dir(); }
-                        }
+                    FolderPickerField {
+                        label: @tr("Download folder");
+                        path: DirectoriesState.download-dir;
+                        browse => { DirectoriesState.browse-download-dir(); }
                     }
+
                     HorizontalBox {
                         alignment: start;
+
                         Text {
                             text: @tr("Keep downloads under");
                             vertical-alignment: center;
                         }
+
                         SpinBox {
                             value <=> DirectoriesState.max-size-mb;
                             minimum: 0;
                             maximum: 1048576;
                             edited(v) => { DirectoriesState.changed(); }
                         }
+
                         Text {
                             text: @tr("MB (0 = no limit)");
                             vertical-alignment: center;
                         }
                     }
+
                     Hint {
                         text: @tr("Past the limit, the oldest downloads are deleted. Favorites and files you added yourself are never touched.");
                     }
                 }
             }
-
         }
     }
 }

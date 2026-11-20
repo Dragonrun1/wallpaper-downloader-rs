@@ -1,0 +1,42 @@
+import { ComboBox, HorizontalBox, SpinBox } from "std-widgets.slint";
+
+export component IntervalPicker inherits HorizontalBox {
+    in property <string> prefix-text: @tr("Every");
+    in property <[string]> units: [@tr("Minutes"), @tr("Hours"), @tr("Days")];
+    in property <string> suffix-text: "";
+    in property <int> min-value: 1;
+    in property <int> max-value: 9999;
+    in property <bool> active: true;
+
+    in-out property <int> value: 30;
+    in-out property <int> unit-index: 1;
+
+    callback value-changed(int);
+    callback unit-changed(int);
+
+    Text {
+        text: root.prefix-text;
+        vertical-alignment: center;
+    }
+
+    SpinBox {
+        value <=> root.value;
+        minimum: root.min-value;
+        maximum: root.max-value;
+        enabled: root.active;
+        edited(v) => { root.value-changed(v); }
+    }
+
+    ComboBox {
+        model: root.units;
+        current-index <=> root.unit-index;
+        enabled: root.active;
+        selected(v) => { root.unit-changed(self.current-index); }
+    }
+
+    if root.suffix-text != "" : Text {
+        text: root.suffix-text;
+        vertical-alignment: center;
+        opacity: 0.7;
+    }
+}

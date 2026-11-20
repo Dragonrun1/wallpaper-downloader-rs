@@ -1,3 +1,6 @@
+// ==========================================
+// FILE: changer.slint
+// ==========================================
 import {
     Button,
     ComboBox,
@@ -6,10 +9,11 @@ import {
     LineEdit,
     Palette,
     Switch,
-    SpinBox,
     VerticalBox,
     ScrollView,
 } from "std-widgets.slint";
+import { FolderPickerField } from "components/folder_picker_field.slint";
+import { IntervalPicker } from "components/interval_picker.slint";
 import { Theme } from "./theme.slint";
 
 export struct ScreenInfo {
@@ -101,24 +105,12 @@ export component ChangerPage inherits Rectangle {
                         checked <=> root.auto-change;
                     }
 
-                    HorizontalBox {
-                        Text {
-                            text: @tr("Every");
-                            vertical-alignment: center;
-                        }
-
-                        SpinBox {
-                            value <=> root.interval;
-                            minimum: 1;
-                            maximum: 9999;
-                            enabled: root.auto-change;
-                        }
-
-                        ComboBox {
-                            model: [@tr("Seconds"), @tr("Minutes"), @tr("Hours")];
-                            current-index <=> root.interval-unit;
-                            enabled: root.auto-change;
-                        }
+                    IntervalPicker {
+                        prefix-text: @tr("Every");
+                        units: [@tr("Seconds"), @tr("Minutes"), @tr("Hours")];
+                        value <=> root.interval;
+                        unit-index <=> root.interval-unit;
+                        active: root.auto-change;
                     }
 
                     HorizontalBox {
