@@ -235,6 +235,7 @@ async fn download(ctx: &Ctx, wallpaper: &Wallpaper, dir: &Path) -> Result<Entry>
     let tmp = dir.join(format!("{file}.part"));
     tokio::fs::write(&tmp, &bytes).await?;
     tokio::fs::rename(&tmp, dir.join(&file)).await?;
+    make_thumbnail(dir.join(&file)).await;
 
     let mut wallpaper = wallpaper.clone();
     wallpaper.width = Some(size.width as u32); // measured, so more trustworthy than the API
@@ -259,6 +260,13 @@ fn size_fits(filter: &super::ResolutionFilter, candidate: &Wallpaper) -> bool {
         (Some(w), Some(h)) => filter.accepts(w, h),
         _ => true,
     }
+}
+
+/// Make the gallery thumbnail now, so it is ready the first time it is looked at.
+/// Failing is fine: it just gets made later.
+async fn make_thumbnail(path: PathBuf) {
+    let Some(cache) = crate::thumbs::cache_dir() else { return };
+    let _ = tokio::task::spawn_blocking(move || crate::thumbs::load(&path, Some(&cache), crate::thumbs::Kind::Thumb)).await;
 }
 
 fn has_forbidden_tag(tags: &[String], forbidden: &[String]) -> bool {

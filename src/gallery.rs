@@ -161,6 +161,107 @@ pub fn filtered<'a>(items: &'a [Item], filter: &Filter) -> Vec<&'a Item> {
     items.iter().filter(|i| filter.matches(i)).collect()
 }
 
+// ─── Sorting ────────────────────────────────────────────────────────────────
+
+/// By the date a picture arrived (the library's date, else the file's).
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub enum SortOrder {
+    #[default]
+    NewestFirst,
+    OldestFirst,
+}
+
+impl SortOrder {
+    /// Matches the order of the sort drop-down in the UI.
+    pub fn from_index(index: i32) -> Self {
+        if index == 1 {
+            Self::OldestFirst
+        } else {
+            Self::NewestFirst
+        }
+    }
+
+    /// Ties are broken by file name, so the order never jumps around.
+    pub fn sort(self, items: &mut [Item]) {
+        items.sort_by(|a, b| {
+            let by_date = match self {
+                Self::NewestFirst => b.added.cmp(&a.added),
+                Self::OldestFirst => a.added.cmp(&b.added),
+            };
+            by_date.then_with(|| a.file.cmp(&b.file))
+        });
+    }
+}
+
+// ─── Paging ─────────────────────────────────────────────────────────────────
+
+/// How many pictures one page can show.
+pub const PAGE_SIZES: [usize; 3] = [10, 25, 50];
+
+/// At least one page, even when there is nothing to show.
+pub fn page_count(total: usize, size: usize) -> usize {
+    total.div_ceil(size.max(1)).max(1)
+}
+
+/// A page number (counting from 0) that exists.
+pub fn clamp_page(page: usize, total: usize, size: usize) -> usize {
+    page.min(page_count(total, size) - 1)
+}
+
+/// Which items a page holds.
+pub fn page_range(page: usize, total: usize, size: usize) -> std::ops::Range<usize> {
+    let start = (page * size).min(total);
+    start..(start + size).min(total)
+}
+
+// ─── Showing the details ────────────────────────────────────────────────────
+
+/// A unix time as `YYYY-MM-DD` (UTC).
+pub fn format_date(unix_secs: u64) -> String {
+    // Days since 1970-01-01 to a calendar date (Howard Hinnant's algorithm)
+    let days = (unix_secs / 86_400) as i64 + 719_468;
+    let era = days.div_euclid(146_097);
+    let day_of_era = days.rem_euclid(146_097);
+    let year_of_era = (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
+    let month_index = (5 * day_of_year + 2) / 153;
+    let day = day_of_year - (153 * month_index + 2) / 5 + 1;
+    let month = if month_index < 10 { month_index + 3 } else { month_index - 9 };
+    let year = year_of_era + era * 400 + i64::from(month <= 2);
+    format!("{year:04}-{month:02}-{day:02}")
+}
+
+fn push_some(lines: &mut Vec<(&'static str, String)>, label: &'static str, value: Option<String>) {
+    if let Some(value) = value.filter(|v| !v.trim().is_empty()) {
+        lines.push((label, value));
+    }
+}
+
+/// Everything known about a picture, as label and value pairs for the preview.
+/// Nothing is listed that we don't know.
+pub fn detail_lines(item: &Item) -> Vec<(&'static str, String)> {
+    let mut lines = vec![("Title", item.title())];
+    let wallpaper = item.entry.as_ref().map(|e| &e.wallpaper);
+
+    push_some(&mut lines, "Description", wallpaper.and_then(|w| w.description.clone()));
+    lines.push(("Source", item.provider().map_or("Other file", ProviderId::label).to_owned()));
+    push_some(&mut lines, "Author", wallpaper.and_then(|w| w.author.clone()));
+    push_some(&mut lines, "Size", item.size.map(|(w, h)| format!("{w}×{h}")));
+    lines.push(("Added", format_date(item.added)));
+    push_some(&mut lines, "Favorites", wallpaper.and_then(|w| w.favorites).map(|n| n.to_string()));
+    push_some(&mut lines, "Rating", wallpaper.and_then(|w| w.rating).map(|r| format!("{r:.1}")));
+    push_some(&mut lines, "Tags", wallpaper.filter(|w| !w.tags.is_empty()).map(|w| w.tags.join(", ")));
+    push_some(&mut lines, "Page", wallpaper.and_then(|w| w.page_url.clone()));
+    push_some(&mut lines, "Author page", wallpaper.and_then(|w| w.author_url.clone()));
+    push_some(&mut lines, "Image URL", wallpaper.map(|w| w.image_url.clone()));
+    push_some(&mut lines, "ID", wallpaper.map(|w| w.id.clone()));
+    lines.push(("File", item.file.clone()));
+    if item.favorite() {
+        lines.push(("Favorite", "Yes".to_owned()));
+    }
+    lines
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -253,6 +354,82 @@ mod tests {
         assert_eq!(by("mine", false, Source::All), vec!["mine.png"]); // file name
         assert_eq!(by("snow", true, Source::All), vec!["bing_b.jpg"]);
         assert!(by("nothing like this", false, Source::All).is_empty());
+    }
+
+    #[test]
+    fn sorting_by_date_either_way() {
+        let item = |file: &str, added: u64| Item {
+            file: file.into(),
+            path: PathBuf::from(file),
+            entry: None,
+            added,
+            size: None,
+        };
+        let mut items = vec![item("b", 10), item("a", 30), item("c", 20), item("d", 20)];
+
+        SortOrder::NewestFirst.sort(&mut items);
+        let files: Vec<&str> = items.iter().map(|i| i.file.as_str()).collect();
+        assert_eq!(files, vec!["a", "c", "d", "b"]); // c before d: same date, so by name
+
+        SortOrder::OldestFirst.sort(&mut items);
+        let files: Vec<&str> = items.iter().map(|i| i.file.as_str()).collect();
+        assert_eq!(files, vec!["b", "c", "d", "a"]);
+
+        assert_eq!(SortOrder::from_index(0), SortOrder::NewestFirst);
+        assert_eq!(SortOrder::from_index(1), SortOrder::OldestFirst);
+        assert_eq!(SortOrder::from_index(-4), SortOrder::NewestFirst);
+    }
+
+    #[test]
+    fn paging_arithmetic() {
+        assert_eq!(page_count(0, 25), 1); // an empty gallery still has a page
+        assert_eq!(page_count(25, 25), 1);
+        assert_eq!(page_count(26, 25), 2);
+        assert_eq!(page_count(212, 50), 5);
+        assert_eq!(clamp_page(9, 212, 50), 4);
+        assert_eq!(clamp_page(0, 0, 10), 0);
+        assert_eq!(page_range(0, 212, 50), 0..50);
+        assert_eq!(page_range(4, 212, 50), 200..212); // the short last page
+        assert_eq!(page_range(7, 212, 50), 212..212); // past the end is empty, not a panic
+        assert_eq!(page_range(0, 0, 10), 0..0);
+    }
+
+    #[test]
+    fn dates_are_formatted_in_utc() {
+        assert_eq!(format_date(0), "1970-01-01");
+        assert_eq!(format_date(951_782_400), "2000-02-29"); // a leap day
+        assert_eq!(format_date(1_700_000_000), "2023-11-14"); // 22:13 UTC
+        let midnight = 1_699_920_000; // 2023-11-14 00:00:00 UTC
+        assert_eq!(format_date(midnight), "2023-11-14");
+        assert_eq!(format_date(midnight + 86_399), "2023-11-14");
+        assert_eq!(format_date(midnight + 86_400), "2023-11-15");
+        assert_eq!(format_date(4_102_444_800), "2100-01-01");
+    }
+
+    #[test]
+    fn the_details_list_what_is_known_and_nothing_else() {
+        let dir = folder("wd-gallery-details", &["wallhaven_a.jpg", "mine.png"]);
+        let mut lib = library();
+        lib.set_favorite(ProviderId::Wallhaven, "a", true);
+        let items = scan(&dir, &lib);
+
+        let tracked = items.iter().find(|i| i.file == "wallhaven_a.jpg").unwrap();
+        let lines = detail_lines(tracked);
+        let get = |label: &str| lines.iter().find(|(l, _)| *l == label).map(|(_, v)| v.as_str());
+        assert_eq!(get("Title"), Some("Title a"));
+        assert_eq!(get("Source"), Some("Wallhaven"));
+        assert_eq!(get("Author"), Some("Jane"));
+        assert_eq!(get("Size"), Some("1920×1080"));
+        assert_eq!(get("Tags"), Some("mountain, snow"));
+        assert_eq!(get("ID"), Some("a"));
+        assert_eq!(get("Image URL"), Some("https://example.invalid/x.jpg"));
+        assert_eq!(get("Favorite"), Some("Yes"));
+        assert_eq!(get("Rating"), None); // unknown, so not listed
+        assert_eq!(get("Description"), None);
+
+        let untracked = items.iter().find(|i| i.file == "mine.png").unwrap();
+        let labels: Vec<&str> = detail_lines(untracked).iter().map(|(l, _)| *l).collect();
+        assert_eq!(labels, vec!["Title", "Source", "Added", "File"]);
     }
 
     #[test]
