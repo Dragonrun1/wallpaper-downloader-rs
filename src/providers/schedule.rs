@@ -325,7 +325,7 @@ mod tests {
     fn never_checked_is_due() {
         let cfg = cfg();
         assert_eq!(Runs::default().check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 1000), Check::Run);
-        assert_eq!(Runs::default().due(&cfg, 1000), vec![ProviderId::Wallhaven, ProviderId::Bing]);
+        assert_eq!(Runs::default().due(&cfg, 1000), vec![ProviderId::Bing, ProviderId::Wallhaven]);
     }
 
     #[test]

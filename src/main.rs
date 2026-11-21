@@ -11,7 +11,6 @@ mod media;
 mod providers;
 mod providers_tab;
 mod saver;
-mod thumbs;
 mod tray;
 mod wallpapers;
 mod wallpapers_tab;
