@@ -12,19 +12,6 @@ directories = "6.0.0"
 display-info = "0.5.10"
 fastrand = "2.5.0"
 httpdate = "1.0.3"
-imagesize = "0.15.0"
-more-wallpapers = { version = "0.4.0", features = ["fallback"] }
-reqwest = { version = "0.13.5", features = ["form", "json", "query"] }
-rfd = "0.18.0"
-scraper = "0.29.0"
-serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
-slint = { version = "1.19.0", features = ["image-default-formats", "renderer-winit-skia", "system-tray"] }
-sys-locale = "0.3.2"
-tokio = { version = "1.54.1", features = ["fs", "macros", "rt-multi-thread", "time"] }
-toml = "1.2.1"
-url = "2.5.8"
-open = "5.4.5"
 image = {
     version = "0.25",
     default-features = false,
@@ -37,6 +24,19 @@ image = {
         "webp",
     ]
 }
+imagesize = "0.15.0"
+more-wallpapers = { version = "0.4.0", features = ["fallback"] }
+open = "5.4.5"
+reqwest = { version = "0.13.5", features = ["form", "json", "query"] }
+rfd = "0.18.0"
+scraper = "0.29.0"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+slint = { version = "1.19.0", features = ["image-default-formats", "renderer-winit-skia", "system-tray"] }
+sys-locale = "0.3.2"
+tokio = { version = "1.54.1", features = ["fs", "macros", "rt-multi-thread", "time"] }
+toml = "1.2.1"
+url = "2.5.8"
 
 [build-dependencies]
 slint-build = "1.19.0"
@@ -65,3 +65,4 @@ opt-level = 3
 
 [dev-dependencies]
 http = "1.5.0"
+kamadak-exif = "0.6.2"
