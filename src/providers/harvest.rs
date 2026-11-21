@@ -265,8 +265,9 @@ fn size_fits(filter: &super::ResolutionFilter, candidate: &Wallpaper) -> bool {
 /// Make the gallery thumbnail now, so it is ready the first time it is looked at.
 /// Failing is fine: it just gets made later.
 async fn make_thumbnail(path: PathBuf) {
-    let Some(cache) = crate::thumbs::cache_dir() else { return };
-    let _ = tokio::task::spawn_blocking(move || crate::thumbs::load(&path, Some(&cache), crate::thumbs::Kind::Thumb)).await;
+    use crate::wallpapers::thumbs::{self, Kind};
+    let Some(cache) = thumbs::cache_dir() else { return };
+    let _ = tokio::task::spawn_blocking(move || thumbs::load(&path, Some(&cache), Kind::Thumb)).await;
 }
 
 fn has_forbidden_tag(tags: &[String], forbidden: &[String]) -> bool {

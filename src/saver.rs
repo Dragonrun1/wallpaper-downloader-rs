@@ -7,7 +7,7 @@ use std::{
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
 use crate::{
-    changer,
+    changer_tab,
     config::Config,
     providers::ProvidersConfig,
     providers_tab, MainWindow,
@@ -63,7 +63,7 @@ impl Saver {
         let Some(window) = self.window.upgrade() else { return };
         let mut cfg = self.cfg.borrow_mut();
         // Every tab copies its current UI state into the config here
-        cfg.changer = changer::read_config(&window);
+        cfg.changer = changer_tab::read_config(&window);
         cfg.providers = providers_tab::read_config(&window);
         match cfg.save() {
             Ok(()) => eprintln!("Config saved"),

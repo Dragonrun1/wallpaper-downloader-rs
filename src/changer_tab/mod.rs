@@ -1,15 +1,17 @@
+mod screens;
+
 use std::{rc::Rc, time::Duration};
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, Timer, TimerMode, VecModel, Weak};
 
 use crate::{
     AppTray, MainWindow,
-    config::{ChangeOrder, ChangerConfig, IntervalUnit, MonitorMode},
+    changer::{ChangeOrder, ChangerConfig, IntervalUnit, MonitorMode, State},
     saver::Saver,
-    screens::Screens,
-    state::State,
-    wallpaper::Engine,
 };
+
+pub use screens::Screens;
+use crate::changer::Engine;
 
 /// Wire up everything for the Changer tab.
 pub fn setup(

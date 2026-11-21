@@ -141,6 +141,7 @@ pub fn prune(cache: &Path, live: &[PathBuf]) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use exif;
 
     fn fresh(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(name);

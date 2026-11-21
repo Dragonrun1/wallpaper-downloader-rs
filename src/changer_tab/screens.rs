@@ -3,7 +3,8 @@ use std::{cell::RefCell, collections::HashMap, path::Path, rc::Rc};
 use display_info::DisplayInfo;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel, Weak};
 
-use crate::{wallpaper::Outcome, MainWindow, ScreenInfo};
+use crate::{MainWindow, ScreenInfo};
+use crate::changer::Outcome;
 
 /// Owns the screen list shown in the diagram plus the wallpaper names shown on it.
 pub struct Screens {

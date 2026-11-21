@@ -1,17 +1,13 @@
-use std::{cell::RefCell, collections::HashMap, fs, path::Path, time::SystemTime};
+use std::{cell::RefCell, collections::HashMap, path::Path};
 
 use display_info::DisplayInfo;
 use more_wallpapers::{Mode, WallpaperBuilder};
 
-use crate::config::{ChangeOrder, ChangerConfig, MonitorMode};
-use crate::state::State;
-
-const EXTENSIONS: &[&str] = &["jpg", "jpeg", "png", "bmp", "webp"];
-
-struct Image {
-    path: String,
-    modified: SystemTime,
-}
+use super::{
+    config::{ChangeOrder, ChangerConfig, MonitorMode},
+    images::{self, Image},
+    state::State,
+};
 
 /// What the desktop looks like after a change.
 pub struct Outcome {
@@ -86,7 +82,7 @@ impl Engine {
 
     /// Pick the next image(s) from the Changer's folders and apply them.
     pub fn change(&self, cfg: &ChangerConfig) -> Result<Outcome, String> {
-        let images = scan(&cfg.directories);
+        let images = images::scan(&cfg.directories);
         if images.is_empty() {
             return Err("No images found in the selected directories".into());
         }
@@ -157,37 +153,11 @@ impl Engine {
         })
     }
 
+    /// The next picture(s) to use. Remembers the last one so dated orders carry on from it.
     fn pick(&self, mut images: Vec<Image>, order: ChangeOrder, count: usize) -> Vec<String> {
-        match order {
-            ChangeOrder::OldestToNewest => images.sort_by_key(|i| i.modified),
-            ChangeOrder::NewestToOldest => images.sort_by_key(|i| std::cmp::Reverse(i.modified)),
-            ChangeOrder::Random => {}
-        }
-
-        let len = images.len();
-        let last_idx = self
-            .last
-            .borrow()
-            .as_ref()
-            .and_then(|l| images.iter().position(|i| &i.path == l));
-
-        let indices: Vec<usize> = match order {
-            ChangeOrder::Random => {
-                let mut idx: Vec<usize> = (0..len).collect();
-                fastrand::shuffle(&mut idx);
-                // Avoid repeating the previous image first when there is a choice
-                if len > 1 && Some(idx[0]) == last_idx {
-                    idx.swap(0, len - 1);
-                }
-                idx.into_iter().cycle().take(count).collect()
-            }
-            _ => {
-                let start = last_idx.map_or(0, |i| i + 1);
-                (0..count).map(|n| (start + n) % len).collect()
-            }
-        };
-
-        let picks: Vec<String> = indices.iter().map(|&i| images[i].path.clone()).collect();
+        let last = self.last.borrow().clone();
+        let chosen = images::choose(&mut images, order, last.as_deref(), count);
+        let picks: Vec<String> = chosen.into_iter().map(|i| images[i].path.clone()).collect();
         *self.last.borrow_mut() = picks.last().cloned();
         picks
     }
@@ -216,31 +186,4 @@ fn target_screens(builder: &WallpaperBuilder, mode: MonitorMode) -> Result<Vec<u
             Ok(vec![by_name.or(active.first().copied()).unwrap_or(0)])
         }
     }
-}
-
-/// Non-recursive scan; skips unreadable directories and non-UTF-8 paths.
-fn scan(dirs: &[String]) -> Vec<Image> {
-    let mut out = Vec::new();
-    for dir in dirs {
-        let Ok(entries) = fs::read_dir(dir) else { continue };
-        for entry in entries.flatten() {
-            let path = entry.path();
-            let is_image = path
-                .extension()
-                .and_then(|e| e.to_str())
-                .is_some_and(|e| EXTENSIONS.iter().any(|x| x.eq_ignore_ascii_case(e)));
-            let Some(path_str) = path.to_str() else { continue };
-            let Ok(meta) = entry.metadata() else { continue };
-            if !is_image || !meta.is_file() {
-                continue;
-            }
-            out.push(Image {
-                path: path_str.to_owned(),
-                modified: meta.modified().unwrap_or(SystemTime::UNIX_EPOCH),
-            });
-        }
-    }
-    out.sort_by(|a, b| a.path.cmp(&b.path));
-    out.dedup_by(|a, b| a.path == b.path); // overlapping directories
-    out
 }

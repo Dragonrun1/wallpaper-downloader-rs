@@ -14,12 +14,14 @@ use std::{
 use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel, Weak};
 
 use crate::{
-    gallery::{self, Filter, Item, SortOrder, Source, PAGE_SIZES},
+    changer::Engine,
+    changer_tab::Screens,
     library::Library,
     saver::Saver,
-    screens::Screens,
-    thumbs::{self, Kind},
-    wallpaper::Engine,
+    wallpapers::{
+        gallery::{self, Filter, Item, SortOrder, Source, PAGE_SIZES},
+        thumbs::{self, Kind},
+    },
     DetailLine, GalleryItem, MainWindow, WallpapersState,
 };
 
