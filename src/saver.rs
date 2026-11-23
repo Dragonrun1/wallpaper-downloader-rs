@@ -1,3 +1,4 @@
+// saver.rs
 use std::{
     cell::{Cell, RefCell},
     rc::{Rc, Weak as RcWeak},
@@ -8,7 +9,8 @@ use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
 use crate::{
     changer_tab,
-    config::Config,
+    config::{Config, DirectoriesConfig},
+    directories_tab,
     providers::ProvidersConfig,
     providers_tab, MainWindow,
 };
@@ -44,6 +46,14 @@ impl Saver {
         }
     }
 
+    /// The directories settings as they are on screen right now.
+    pub fn directories(&self) -> DirectoriesConfig {
+        match self.window.upgrade() {
+            Some(w) => directories_tab::read_config(&w),
+            None => self.cfg.borrow().directories.clone(),
+        }
+    }
+
     /// Something changed: (re)start the countdown.
     pub fn mark_dirty(&self) {
         self.dirty.set(true);
@@ -65,6 +75,7 @@ impl Saver {
         // Every tab copies its current UI state into the config here
         cfg.changer = changer_tab::read_config(&window);
         cfg.providers = providers_tab::read_config(&window);
+        cfg.directories = directories_tab::read_config(&window);
         match cfg.save() {
             Ok(()) => eprintln!("Config saved"),
             Err(e) => {

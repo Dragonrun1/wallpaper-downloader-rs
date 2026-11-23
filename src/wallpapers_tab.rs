@@ -186,7 +186,7 @@ impl Gallery {
     }
 
     fn download_dir(&self) -> PathBuf {
-        PathBuf::from(self.saver.providers().download_dir)
+        PathBuf::from(self.saver.directories().download_dir)
     }
 
     fn say(&self, text: impl Into<SharedString>) {

@@ -1,3 +1,4 @@
+// providers/harvest.rs
 //! The shared pipeline: providers find images, this downloads and records them.
 
 use std::{
@@ -14,7 +15,10 @@ use super::{Ctx, ProviderId, ProvidersConfig, Source, Wallpaper};
 use super::net::{check_status, rate_limit};
 use super::schedule::now_secs;
 use super::storage::{self, Cleanup};
-use crate::library::{Entry, Library};
+use crate::{
+    config::DirectoriesConfig,
+    library::{Entry, Library}
+};
 
 /// At most this many candidates are tried per check, so a provider whose
 /// images keep getting rejected can't cause a flood of requests.
@@ -49,23 +53,21 @@ pub fn build_client() -> Result<reqwest::Client> {
 /// Check every enabled provider, ignoring the schedule.
 pub async fn harvest_all(
     cfg: &ProvidersConfig,
+    dirs: &DirectoriesConfig,
     library: Arc<Mutex<Library>>,
 ) -> Result<HarvestReport> {
-    harvest(cfg, library, &cfg.enabled()).await
+    harvest(cfg, dirs, library, &cfg.enabled()).await
 }
 
-/// Run the given providers in parallel, each fetching at most one new image,
-/// then trim the downloads to the size limit. Which providers are allowed to
-/// run right now is the caller's call (see `schedule`); this just does it.
-/// The caller also decides when to save the library.
 pub async fn harvest(
     cfg: &ProvidersConfig,
+    dirs: &DirectoriesConfig,
     library: Arc<Mutex<Library>>,
     providers: &[ProviderId],
 ) -> Result<HarvestReport> {
     let client = build_client()?;
-    let dir = PathBuf::from(&cfg.download_dir);
-    if cfg.download_dir.is_empty() {
+    let dir = PathBuf::from(&dirs.download_dir);
+    if dirs.download_dir.trim().is_empty() {
         bail!("No download directory configured");
     }
     let keyword = pick_keyword(&cfg.keywords);
@@ -109,7 +111,7 @@ pub async fn harvest(
     let cleanup = storage::enforce_limit(
         &mut library.lock().unwrap(),
         &dir,
-        cfg.max_folder_size_mb * storage::MB,
+        dirs.max_size_mb * storage::MB,
         &protect,
     );
 
@@ -294,7 +296,8 @@ mod tests {
     #[ignore = "uses the network"]
     async fn live_harvest() {
         let mut cfg = ProvidersConfig::default();
-        cfg.download_dir = std::env::temp_dir()
+        let mut dirs = DirectoriesConfig::default();
+        dirs.download_dir = std::env::temp_dir()
             .join("wallpaper-downloader-test")
             .to_string_lossy()
             .into_owned();
@@ -311,7 +314,7 @@ mod tests {
         deviantart.api_secret = env("WD_DEVIANTART_SECRET");
 
         let library = Arc::new(Mutex::new(Library::default()));
-        let report = harvest_all(&cfg, library.clone()).await.unwrap();
+        let report = harvest_all(&cfg, &dirs, library.clone()).await.unwrap();
         println!("cleanup: {:?}", report.cleanup);
         for (id, result) in report.results {
             match result {
@@ -320,7 +323,7 @@ mod tests {
                 Err(e) => println!("{}: ERROR {e:#}", id.label()),
             }
         }
-        println!("download dir: {}", cfg.download_dir);
+        println!("download dir: {}", dirs.download_dir);
     }
 
     #[test]

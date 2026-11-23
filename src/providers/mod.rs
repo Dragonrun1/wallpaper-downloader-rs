@@ -301,11 +301,6 @@ pub struct ProviderSettings {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProvidersConfig {
-    pub download_dir: String,
-    /// The app's own downloads may use at most this many megabyte;
-    /// the oldest non-favorites are deleted past that.
-    /// 0 means unlimited.
-    pub max_folder_size_mb: u64,
     pub schedule: ScheduleConfig,
     pub resolution: ResolutionFilter,
     /// Shared by every provider that supports searching.
@@ -329,10 +324,6 @@ impl Default for ProvidersConfig {
             ProviderSettings::default(), // Bing: market empty = system locale
         );
         Self {
-            download_dir: default_wallpaper_dir()
-                .and_then(|p| p.to_str().map(str::to_owned))
-                .unwrap_or_default(),
-            max_folder_size_mb: 256,
             schedule: ScheduleConfig::default(),
             resolution: ResolutionFilter::default(),
             keywords: Vec::new(),

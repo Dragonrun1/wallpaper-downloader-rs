@@ -19,7 +19,7 @@ use super::{
     storage::MB,
     ProviderId, ProvidersConfig,
 };
-use crate::library::Library;
+use crate::{config::DirectoriesConfig, library::Library};
 
 pub struct Service {
     runtime: Runtime,
@@ -56,10 +56,10 @@ impl Drop for BusyGuard {
 
 impl Service {
     /// Loads the library and the run log from disk and starts the runtime.
-    pub fn new(cfg: &ProvidersConfig) -> Result<Self> {
+    pub fn new(dirs: &DirectoriesConfig) -> Result<Self> {
         let mut library = Library::load();
-        if !cfg.download_dir.is_empty() {
-            let dir = PathBuf::from(&cfg.download_dir);
+        if !dirs.download_dir.is_empty() {
+            let dir = PathBuf::from(&dirs.download_dir);
             if library.bind_dir(&dir) {
                 eprintln!("Providers: the download folder changed, starting a fresh library for it");
             }
@@ -125,6 +125,7 @@ impl Service {
     pub fn start(
         &self,
         cfg: &ProvidersConfig,
+        dirs: &DirectoriesConfig,
         trigger: Trigger,
         on_done: impl FnOnce(RunReport) + Send + 'static,
     ) -> Start {
@@ -151,10 +152,10 @@ impl Service {
         }
 
         let started = due.clone();
-        let (cfg, library, runs) = (cfg.clone(), self.library.clone(), self.runs.clone());
+        let (cfg, dirs, library, runs) = (cfg.clone(), dirs.clone(), self.library.clone(), self.runs.clone());
         self.runtime.spawn(async move {
             let _guard = guard;
-            let outcome = harvest(&cfg, library.clone(), &due).await.map_err(|e| format!("{e:#}"));
+            let outcome = harvest(&cfg, &dirs, library.clone(), &due).await.map_err(|e| format!("{e:#}"));
 
             let now = now_secs();
             {
@@ -173,7 +174,7 @@ impl Service {
 
             on_done(RunReport {
                 providers: due,
-                limit_bytes: cfg.max_folder_size_mb * MB,
+                limit_bytes: dirs.max_size_mb * MB,
                 outcome,
             });
         });
@@ -244,9 +245,10 @@ mod tests {
     #[test]
     fn nothing_runs_when_everything_is_disabled() {
         let mut cfg = ProvidersConfig::default();
+        let dirs = DirectoriesConfig::default();
         cfg.settings.values_mut().for_each(|s| s.enabled = false);
         let service = service();
-        match service.start(&cfg, Trigger::Manual, |_| {}) {
+        match service.start(&cfg, &dirs, Trigger::Manual, |_| {}) {
             Start::Nothing { waiting } => assert!(waiting.is_empty()),
             other => panic!("unexpected: {other:?}"),
         }
@@ -256,9 +258,10 @@ mod tests {
     #[test]
     fn a_recent_check_makes_a_manual_run_wait() {
         let cfg = ProvidersConfig::default(); // Wallhaven enabled
+        let dirs = DirectoriesConfig::default();
         let service = service();
         service.runs.lock().unwrap().record(ProviderId::Wallhaven, now_secs(), None);
-        match service.start(&cfg, Trigger::Manual, |_| {}) {
+        match service.start(&cfg, &dirs, Trigger::Manual, |_| {}) {
             Start::Nothing { waiting } => {
                 assert_eq!(waiting.len(), 1);
                 assert_eq!(waiting[0].0, ProviderId::Wallhaven);
@@ -270,9 +273,11 @@ mod tests {
     #[test]
     fn only_one_run_at_a_time() {
         let service = service();
+        let cfg = ProvidersConfig::default();
+        let dirs = DirectoriesConfig::default();
         service.busy.store(true, Ordering::SeqCst);
         assert!(matches!(
-            service.start(&ProvidersConfig::default(), Trigger::Scheduled, |_| {}),
+            service.start(&cfg, &dirs, Trigger::Scheduled, |_| {}),
             Start::Busy
         ));
     }
@@ -280,7 +285,8 @@ mod tests {
     #[test]
     fn status_lines_describe_the_schedule() {
         let service = service();
-        let lines = service.status_lines(&ProvidersConfig::default());
+        let cfg = ProvidersConfig::default();
+        let lines = service.status_lines(&cfg);
         assert_eq!(lines.len(), 1);
         assert!(lines[0].starts_with("Wallhaven: every 6h (minimum 10m)"), "{}", lines[0]);
         assert!(lines[0].ends_with("due now"));

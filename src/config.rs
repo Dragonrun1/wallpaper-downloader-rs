@@ -1,3 +1,4 @@
+// config.rs
 use std::{fs, io, path::PathBuf};
 use directories::{ProjectDirs, UserDirs};
 use serde::{Deserialize, Serialize};
@@ -10,10 +11,43 @@ pub fn default_wallpaper_dir() -> Option<PathBuf> {
     UserDirs::new()?.picture_dir().map(|p| p.join("wallpapers"))
 }
 
+fn default_download_dir() -> String {
+    default_wallpaper_dir()
+        .map(|p| p.to_string_lossy().into_owned())
+        .unwrap_or_default()
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize)]
+#[serde(default)]
+pub struct DirectoriesConfig {
+    pub download_dir: String,
+    pub max_size_mb: u64,
+    pub is_download_primary: bool,
+    pub changer_dir: String,
+    pub extra_changer_dirs: Vec<String>,
+    pub separate_favorites_dir: bool,
+    pub favorites_dir: String,
+}
+
+impl Default for DirectoriesConfig {
+    fn default() -> Self {
+        Self {
+            download_dir: default_download_dir(),
+            max_size_mb: 256,
+            is_download_primary: true,
+            changer_dir: String::new(),
+            extra_changer_dirs: Vec::new(),
+            separate_favorites_dir: false,
+            favorites_dir: String::new(),
+        }
+    }
+}
+
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
     pub changer: ChangerConfig,
+    pub directories: DirectoriesConfig,
     pub providers: ProvidersConfig,
 }
 

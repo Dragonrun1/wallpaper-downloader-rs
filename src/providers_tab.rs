@@ -1,3 +1,4 @@
+// providers_tab.rs
 //! The Providers tab: fills it from the config, applies edits back, and
 //! reads the whole config out of the UI.
 
@@ -121,8 +122,6 @@ fn settings_from_card(card: &ProviderCard) -> Option<(ProviderId, ProviderSettin
 pub fn read_config(window: &MainWindow) -> ProvidersConfig {
     let s = window.global::<ProvidersState>();
     ProvidersConfig {
-        download_dir: s.get_download_dir().to_string(),
-        max_folder_size_mb: s.get_max_size_mb().max(0) as u64,
         schedule: ScheduleConfig {
             enabled: s.get_schedule_enabled(),
             interval: Interval {
@@ -169,8 +168,6 @@ pub fn setup(window: &MainWindow, saver: &Rc<Saver>, initial: &ProvidersConfig) 
     s.set_schedule_every(initial.schedule.interval.every.clamp(1, 9999) as i32);
     s.set_schedule_unit(initial.schedule.interval.unit.index());
     s.set_resolution_policy(initial.resolution.policy.index());
-    s.set_download_dir(initial.download_dir.as_str().into());
-    s.set_max_size_mb(initial.max_folder_size_mb.min(1_048_576) as i32);
 
     let keywords = Rc::new(VecModel::from(shared(&initial.keywords)));
     let forbidden = Rc::new(VecModel::from(shared(&initial.forbidden_tags)));
@@ -202,7 +199,6 @@ pub fn setup(window: &MainWindow, saver: &Rc<Saver>, initial: &ProvidersConfig) 
 
     wire_lists(window, &keywords, &forbidden, &notify);
     wire_targets(window, &targets, &notify);
-    wire_storage(window, &notify);
     wire_cards(window, &cards, &notify);
 }
 
@@ -306,18 +302,6 @@ fn wire_targets(window: &MainWindow, targets: &Rc<VecModel<TargetSize>>, notify:
     });
 }
 
-fn wire_storage(window: &MainWindow, notify: &Rc<dyn Fn()>) {
-    let weak = window.as_weak();
-    let notify = notify.clone();
-    window.global::<ProvidersState>().on_browse_download_dir(move || {
-        let Some(path) = rfd::FileDialog::new().pick_folder() else { return };
-        if let Some(w) = weak.upgrade() {
-            w.global::<ProvidersState>().set_download_dir(path.to_string_lossy().as_ref().into());
-            notify();
-        }
-    });
-}
-
 /// Change one card in place. The closure says whether it understood the edit.
 fn edit_card(model: &VecModel<ProviderCard>, index: i32, edit: impl FnOnce(&mut ProviderCard) -> bool) -> bool {
     let Ok(i) = usize::try_from(index) else { return false };
@@ -331,58 +315,48 @@ fn edit_card(model: &VecModel<ProviderCard>, index: i32, edit: impl FnOnce(&mut 
 
 fn wire_cards(window: &MainWindow, cards: &Rc<VecModel<ProviderCard>>, notify: &Rc<dyn Fn()>) {
     let s = window.global::<ProvidersState>();
-    s.on_card_bool({
-        let (model, notify) = (cards.clone(), notify.clone());
-        move |i, field, value| {
-            let done = edit_card(&model, i, |c| {
-                match field.as_str() {
-                    "enabled" => c.enabled = value,
-                    "own-interval" => c.own_interval = value,
-                    "allow-sketchy" => c.allow_sketchy = value,
-                    "allow-nsfw" => c.allow_nsfw = value,
-                    _ => return false,
-                }
-                true
-            });
-            if done {
-                notify();
-            }
+
+    s.on_card_bool(wire_field(cards, notify, |c, field, value| {
+        match field.as_str() {
+            "enabled"       => { c.enabled = value; true }
+            "own-interval"  => { c.own_interval = value; true }
+            "allow-sketchy" => { c.allow_sketchy = value; true }
+            "allow-nsfw"    => { c.allow_nsfw = value; true }
+            _ => false,
         }
-    });
-    s.on_card_int({
-        let (model, notify) = (cards.clone(), notify.clone());
-        move |i, field, value| {
-            let done = edit_card(&model, i, |c| {
-                match field.as_str() {
-                    "every" => c.every = value.clamp(1, 9999),
-                    "unit" => c.unit = value.clamp(0, 2),
-                    "sort" => c.sort_index = value.max(0),
-                    _ => return false,
-                }
-                true
-            });
-            if done {
-                notify();
-            }
+    }));
+
+    s.on_card_int(wire_field(cards, notify, |c: &mut ProviderCard, field: &SharedString, value: i32| {
+        match field.as_str() {
+            "every" => { c.every = value.clamp(1, 9999); true }
+            "unit"  => { c.unit = value.clamp(0, 2); true }
+            "sort"  => { c.sort_index = value.max(0); true }
+            _ => false,
         }
-    });
-    s.on_card_text({
-        let (model, notify) = (cards.clone(), notify.clone());
-        move |i, field, value| {
-            let done = edit_card(&model, i, |c| {
-                match field.as_str() {
-                    "api-key" => c.api_key = value.clone(),
-                    "api-secret" => c.api_secret = value.clone(),
-                    "market" => c.market = value.clone(),
-                    _ => return false,
-                }
-                true
-            });
-            if done {
-                notify();
-            }
+    }));
+
+    s.on_card_text(wire_field(cards, notify, |c: &mut ProviderCard, field: &SharedString, value: SharedString| {
+        match field.as_str() {
+            "api-key"    => { c.api_key = value.clone(); true }
+            "api-secret" => { c.api_secret = value.clone(); true }
+            "market"     => { c.market = value.clone(); true }
+            _ => false,
         }
-    });
+    }));
+}
+
+fn wire_field<T: Clone + 'static>(
+    cards: &Rc<VecModel<ProviderCard>>,
+    notify: &Rc<dyn Fn()>,
+    mut handler: impl FnMut(&mut ProviderCard, &SharedString, T) -> bool + 'static,
+) -> impl FnMut(i32, SharedString, T) + 'static {
+    let (model, notify) = (cards.clone(), notify.clone());
+    move |i, field, value| {
+        let done = edit_card(&model, i, |c| handler(c, &field, value));
+        if done {
+            notify();
+        }
+    }
 }
 
 #[cfg(test)]

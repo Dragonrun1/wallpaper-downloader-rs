@@ -14,6 +14,8 @@ mod saver;
 mod tray;
 mod wallpapers;
 mod wallpapers_tab;
+mod directories;
+mod directories_tab;
 
 use crate::{
     config::Config,
@@ -30,14 +32,15 @@ fn main() -> Result<(), slint::PlatformError> {
 
     let cfg = Config::load();
     let changer_cfg = cfg.changer.clone();
+    let dirs_cfg = cfg.directories.clone();
     let providers_cfg = cfg.providers.clone();
     let saver = Saver::new(&window, cfg);
 
     tray::setup(&tray, &window);
     let screens = Screens::new(&window);
     let engine = changer_tab::setup(&window, &tray, &saver, &screens, &changer_cfg);
-    providers_tab::setup(&window, &saver, &providers_cfg);
-    let background = background::setup(&window, &tray, &saver);
+    directories_tab::setup(&window, &saver, &dirs_cfg);
+    providers_tab::setup(&window, &saver, &providers_cfg);    let background = background::setup(&window, &tray, &saver);
     let library = background
         .as_ref()
         .map_or_else(|| Arc::new(Mutex::new(Library::load())), |b| b.library.clone());

@@ -1,3 +1,4 @@
+//
 use std::{
     rc::Rc,
     sync::{Arc, Mutex},
@@ -30,7 +31,7 @@ pub struct Background {
 /// the tab's status lines fresh.
 pub fn setup(window: &MainWindow, tray: &AppTray, saver: &Rc<Saver>) -> Option<Background> {
     let cfg = saver.providers();
-    let service = match Service::new(&cfg) {
+    let service = match Service::new(&saver.directories()) {
         Ok(service) => Rc::new(service),
         Err(e) => {
             eprintln!("Providers: could not start the background service: {e:#}");
@@ -79,10 +80,11 @@ fn refresh(weak: &Weak<MainWindow>, service: &Service, saver: &Saver) {
 fn run(weak: &Weak<MainWindow>, service: &Service, saver: &Saver, trigger: Trigger) {
     let manual = trigger == Trigger::Manual;
     let cfg = saver.providers();
+    let dirs = saver.directories();
 
     // What the background thread needs to report back to the UI
     let (done_weak, done_cfg, runs) = (weak.clone(), cfg.clone(), service.runs());
-    let started = service.start(&cfg, trigger, move |report| {
+    let started = service.start(&cfg, &dirs, trigger, move |report| {
         let lines = report.lines();
         for line in &lines {
             eprintln!("Providers: {line}");
