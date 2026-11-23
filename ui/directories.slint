@@ -1,12 +1,11 @@
-// ==========================================
-// FILE: directories.slint
-// ==========================================
+// directories.slint
 import {
     ScrollView,
     VerticalBox,
     GroupBox,
     HorizontalBox,
     SpinBox,
+    CheckBox,
 } from "std-widgets.slint";
 import { FolderPickerField } from "components/folder_picker_field.slint";
 import { Hint } from "components/hint.slint";
@@ -14,8 +13,11 @@ import { Hint } from "components/hint.slint";
 export global DirectoriesState {
     in-out property <int> max-size-mb: 256;
     in-out property <string> download-dir;
+    in-out property <bool> is_download_primary: true; // Should the download directory be used as primary changer directory.
+    in-out property <string> changer-dir: download-dir;
 
     callback browse-download-dir();
+    callback browse-changer-dir();
     callback changed();
 }
 
@@ -23,14 +25,13 @@ export component DirectoriesPage inherits Rectangle {
     ScrollView {
         VerticalBox {
             GroupBox {
-                title: @tr("Storage");
+                title: @tr("Providers");
+                states [
+
+                ]
 
                 VerticalBox {
-                    FolderPickerField {
-                        label: @tr("Download folder");
-                        path: DirectoriesState.download-dir;
-                        browse => { DirectoriesState.browse-download-dir(); }
-                    }
+                    alignment: start;
 
                     HorizontalBox {
                         alignment: start;
@@ -41,6 +42,7 @@ export component DirectoriesPage inherits Rectangle {
                         }
 
                         SpinBox {
+                            height: 3rem;
                             value <=> DirectoriesState.max-size-mb;
                             minimum: 0;
                             maximum: 1048576;
@@ -54,8 +56,32 @@ export component DirectoriesPage inherits Rectangle {
                     }
 
                     Hint {
+                        max-height: 5rem;
                         text: @tr("Past the limit, the oldest downloads are deleted. Favorites and files you added yourself are never touched.");
                     }
+
+                    FolderPickerField {
+                        label: @tr("Download folder");
+                        path: DirectoriesState.download-dir;
+                        browse => { DirectoriesState.browse-download-dir(); }
+                    }
+
+                    CheckBox {
+                        checked: DirectoriesState.is_download_primary;
+                        text: @tr("Use as primary changer directory");
+                        toggled => { DirectoriesState.changed(); }
+                    }
+                }
+            }
+
+            GroupBox {
+                title: @tr("Changer");
+
+                FolderPickerField {
+                    label: @tr("Primary folder");
+                    disable: DirectoriesState.is_download_primary;
+                    path: DirectoriesState.changer-dir;
+                    browse => { DirectoriesState.browse-changer-dir() }
                 }
             }
         }

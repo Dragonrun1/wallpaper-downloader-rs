@@ -1,27 +1,31 @@
 
-import { Button, HorizontalBox, LineEdit } from "std-widgets.slint";
+import { Button, HorizontalBox, LineEdit, Palette } from "std-widgets.slint";
 import { Theme } from "../theme.slint";
 
 export component FolderPickerField inherits HorizontalBox {
     in property <string> label: @tr("Download folder");
     in property <string> path;
     in property <string> placeholder-text: "";
+    in property <bool> disable: false;
     callback browse();
 
     Text {
         text: root.label;
         vertical-alignment: center;
+        color: root.disable ? gray : Palette.foreground;
     }
 
     LineEdit {
+        max-height: 5rem;
         text: root.path;
         placeholder-text: root.placeholder-text;
-        read-only: true;
+        read-only: root.disable;
         horizontal-stretch: 1;
     }
 
     Button {
         text: @tr("Browse…");
+        enabled: root.disable ? false : true;
         icon: Theme.is-dark-theme
             ? @image-url("../images/folder-search-2.svg")
             : @image-url("../images/light/folder-search-2.svg");

@@ -29,7 +29,7 @@ impl Screens {
         this
     }
 
-    /// Re-read the connected screens.
+    /// Reread the connected screens.
     pub fn refresh(&self) {
         *self.displays.borrow_mut() = DisplayInfo::all().unwrap_or_else(|e| {
             eprintln!("Could not read display info: {e}");
