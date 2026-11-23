@@ -324,6 +324,13 @@ component GalleryView inherits VerticalBox {
 component PreviewView inherits VerticalBox {
     in property <GalleryItem> item;
     in property <int> index;
+    in property <image> preview-image;
+    in property <bool> has-preview: false;
+    in property <[DetailLine]> detail-lines;
+    in property <string> preview-position;
+    in property <bool> has-previous: false;
+    in property <bool> has-next: false;
+    in property <string> status;
 
     HorizontalLayout {
         spacing: 10px;
@@ -335,36 +342,60 @@ component PreviewView inherits VerticalBox {
 
             Rectangle {
                 vertical-stretch: 1;
-                if WallpapersState.has-preview : Image {
-                    source: WallpapersState.preview-image;
+                background: Palette.alternate-background;
+                border-radius: 6px;
+                border-width: 1px;
+                border-color: Palette.border;
+                clip: true;
+
+                if root.has-preview : Image {
+                    width: 100%;
+                    height: 100%;
+                    source: root.preview-image;
                     image-fit: contain;
                 }
-                if !WallpapersState.has-preview && root.item.has-thumb : Image {
+                if !root.has-preview && root.item.has-thumb : Image {
+                    width: 100%;
+                    height: 100%;
                     source: root.item.thumb;
                     image-fit: contain;
                 }
-                if !WallpapersState.has-preview : Text {
-                    text: @tr("Loading preview…");
-                    horizontal-alignment: center;
-                    vertical-alignment: bottom;
-                    opacity: 0.7;
-                }
             }
+
+            if !root.has-preview : Text {
+                text: @tr("Loading preview…");
+                horizontal-alignment: center;
+                opacity: 0.7;
+            }
+
             HorizontalLayout {
                 spacing: 8px;
                 alignment: center;
                 Button {
                     text: @tr("◀ Previous");
-                    enabled: WallpapersState.has-previous;
+                    enabled: root.has-previous;
                     clicked => { WallpapersState.step-preview(-1); }
                 }
-                Text {
-                    text: WallpapersState.preview-position;
-                    vertical-alignment: center;
+                Rectangle {
+                    min-width: 108px;
+                    height: max(pos-text.preferred-height + 8px, 28px);
+                    border-radius: 4px;
+                    background: Palette.alternate-background;
+                    border-width: 1px;
+                    border-color: Palette.border;
+
+                    pos-text := Text {
+                        x: 12px;
+                        width: parent.width - 24px;
+                        text: root.preview-position;
+                        color: Palette.foreground;
+                        horizontal-alignment: center;
+                        vertical-alignment: center;
+                    }
                 }
                 Button {
                     text: @tr("Next ▶");
-                    enabled: WallpapersState.has-next;
+                    enabled: root.has-next;
                     clicked => { WallpapersState.step-preview(1); }
                 }
             }
@@ -379,10 +410,9 @@ component PreviewView inherits VerticalBox {
                 clicked => { WallpapersState.close-preview(); }
             }
             ScrollView {
-                vertical-stretch: 1;
                 VerticalLayout {
                     spacing: 4px;
-                    for line in WallpapersState.detail-lines : HorizontalLayout {
+                    for line in root.detail-lines : HorizontalLayout {
                         spacing: 8px;
                         Text {
                             text: line.label;
@@ -403,63 +433,69 @@ component PreviewView inherits VerticalBox {
                 item: root.item;
                 index: root.index;
             }
+            Rectangle {
+                vertical-stretch: 1;
+            }
         }
     }
 
     Hint {
-        text: WallpapersState.status;
+        text: root.status;
+    }
+}
+
+export component PreviewWindow inherits Window {
+    in property <GalleryItem> item;
+    in property <int> index;
+    in property <image> preview-image;
+    in property <bool> has-preview: false;
+    in property <[DetailLine]> detail-lines;
+    in property <string> preview-position;
+    in property <bool> has-previous: false;
+    in property <bool> has-next: false;
+    in property <string> status;
+
+    title: @tr("Wallpaper Preview");
+    min-width: 720px;
+    min-height: 480px;
+    background: Palette.background;
+
+    FocusScope {
+        width: 100%;
+        height: 100%;
+        init => { self.focus(); }
+        key-pressed(event) => {
+            if (event.text == Key.Escape) {
+                WallpapersState.close-preview();
+                return accept;
+            }
+            if (event.text == Key.LeftArrow && root.has-previous) {
+                WallpapersState.step-preview(-1);
+                return accept;
+            }
+            if (event.text == Key.RightArrow && root.has-next) {
+                WallpapersState.step-preview(1);
+                return accept;
+            }
+            reject
+        }
+
+        PreviewView {
+            width: 100%;
+            height: 100%;
+            item: root.item;
+            index: root.index;
+            preview-image: root.preview-image;
+            has-preview: root.has-preview;
+            detail-lines: root.detail-lines;
+            preview-position: root.preview-position;
+            has-previous: root.has-previous;
+            has-next: root.has-next;
+            status: root.status;
+        }
     }
 }
 
 export component WallpapersPage inherits Rectangle {
     GalleryView { }
-
-    if WallpapersState.previewing && WallpapersState.selected >= 0 && WallpapersState.selected < WallpapersState.items.length : Rectangle {
-        // The popover: a dimmed backdrop that closes it when clicked, and the panel itself.
-        background: #000000a0;
-
-        TouchArea {
-            clicked => { WallpapersState.close-preview(); }
-        }
-
-        Rectangle {
-            x: 24px;
-            y: 24px;
-            width: parent.width - 48px;
-            height: parent.height - 48px;
-            background: Palette.background;
-            border-radius: 8px;
-            border-width: 1px;
-            border-color: Palette.border;
-            drop-shadow-blur: 24px;
-            drop-shadow-color: #000000;
-
-            TouchArea { } // so clicks on the panel don't reach the backdrop
-
-            PreviewView {
-                item: WallpapersState.items[WallpapersState.selected];
-                index: WallpapersState.selected;
-            }
-        }
-
-        // Esc closes, the arrow keys step. Works until a button takes the keyboard focus.
-        FocusScope {
-            init => { self.focus(); }
-            key-pressed(event) => {
-                if (event.text == Key.Escape) {
-                    WallpapersState.close-preview();
-                    return accept;
-                }
-                if (event.text == Key.LeftArrow && WallpapersState.has-previous) {
-                    WallpapersState.step-preview(-1);
-                    return accept;
-                }
-                if (event.text == Key.RightArrow && WallpapersState.has-next) {
-                    WallpapersState.step-preview(1);
-                    return accept;
-                }
-                reject
-            }
-        }
-    }
 }

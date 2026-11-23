@@ -22,7 +22,7 @@ use crate::{
         gallery::{self, Filter, Item, SortOrder, Source, PAGE_SIZES},
         thumbs::{self, Kind},
     },
-    DetailLine, GalleryItem, MainWindow, WallpapersState,
+    DetailLine, GalleryItem, MainWindow, PreviewWindow, WallpapersState,
 };
 
 /// How many threads make thumbnails. Few, because decoding a large picture takes a lot of memory.
@@ -33,12 +33,74 @@ thread_local! {
     static GALLERY: RefCell<Option<Rc<Gallery>>> = const { RefCell::new(None) };
 }
 
+#[derive(Default)]
+struct PreviewHost {
+    window: RefCell<Option<Rc<PreviewWindow>>>,
+}
+
+impl PreviewHost {
+    fn with_window(&self, action: impl FnOnce(&PreviewWindow)) {
+        if let Some(preview) = self.window.borrow().as_ref() {
+            action(preview);
+        }
+    }
+
+    fn sync(
+        &self,
+        main_window: &MainWindow,
+        gallery: &Rc<Gallery>,
+        index: i32,
+        item: Option<GalleryItem>,
+        show: bool,
+    ) {
+        let state = main_window.global::<WallpapersState>();
+        state.set_selected(index);
+        state.set_previewing(show);
+
+        if !show {
+            self.hide();
+            return;
+        }
+
+        let Some(item) = item else {
+            return;
+        };
+
+        let preview = {
+            let mut slot = self.window.borrow_mut();
+            match slot.as_ref() {
+                Some(existing) => existing.clone(),
+                None => {
+                    let created = Rc::new(
+                        PreviewWindow::new().expect("failed to create PreviewWindow"),
+                    );
+                    let preview_state = created.global::<WallpapersState>();
+                    wire(&preview_state, gallery);
+                    *slot = Some(created.clone());
+                    created
+                }
+            }
+        };
+
+        preview.set_item(item);
+        preview.set_index(index);
+        let _ = preview.show();
+    }
+
+    fn hide(&self) {
+        if let Some(preview) = self.window.borrow().as_ref() {
+            let _ = preview.hide();
+        }
+    }
+}
+
 struct Gallery {
     window: Weak<MainWindow>,
     saver: Rc<Saver>,
     library: Arc<Mutex<Library>>,
     engine: Rc<Engine>,
     screens: Rc<Screens>,
+    preview_host: PreviewHost,
     /// Everything in the folder.
     items: RefCell<Vec<Item>>,
     /// What passes the filters, in order: all pages.
@@ -72,6 +134,7 @@ pub fn setup(
         library,
         engine,
         screens,
+        preview_host: PreviewHost::default(),
         items: RefCell::default(),
         filtered: RefCell::default(),
         visible: RefCell::default(),
@@ -191,6 +254,7 @@ impl Gallery {
 
     fn say(&self, text: impl Into<SharedString>) {
         let text = text.into();
+        self.preview_host.with_window(|p| p.set_status(text.clone()));
         self.with_state(|state| state.set_status(text));
     }
 
@@ -215,7 +279,7 @@ impl Gallery {
         }
     }
 
-    /// Re-read the folder, tidy the thumbnail cache, then redo the filters.
+    /// Reread the folder, tidy the thumbnail cache, then redo the filters.
     fn refresh(&self) {
         let dir = self.download_dir();
         let items = gallery::scan(&dir, &self.library.lock().unwrap());
@@ -327,14 +391,23 @@ impl Gallery {
         self.visible.borrow().iter().position(|i| i.file == file)
     }
 
+    fn current_rc(&self) -> Option<Rc<Gallery>> {
+        GALLERY.with(|cell| cell.borrow().as_ref().cloned())
+    }
+
     /// Make the screen agree with `selected_file` after the page changed.
     fn sync_selection(&self) {
         let index = self.index_on_page();
         if index.is_none() && !self.previewing.get() {
             *self.selected_file.borrow_mut() = None;
         }
-        self.with_state(|state| state.set_selected(index.map_or(-1, |i| i as i32)));
-        if self.previewing.get() {
+        let page_idx = index.map_or(-1, |i| i as i32);
+        let gallery_item = index.map(|i| self.row_for(&self.visible.borrow()[i]));
+        let show = self.previewing.get();
+        if let (Some(window), Some(g)) = (self.window.upgrade(), self.current_rc()) {
+            self.preview_host.sync(&window, &g, page_idx, gallery_item, show);
+        }
+        if show {
             self.sync_preview();
         }
     }
@@ -344,20 +417,31 @@ impl Gallery {
     }
 
     fn select(&self, index: i32) {
+        let gallery_item = self.item_at(index).map(|i| self.row_for(&i));
         *self.selected_file.borrow_mut() = self.item_at(index).map(|i| i.file);
-        self.with_state(|state| state.set_selected(index));
+        if let (Some(window), Some(g)) = (self.window.upgrade(), self.current_rc()) {
+            self.preview_host.sync(&window, &g, index, gallery_item, self.previewing.get());
+        }
     }
 
     fn open_preview(&self, index: i32) {
-        self.select(index);
+        let gallery_item = self.item_at(index).map(|i| self.row_for(&i));
+        *self.selected_file.borrow_mut() = self.item_at(index).map(|i| i.file);
         self.previewing.set(true);
-        self.with_state(|state| state.set_previewing(true));
+        if let (Some(window), Some(g)) = (self.window.upgrade(), self.current_rc()) {
+            self.preview_host.sync(&window, &g, index, gallery_item, true);
+        }
         self.sync_preview();
     }
 
     fn close_preview(&self) {
         self.previewing.set(false);
         *self.preview.borrow_mut() = None;
+        self.preview_host.with_window(|p| {
+            p.set_has_preview(false);
+            p.set_preview_image(Image::default());
+        });
+        self.preview_host.hide();
         self.with_state(|state| {
             state.set_previewing(false);
             state.set_has_preview(false);
@@ -379,15 +463,31 @@ impl Gallery {
             .collect();
         let count = self.filtered.borrow().len();
         let ready = self.preview.borrow().as_ref().filter(|(f, _)| f == file).map(|(_, image)| image.clone());
+        let lines_model = ModelRc::new(VecModel::from(lines));
+        let pos_text: SharedString = format!("{} of {count}", position + 1).into();
+        let has_prev = position > 0;
+        let has_next = position + 1 < count;
+        let has_prev_img = ready.is_some();
+        let prev_img = ready.clone().unwrap_or_default();
+
+        self.preview_host.with_window(|p| {
+            p.set_detail_lines(lines_model.clone());
+            p.set_preview_position(pos_text.clone());
+            p.set_has_previous(has_prev);
+            p.set_has_next(has_next);
+            p.set_has_preview(has_prev_img);
+            p.set_preview_image(prev_img.clone());
+        });
 
         self.with_state(|state| {
-            state.set_detail_lines(ModelRc::new(VecModel::from(lines)));
-            state.set_preview_position(format!("{} of {count}", position + 1).into());
-            state.set_has_previous(position > 0);
-            state.set_has_next(position + 1 < count);
-            state.set_has_preview(ready.is_some());
-            state.set_preview_image(ready.clone().unwrap_or_default());
+            state.set_detail_lines(lines_model);
+            state.set_preview_position(pos_text);
+            state.set_has_previous(has_prev);
+            state.set_has_next(has_next);
+            state.set_has_preview(has_prev_img);
+            state.set_preview_image(prev_img);
         });
+
         if ready.is_none() {
             self.spawn_preview(item);
         }
@@ -403,8 +503,15 @@ impl Gallery {
 
         *self.selected_file.borrow_mut() = Some(file);
         *self.preview.borrow_mut() = None;
-        self.page.set(next / self.page_size.get());
-        self.show_page();
+
+        let target_page = next / self.page_size.get();
+        if target_page != self.page.get() {
+            self.page.set(target_page);
+            self.show_page();
+        } else {
+            self.sync_selection();
+            self.sync_preview();
+        }
     }
 
     // ─── Paging ─────────────────────────────────────────────────────────────
@@ -467,6 +574,10 @@ impl Gallery {
             return; // the picture changed while this was loading
         }
         *self.preview.borrow_mut() = Some((file, image.clone()));
+        self.preview_host.with_window(|p| {
+            p.set_preview_image(image.clone());
+            p.set_has_preview(true);
+        });
         self.with_state(|state| {
             state.set_preview_image(image);
             state.set_has_preview(true);
@@ -528,11 +639,18 @@ impl Gallery {
             self.save_library(|library| library.block(entry.wallpaper.provider, &entry.wallpaper.id));
         }
 
+        let was_previewing = self.previewing.get();
+        if was_previewing {
+            // Avoid sync_preview() closing early during recompute() while we pick the neighbour.
+            self.previewing.set(false);
+        }
+
         self.items.borrow_mut().retain(|i| i.file != item.file);
         *self.selected_file.borrow_mut() = None;
         self.rebuild_sources();
         self.recompute();
-        if self.previewing.get() {
+
+        if was_previewing {
             self.preview_neighbour_of(position);
         }
         self.say(format!("Deleted {}.", item.title()));
@@ -542,12 +660,16 @@ impl Gallery {
     fn preview_neighbour_of(&self, position: Option<usize>) {
         let next = position.and_then(|p| {
             let filtered = self.filtered.borrow();
-            filtered.get(p).or_else(|| p.checked_sub(1).and_then(|q| filtered.get(q))).map(|i| i.file.clone())
+            filtered
+                .get(p)
+                .or_else(|| p.checked_sub(1).and_then(|q| filtered.get(q)))
+                .map(|i| i.file.clone())
         });
         match next {
             Some(file) => {
                 *self.selected_file.borrow_mut() = Some(file.clone());
                 *self.preview.borrow_mut() = None;
+                self.previewing.set(true);
                 if let Some(at) = self.index_in_filtered(&file) {
                     self.page.set(at / self.page_size.get());
                 }
