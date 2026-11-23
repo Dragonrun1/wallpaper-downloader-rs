@@ -1,19 +1,16 @@
-// ==========================================
-// FILE: changer.slint
-// ==========================================
+// changer.slint
 import {
     Button,
     ComboBox,
     GroupBox,
     HorizontalBox,
-    LineEdit,
     Palette,
     Switch,
     VerticalBox,
     ScrollView,
 } from "std-widgets.slint";
-import { FolderPickerField } from "components/folder_picker_field.slint";
 import { IntervalPicker } from "components/interval_picker.slint";
+import { DirectoriesState } from "./directories.slint";
 import { Theme } from "./theme.slint";
 
 export struct ScreenInfo {
@@ -70,7 +67,6 @@ export component ChangerPage inherits Rectangle {
     in property <int> screens-height: 1;
     in property <int> screens-width: 1;
     in property <string> status;
-    in-out property <[string]> directories;
     in-out property <bool> auto-change: false;
     in-out property <bool> restore-on-start: true;
     in-out property <int> interval-unit: 1;      // 0 = seconds, 1 = minutes, 2 = hours
@@ -78,11 +74,8 @@ export component ChangerPage inherits Rectangle {
     in-out property <int> monitor-mode: 1;       // 0 = Primary only, 1 = Different per monitor, 2 = Same on all
     in-out property <int> order-index: 0;        // 0 = Randomly, 1 = Oldest to newest, 2 = Newest to oldest
 
-    callback add-directory();
-    callback browse-directory(int);
     callback change-now();
     callback refresh-screens();
-    callback remove-directory(int);
     callback settings-changed();
 
     changed auto-change => { root.settings-changed(); }
@@ -155,35 +148,21 @@ export component ChangerPage inherits Rectangle {
             }
 
             GroupBox {
-                title: @tr("Wallpaper Directories");
+                title: @tr("Sources");
 
                 VerticalBox {
-                    if root.directories.length == 0: Text {
-                        text: @tr("No directories added yet");
+                    Text {
+                        text: @tr("Primary folder: ") + (
+                            DirectoriesState.is-download-primary
+                                ? (DirectoriesState.download-dir != "" ? DirectoriesState.download-dir : @tr("Not set"))
+                                : (DirectoriesState.changer-dir != "" ? DirectoriesState.changer-dir : @tr("Not set"))
+                        );
+                        wrap: word-wrap;
                     }
-                    for dir[i] in root.directories: HorizontalBox {
-                        LineEdit {
-                            text: dir;
-                            read-only: true;
-                            horizontal-stretch: 1;
-                        }
 
-                        Button {
-                            text: @tr("Browse…");
-                            icon: Theme.is-dark-theme ? @image-url("images/folder-search-2.svg") : @image-url("images/light/folder-search-2.svg");
-                            clicked => { root.browse-directory(i); }
-                        }
-
-                        Button {
-                            text: @tr("Remove");
-                            icon: Theme.is-dark-theme ? @image-url("images/folder-x.svg") : @image-url("images/light/folder-x.svg");
-                            clicked => { root.remove-directory(i); }
-                        }
-                    }
-                    Button {
-                        text: @tr("Add directory…");
-                        icon: Theme.is-dark-theme ? @image-url("images/folder-plus.svg") : @image-url("images/light/folder-plus.svg");
-                        clicked => { root.add-directory(); }
+                    Text {
+                        text: @tr("Additional folders: ") + DirectoriesState.extra-changer-dirs.length;
+                        opacity: 0.75;
                     }
                 }
             }

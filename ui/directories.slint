@@ -1,37 +1,50 @@
-// directories.slint
 import {
-    ScrollView,
-    VerticalBox,
+    CheckBox,
     GroupBox,
     HorizontalBox,
+    ScrollView,
     SpinBox,
-    CheckBox,
+    Switch,
+    VerticalBox,
 } from "std-widgets.slint";
+import { FolderListEditor } from "components/folder_list_editor.slint";
 import { FolderPickerField } from "components/folder_picker_field.slint";
 import { Hint } from "components/hint.slint";
 
 export global DirectoriesState {
     in-out property <int> max-size-mb: 256;
     in-out property <string> download-dir;
-    in-out property <bool> is_download_primary: true; // Should the download directory be used as primary changer directory.
-    in-out property <string> changer-dir: download-dir;
+    in-out property <bool> is-download-primary: true;
+    in-out property <string> changer-dir;
+    in-out property <[string]> extra-changer-dirs;
+    in-out property <bool> separate-favorites-dir: false;
+    in-out property <string> favorites-dir;
 
+    callback add-extra-changer-dir();
     callback browse-download-dir();
     callback browse-changer-dir();
+    callback browse-extra-changer-dir(int);
+    callback browse-favorites-dir();
+    callback remove-extra-changer-dir(int);
     callback changed();
 }
 
 export component DirectoriesPage inherits Rectangle {
     ScrollView {
         VerticalBox {
-            GroupBox {
-                title: @tr("Providers");
-                states [
+            alignment: start;
 
-                ]
+            GroupBox {
+                title: @tr("Providers & Storage");
 
                 VerticalBox {
                     alignment: start;
+
+                    FolderPickerField {
+                        label: @tr("Download folder");
+                        path: DirectoriesState.download-dir;
+                        browse => { DirectoriesState.browse-download-dir(); }
+                    }
 
                     HorizontalBox {
                         alignment: start;
@@ -42,7 +55,6 @@ export component DirectoriesPage inherits Rectangle {
                         }
 
                         SpinBox {
-                            height: 3rem;
                             value <=> DirectoriesState.max-size-mb;
                             minimum: 0;
                             maximum: 1048576;
@@ -56,32 +68,67 @@ export component DirectoriesPage inherits Rectangle {
                     }
 
                     Hint {
-                        max-height: 5rem;
                         text: @tr("Past the limit, the oldest downloads are deleted. Favorites and files you added yourself are never touched.");
-                    }
-
-                    FolderPickerField {
-                        label: @tr("Download folder");
-                        path: DirectoriesState.download-dir;
-                        browse => { DirectoriesState.browse-download-dir(); }
-                    }
-
-                    CheckBox {
-                        checked: DirectoriesState.is_download_primary;
-                        text: @tr("Use as primary changer directory");
-                        toggled => { DirectoriesState.changed(); }
                     }
                 }
             }
 
             GroupBox {
-                title: @tr("Changer");
+                title: @tr("Changer Directories");
 
-                FolderPickerField {
-                    label: @tr("Primary folder");
-                    disable: DirectoriesState.is_download_primary;
-                    path: DirectoriesState.changer-dir;
-                    browse => { DirectoriesState.browse-changer-dir() }
+                VerticalBox {
+                    alignment: start;
+
+                    CheckBox {
+                        text: @tr("Use download folder as primary changer directory");
+                        checked <=> DirectoriesState.is-download-primary;
+                        toggled => { DirectoriesState.changed(); }
+                    }
+
+                    FolderPickerField {
+                        label: @tr("Primary folder");
+                        path: DirectoriesState.is-download-primary
+                            ? DirectoriesState.download-dir
+                            : DirectoriesState.changer-dir;
+                        disable: DirectoriesState.is-download-primary;
+                        browse => { DirectoriesState.browse-changer-dir(); }
+                    }
+
+                    Hint {
+                        text: @tr("Additional directories (such as family photos) are included alongside your primary changer folder.");
+                    }
+
+                    FolderListEditor {
+                        folders: DirectoriesState.extra-changer-dirs;
+                        add-folder => { DirectoriesState.add-extra-changer-dir(); }
+                        browse-folder(i) => { DirectoriesState.browse-extra-changer-dir(i); }
+                        remove-folder(i) => { DirectoriesState.remove-extra-changer-dir(i); }
+                    }
+                }
+            }
+
+            GroupBox {
+                title: @tr("Favorites");
+
+                VerticalBox {
+                    alignment: start;
+
+                    Switch {
+                        text: @tr("Store favorites in a separate directory");
+                        checked <=> DirectoriesState.separate-favorites-dir;
+                        toggled => { DirectoriesState.changed(); }
+                    }
+
+                    FolderPickerField {
+                        label: @tr("Favorites folder");
+                        path: DirectoriesState.favorites-dir;
+                        disable: !DirectoriesState.separate-favorites-dir;
+                        browse => { DirectoriesState.browse-favorites-dir(); }
+                    }
+
+                    Hint {
+                        text: @tr("Favorites are always tracked in wallpaper metadata; enabling a separate folder lets you organize favorite files on disk too.");
+                    }
                 }
             }
         }

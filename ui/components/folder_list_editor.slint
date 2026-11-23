@@ -1,0 +1,52 @@
+import { Button, HorizontalBox } from "std-widgets.slint";
+import { FolderPickerField } from "folder_picker_field.slint";
+import { Theme } from "../theme.slint";
+
+export component FolderListEditor inherits VerticalLayout {
+    in property <[string]> folders;
+    in property <string> empty-text: @tr("No additional directories added yet");
+    in property <string> add-text: @tr("Add directory…");
+    in property <bool> enabled: true;
+
+    callback add-folder();
+    callback browse-folder(int);
+    callback remove-folder(int);
+
+    spacing: 6px;
+
+    if root.folders.length == 0 : Text {
+        text: root.empty-text;
+        opacity: 0.7;
+    }
+
+    for folder[i] in root.folders : HorizontalBox {
+        FolderPickerField {
+            label: "";
+            path: folder;
+            disable: !root.enabled;
+            browse => { root.browse-folder(i); }
+        }
+
+        Button {
+            text: @tr("Remove");
+            enabled: root.enabled;
+            icon: Theme.is-dark-theme
+                ? @image-url("../images/folder-x.svg")
+                : @image-url("../images/light/folder-x.svg");
+            clicked => { root.remove-folder(i); }
+        }
+    }
+
+    HorizontalBox {
+        alignment: start;
+
+        Button {
+            text: root.add-text;
+            enabled: root.enabled;
+            icon: Theme.is-dark-theme
+                ? @image-url("../images/folder-plus.svg")
+                : @image-url("../images/light/folder-plus.svg");
+            clicked => { root.add-folder(); }
+        }
+    }
+}
