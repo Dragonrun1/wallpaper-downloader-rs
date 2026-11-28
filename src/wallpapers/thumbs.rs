@@ -46,7 +46,8 @@ pub struct Thumb {
 }
 
 pub fn cache_dir() -> Option<PathBuf> {
-    ProjectDirs::from("", "", "wallpaper-downloader-rs").map(|d| d.cache_dir().join("thumbnails"))
+    ProjectDirs::from("", "", "wallpaper-downloader-rs")
+        .map(|d| d.cache_dir().join("thumbnails"))
 }
 
 /// A stable 64-bit hash (FNV-1a); `DefaultHasher` may change between Rust versions.
@@ -330,7 +331,7 @@ mod tests {
         let dir = std::env::var("WD_DIR")
             .ok()
             .map(PathBuf::from)
-            .or_else(crate::config::default_wallpaper_dir)
+            .or_else(default_wallpaper_dir())
             .expect("no folder to look in");
         println!("Looking in {}", dir.display());
 

@@ -1,53 +1,22 @@
-// config.rs
-use std::{fs, io, path::PathBuf};
-use directories::{ProjectDirs, UserDirs};
+mod changer_config;
+mod directories_config;
+mod general_config;
+mod providers_config;
+
+pub use changer_config::ChangerConfig;
+use directories::ProjectDirs;
+pub use directories_config::DirectoriesConfig;
+pub use general_config::GeneralConfig;
+pub use providers_config::ProvidersConfig;
 use serde::{Deserialize, Serialize};
-use crate::changer::ChangerConfig;
-use crate::providers::ProvidersConfig;
-
-/// `<Pictures>/wallpapers`, using the platform's own Pictures folder
-/// (XDG on Linux, including localized names, plus Windows and macOS).
-pub fn default_wallpaper_dir() -> Option<PathBuf> {
-    UserDirs::new()?.picture_dir().map(|p| p.join("wallpapers"))
-}
-
-fn default_download_dir() -> String {
-    default_wallpaper_dir()
-        .map(|p| p.to_string_lossy().into_owned())
-        .unwrap_or_default()
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default)]
-pub struct DirectoriesConfig {
-    pub download_dir: String,
-    pub max_size_mb: u64,
-    pub is_download_primary: bool,
-    pub changer_dir: String,
-    pub extra_changer_dirs: Vec<String>,
-    pub separate_favorites_dir: bool,
-    pub favorites_dir: String,
-}
-
-impl Default for DirectoriesConfig {
-    fn default() -> Self {
-        Self {
-            download_dir: default_download_dir(),
-            max_size_mb: 256,
-            is_download_primary: true,
-            changer_dir: String::new(),
-            extra_changer_dirs: Vec::new(),
-            separate_favorites_dir: false,
-            favorites_dir: String::new(),
-        }
-    }
-}
+use std::{fs, io, path::PathBuf};
 
 #[derive(Debug, Clone, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
     pub changer: ChangerConfig,
     pub directories: DirectoriesConfig,
+    pub general: GeneralConfig,
     pub providers: ProvidersConfig,
 }
 
@@ -73,11 +42,11 @@ impl Config {
                 }
             },
             Err(e) if e.kind() == io::ErrorKind::NotFound => {
-                if let Some(dir) = default_wallpaper_dir() {
+                if let Some(dir) = directories_config::default_wallpaper_dir() {
                     let _ = fs::create_dir_all(dir);
                 }
                 Self::default()
-            },
+            }
             Err(e) => {
                 eprintln!("Could not read config {}: {e}", path.display());
                 Self::default()

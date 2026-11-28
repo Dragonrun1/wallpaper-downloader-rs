@@ -7,14 +7,15 @@ use std::rc::Rc;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
+    config::{ProvidersConfig},
+    IntervalUnit, MainWindow, ProviderCard, ProvidersState, TargetSize,
     providers::{
-        detect_screens,
-        schedule::{fmt_duration, floor, now_secs, Interval, Runs, ScheduleConfig, Unit},
-        KeyUse, ProviderId, ProviderSettings, ProvidersConfig, Resolution, ResolutionFilter,
+        KeyUse, ProviderId, ProviderSettings, Resolution, ResolutionFilter,
         ResolutionPolicy,
+        detect_screens,
+        schedule::{Interval, Runs, ScheduleConfig, floor, fmt_duration, now_secs},
     },
     saver::Saver,
-    MainWindow, ProviderCard, ProvidersState, TargetSize,
 };
 
 /// Providers in alphabetical order, as the tab lists them.
@@ -77,7 +78,7 @@ fn card_from(cfg: &ProvidersConfig, id: ProviderId, status: String) -> ProviderC
         enabled: settings.enabled,
         own_interval: settings.interval.is_some(),
         every: interval.every.clamp(1, 9999) as i32,
-        unit: interval.unit.index(),
+        unit: interval.unit,
         min_interval: min_interval_text(cfg, id),
         sort_options: ModelRc::new(VecModel::from(sort_options)),
         sort_index,
@@ -106,7 +107,7 @@ fn settings_from_card(card: &ProviderCard) -> Option<(ProviderId, ProviderSettin
         enabled: card.enabled,
         interval: card.own_interval.then(|| Interval {
             every: card.every.clamp(1, 9999) as u32,
-            unit: Unit::from_index(card.unit),
+            unit: card.unit,
         }),
         sort,
         api_key: non_empty(&card.api_key),
@@ -126,7 +127,7 @@ pub fn read_config(window: &MainWindow) -> ProvidersConfig {
             enabled: s.get_schedule_enabled(),
             interval: Interval {
                 every: s.get_schedule_every().clamp(1, 9999) as u32,
-                unit: Unit::from_index(s.get_schedule_unit()),
+                unit: s.get_schedule_unit(),
             },
         },
         resolution: ResolutionFilter {
@@ -166,7 +167,7 @@ pub fn setup(window: &MainWindow, saver: &Rc<Saver>, initial: &ProvidersConfig) 
 
     s.set_schedule_enabled(initial.schedule.enabled);
     s.set_schedule_every(initial.schedule.interval.every.clamp(1, 9999) as i32);
-    s.set_schedule_unit(initial.schedule.interval.unit.index());
+    s.set_schedule_unit(initial.schedule.interval.unit);
     s.set_resolution_policy(initial.resolution.policy.index());
 
     let keywords = Rc::new(VecModel::from(shared(&initial.keywords)));
@@ -329,7 +330,6 @@ fn wire_cards(window: &MainWindow, cards: &Rc<VecModel<ProviderCard>>, notify: &
     s.on_card_int(wire_field(cards, notify, |c: &mut ProviderCard, field: &SharedString, value: i32| {
         match field.as_str() {
             "every" => { c.every = value.clamp(1, 9999); true }
-            "unit"  => { c.unit = value.clamp(0, 2); true }
             "sort"  => { c.sort_index = value.max(0); true }
             _ => false,
         }
@@ -340,6 +340,13 @@ fn wire_cards(window: &MainWindow, cards: &Rc<VecModel<ProviderCard>>, notify: &
             "api-key"    => { c.api_key = value.clone(); true }
             "api-secret" => { c.api_secret = value.clone(); true }
             "market"     => { c.market = value.clone(); true }
+            _ => false,
+        }
+    }));
+
+    s.on_card_unit(wire_field(cards, notify, |c: &mut ProviderCard, field: &SharedString, value: IntervalUnit| {
+        match field.as_str() {
+            "unit" => { c.unit = value; true }
             _ => false,
         }
     }));
@@ -362,6 +369,7 @@ fn wire_field<T: Clone + 'static>(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::IntervalUnit;
     use crate::providers::Sort;
 
     #[test]
@@ -386,7 +394,7 @@ mod tests {
             "wallhaven".into(),
             ProviderSettings {
                 enabled: true,
-                interval: Some(Interval { every: 2, unit: Unit::Days }),
+                interval: Some(Interval { every: 2, unit: IntervalUnit::Hours }),
                 sort: Some(Sort::Newest),
                 api_key: Some("secret".into()),
                 api_secret: Some("shh".into()),

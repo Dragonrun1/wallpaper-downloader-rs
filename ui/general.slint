@@ -1,0 +1,84 @@
+import {
+    CheckBox,
+    ComboBox,
+    GroupBox,
+    HorizontalBox,
+    ScrollView,
+    VerticalBox,
+} from "std-widgets.slint";
+import { Hint } from "components/hint.slint";
+import { Translations } from "components/language_translations.slint";
+
+export global GeneralState {
+    in property <[string]> language-labels: ["English", "Español"];
+    in-out property <int> lang-index: 0;
+    in-out property <Translations> current-language: Translations.en;
+    in-out property <bool> start-minimized: false;
+    in-out property <bool> show-tray-icon: true;
+
+    callback language-selected(Translations);
+    callback changed();
+
+    changed lang-index => {
+        current-language = lang-index == 0 ? Translations.en
+                          : lang-index == 1 ? Translations.es
+                          : Translations.en; // fallback
+        language-selected(current-language);
+        changed();
+    }
+}
+
+export component GeneralPage inherits Rectangle {
+    ScrollView {
+        VerticalBox {
+            alignment: start;
+
+            GroupBox {
+                title: @tr("Language");
+
+                VerticalBox {
+                    alignment: start;
+
+                    HorizontalBox {
+                        alignment: start;
+
+                        Text {
+                            text: @tr("Display language");
+                            vertical-alignment: center;
+                        }
+
+                        ComboBox {
+                            min-width: 220px;
+                            model: GeneralState.language-labels;
+                            current-index <=> GeneralState.lang-index;
+                        }
+                    }
+
+                    Hint {
+                        text: @tr("Changes take effect immediately or on next restart depending on your translation backend.");
+                    }
+                }
+            }
+
+            GroupBox {
+                title: @tr("Startup & Tray");
+
+                VerticalBox {
+                    alignment: start;
+
+                    CheckBox {
+                        text: @tr("Start minimized to system tray");
+                        checked <=> GeneralState.start-minimized;
+                        toggled => { GeneralState.changed(); }
+                    }
+
+                    CheckBox {
+                        text: @tr("Show system tray icon");
+                        checked <=> GeneralState.show-tray-icon;
+                        toggled => { GeneralState.changed(); }
+                    }
+                }
+            }
+        }
+    }
+}

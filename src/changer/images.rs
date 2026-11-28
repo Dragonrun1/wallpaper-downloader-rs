@@ -2,7 +2,6 @@
 
 use std::{fs, time::SystemTime};
 
-use super::config::ChangeOrder;
 use crate::media;
 
 pub struct Image {

@@ -12,6 +12,7 @@ import {
 import { IntervalPicker } from "components/interval_picker.slint";
 import { DirectoriesState } from "./directories.slint";
 import { Theme } from "./theme.slint";
+import { IntervalUnit } from "components/interval_unit.slint";
 
 export struct ScreenInfo {
     name: string,
@@ -69,7 +70,7 @@ export component ChangerPage inherits Rectangle {
     in property <string> status;
     in-out property <bool> auto-change: false;
     in-out property <bool> restore-on-start: true;
-    in-out property <int> interval-unit: 1;      // 0 = seconds, 1 = minutes, 2 = hours
+    in-out property <IntervalUnit> unit: IntervalUnit.minutes;
     in-out property <int> interval: 30;
     in-out property <int> monitor-mode: 1;       // 0 = Primary only, 1 = Different per monitor, 2 = Same on all
     in-out property <int> order-index: 0;        // 0 = Randomly, 1 = Oldest to newest, 2 = Newest to oldest
@@ -80,10 +81,10 @@ export component ChangerPage inherits Rectangle {
 
     changed auto-change => { root.settings-changed(); }
     changed interval => { root.settings-changed(); }
-    changed interval-unit => { root.settings-changed(); }
     changed monitor-mode => { root.settings-changed(); }
     changed order-index => { root.settings-changed(); }
     changed restore-on-start => { root.settings-changed(); }
+    changed unit => { root.settings-changed(); }
 
     ScrollView {
         VerticalBox {
@@ -100,9 +101,8 @@ export component ChangerPage inherits Rectangle {
 
                     IntervalPicker {
                         prefix-text: @tr("Every");
-                        units: [@tr("Seconds"), @tr("Minutes"), @tr("Hours")];
                         value <=> root.interval;
-                        unit-index <=> root.interval-unit;
+                        unit <=> root.unit;
                         active: root.auto-change;
                     }
 

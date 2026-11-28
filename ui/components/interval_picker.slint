@@ -1,18 +1,19 @@
 import { ComboBox, HorizontalBox, SpinBox } from "std-widgets.slint";
+import { IntervalUnit } from "interval_unit.slint";
 
 export component IntervalPicker inherits HorizontalBox {
     in property <string> prefix-text: @tr("Every");
-    in property <[string]> units: [@tr("Minutes"), @tr("Hours"), @tr("Days")];
+    in property <[string]> units: [@tr("Seconds"), @tr("Minutes"), @tr("Hours")];
     in property <string> suffix-text: "";
     in property <int> min-value: 1;
     in property <int> max-value: 9999;
     in property <bool> active: true;
 
     in-out property <int> value: 30;
-    in-out property <int> unit-index: 1;
+    in-out property <IntervalUnit> unit: IntervalUnit.minutes;
 
     callback value-changed(int);
-    callback unit-changed(int);
+    callback unit-changed(IntervalUnit);
 
     Text {
         text: root.prefix-text;
@@ -29,9 +30,15 @@ export component IntervalPicker inherits HorizontalBox {
 
     ComboBox {
         model: root.units;
-        current-index <=> root.unit-index;
+        current-index: root.unit == IntervalUnit.seconds ? 0
+                      : root.unit == IntervalUnit.minutes ? 1 : 2;
         enabled: root.active;
-        selected(v) => { root.unit-changed(self.current-index); }
+        selected(v) => {
+            root.unit = self.current-index == 0 ? IntervalUnit.seconds
+                       : self.current-index == 1 ? IntervalUnit.minutes
+                       : IntervalUnit.hours;
+            root.unit-changed(root.unit);
+        }
     }
 
     if root.suffix-text != "" : Text {

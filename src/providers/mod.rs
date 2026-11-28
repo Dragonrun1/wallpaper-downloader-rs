@@ -10,27 +10,25 @@ pub mod schedule;
 pub mod scrape;
 pub mod service;
 pub mod storage;
-pub mod wallpaper_fusion;
 pub mod wallhaven;
-
-use std::{collections::BTreeMap, sync::Arc, time::Duration};
+pub mod wallpaper_fusion;
 
 use anyhow::Result;
 use async_trait::async_trait;
 use display_info::DisplayInfo;
+use schedule::Interval;
 use serde::{Deserialize, Serialize};
-
-use crate::config::default_wallpaper_dir;
-use schedule::{Interval, ScheduleConfig};
+use std::{sync::Arc, time::Duration};
 
 // ─── Identity ───────────────────────────────────────────────────────────────
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, PartialOrd, Ord, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
+#[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialOrd, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ProviderId {
     Bing,
     DeviantArt,
     DualMonitor,
+    #[default]
     Wallhaven,
     WallpaperFusion,
 }
@@ -44,14 +42,14 @@ impl ProviderId {
         Self::WallpaperFusion,
     ];
 
-    /// Stable key used in file names, the library index and the config file.
+    /// Stable key used in filenames, the library index and the config file.
     pub fn key(self) -> &'static str {
         match self {
             Self::Bing => "bing",
             Self::DeviantArt => "deviantart",
-            Self::DualMonitor => "dual-monitor",
+            Self::DualMonitor => "dual_monitor",
             Self::Wallhaven => "wallhaven",
-            Self::WallpaperFusion => "wallpaper-fusion",
+            Self::WallpaperFusion => "wallpaper_fusion",
         }
     }
 
@@ -84,9 +82,10 @@ impl ProviderId {
 
 /// One sort order for every provider. A provider maps it to its own
 /// parameters, or ignores it if `Capabilities::sorts` doesn't list it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Sort {
+    #[default]
     Relevance,
     Newest,
     Top,
@@ -102,7 +101,7 @@ impl Sort {
             Self::Newest => "Newest",
             Self::Top => "Top rated",
             Self::Views => "Most viewed",
-            Self::Favorites => "Most favorited",
+            Self::Favorites => "Most favorite",
             Self::Random => "Random",
         }
     }
@@ -147,14 +146,15 @@ impl Resolution {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ResolutionPolicy {
     /// Don't care about size.
     Any,
-    /// Big enough for at least one of the target resolutions.
+    #[default]
+    /// Big enough for at least one of the targets resolutions.
     AtLeast,
-    /// Exactly one of the target resolutions.
+    /// Exactly one of the targets resolutions.
     Exact,
 }
 
@@ -195,7 +195,7 @@ pub fn detect_screens() -> Vec<Resolution> {
 
 /// Which image sizes we want. The targets start out as the connected screens
 /// and can be edited freely afterwards.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ResolutionFilter {
     pub policy: ResolutionPolicy,
@@ -204,7 +204,10 @@ pub struct ResolutionFilter {
 
 impl Default for ResolutionFilter {
     fn default() -> Self {
-        Self { policy: ResolutionPolicy::AtLeast, targets: detect_screens() }
+        Self {
+            policy: ResolutionPolicy::AtLeast,
+            targets: detect_screens(),
+        }
     }
 }
 
@@ -231,15 +234,18 @@ impl ResolutionFilter {
 
     /// The target with the most pixels.
     pub fn largest(&self) -> Option<Resolution> {
-        self.targets.iter().copied().max_by_key(|t| u64::from(t.width) * u64::from(t.height))
+        self.targets
+            .iter()
+            .copied()
+            .max_by_key(|t| u64::from(t.width) * u64::from(t.height))
     }
 }
 
 /// Everything we know about one image. Optional wherever a source can't say.
-#[derive(Debug, Clone, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct Wallpaper {
     pub provider: ProviderId,
-    /// The provider's own ID: gives stable file names and reliable de-duplication.
+    /// The provider's own ID: gives stable filenames and reliable deduplication.
     pub id: String,
     pub image_url: String,
     pub page_url: Option<String>,
@@ -279,7 +285,7 @@ impl Wallpaper {
 // ─── Settings ───────────────────────────────────────────────────────────────
 
 /// One struct for every provider; fields a provider doesn't use stay `None`.
-#[derive(Debug, Clone, Default, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct ProviderSettings {
     pub enabled: bool,
@@ -296,54 +302,6 @@ pub struct ProviderSettings {
     pub allow_sketchy: bool,
     /// Wallhaven: include NSFW images. Only honoured with an API key.
     pub allow_nsfw: bool,
-}
-
-#[derive(Debug, Clone, Serialize, Deserialize)]
-#[serde(default)]
-pub struct ProvidersConfig {
-    pub schedule: ScheduleConfig,
-    pub resolution: ResolutionFilter,
-    /// Shared by every provider that supports searching.
-    /// One is picked at random for each run; empty means no keyword.
-    pub keywords: Vec<String>,
-    /// Images with a tag containing any of these (case-insensitive) are skipped.
-    pub forbidden_tags: Vec<String>,
-    /// Keyed by `ProviderId::key()`.
-    pub settings: BTreeMap<String, ProviderSettings>,
-}
-
-impl Default for ProvidersConfig {
-    fn default() -> Self {
-        let mut settings = BTreeMap::new();
-        settings.insert(
-            ProviderId::Wallhaven.key().to_owned(),
-            ProviderSettings { enabled: true, ..Default::default() },
-        );
-        settings.insert(
-            ProviderId::Bing.key().to_owned(),
-            ProviderSettings::default(), // Bing: market empty = system locale
-        );
-        Self {
-            schedule: ScheduleConfig::default(),
-            resolution: ResolutionFilter::default(),
-            keywords: Vec::new(),
-            forbidden_tags: Vec::new(),
-            settings,
-        }
-    }
-}
-
-impl ProvidersConfig {
-    pub fn settings_for(&self, id: ProviderId) -> ProviderSettings {
-        self.settings.get(id.key()).cloned().unwrap_or_default()
-    }
-
-    pub fn enabled(&self) -> Vec<ProviderId> {
-        ProviderId::ALL
-            .into_iter()
-            .filter(|&id| self.settings_for(id).enabled)
-            .collect()
-    }
 }
 
 // ─── The provider interface ─────────────────────────────────────────────────
@@ -363,18 +321,6 @@ pub struct Ctx {
 impl Ctx {
     pub fn is_known(&self, id: &str) -> bool {
         (self.known)(id)
-    }
-}
-
-/// A context for tests: no keyword, no size limits, nothing known.
-#[cfg(test)]
-pub fn test_ctx() -> Ctx {
-    Ctx {
-        client: reqwest::Client::new(),
-        keywords: String::new(),
-        resolution: ResolutionFilter { policy: ResolutionPolicy::Any, targets: Vec::new() },
-        settings: ProviderSettings::default(),
-        known: Arc::new(|_| false),
     }
 }
 
@@ -402,14 +348,34 @@ pub trait Source: Send + Sync {
     }
 }
 
+/// A context for tests: no keyword, no size limits, nothing known.
+#[cfg(test)]
+pub fn test_ctx() -> Ctx {
+    Ctx {
+        client: reqwest::Client::new(),
+        keywords: String::new(),
+        resolution: ResolutionFilter {
+            policy: ResolutionPolicy::Any,
+            targets: Vec::new(),
+        },
+        settings: ProviderSettings::default(),
+        known: Arc::new(|_| false),
+    }
+}
+
 #[cfg(test)]
 mod tests {
+    use crate::config::ProvidersConfig;
     use super::*;
+    use crate::IntervalUnit;
 
     fn filter(policy: ResolutionPolicy, targets: &[(u32, u32)]) -> ResolutionFilter {
         ResolutionFilter {
             policy,
-            targets: targets.iter().map(|&(w, h)| Resolution::new(w, h)).collect(),
+            targets: targets
+                .iter()
+                .map(|&(w, h)| Resolution::new(w, h))
+                .collect(),
         }
     }
 
@@ -437,7 +403,10 @@ mod tests {
 
     #[test]
     fn minimum_and_largest() {
-        let f = filter(ResolutionPolicy::AtLeast, &[(3840, 2160), (1920, 1200), (1080, 1920)]);
+        let f = filter(
+            ResolutionPolicy::AtLeast,
+            &[(3840, 2160), (1920, 1200), (1080, 1920)],
+        );
         assert_eq!(f.minimum(), Some(Resolution::new(1080, 1200)));
         assert_eq!(f.largest(), Some(Resolution::new(3840, 2160)));
         assert_eq!(filter(ResolutionPolicy::AtLeast, &[]).minimum(), None);
@@ -450,8 +419,10 @@ mod tests {
         cfg.forbidden_tags = vec!["people".into()];
         cfg.resolution = filter(ResolutionPolicy::Exact, &[(1920, 1080), (2560, 1440)]);
         cfg.settings.get_mut("wallhaven").unwrap().sort = Some(Sort::Newest);
-        cfg.settings.get_mut("bing").unwrap().interval =
-            Some(Interval { every: 1, unit: schedule::Unit::Days });
+        cfg.settings.get_mut("bing").unwrap().interval = Some(Interval {
+            every: 24,
+            unit: IntervalUnit::Hours,
+        });
 
         let text = toml::to_string_pretty(&cfg).unwrap();
         println!("{text}");
@@ -459,9 +430,15 @@ mod tests {
         assert_eq!(back.keywords, cfg.keywords);
         assert_eq!(back.resolution.targets, cfg.resolution.targets);
         assert_eq!(back.resolution.policy, ResolutionPolicy::Exact);
-        assert_eq!(back.settings_for(ProviderId::Wallhaven).sort, Some(Sort::Newest));
+        assert_eq!(
+            back.settings_for(ProviderId::Wallhaven).sort,
+            Some(Sort::Newest)
+        );
         assert_eq!(back.enabled(), vec![ProviderId::Wallhaven]);
-        assert_eq!(back.settings_for(ProviderId::Bing).interval, cfg.settings_for(ProviderId::Bing).interval);
+        assert_eq!(
+            back.settings_for(ProviderId::Bing).interval,
+            cfg.settings_for(ProviderId::Bing).interval
+        );
         assert_eq!(back.schedule.interval, cfg.schedule.interval);
     }
 
@@ -476,7 +453,11 @@ mod tests {
 
     #[test]
     fn ui_indices_and_keys() {
-        for policy in [ResolutionPolicy::Any, ResolutionPolicy::AtLeast, ResolutionPolicy::Exact] {
+        for policy in [
+            ResolutionPolicy::Any,
+            ResolutionPolicy::AtLeast,
+            ResolutionPolicy::Exact,
+        ] {
             assert_eq!(ResolutionPolicy::from_index(policy.index()), policy);
         }
         for id in ProviderId::ALL {

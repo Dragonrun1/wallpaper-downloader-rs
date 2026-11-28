@@ -4,36 +4,37 @@ import { Theme } from "./theme.slint";
 import { Hint } from "components/hint.slint";
 import { IntervalPicker } from "components/interval_picker.slint";
 import { StringListEditor } from "components/string_list_editor.slint";
+import { IntervalUnit } from "components/interval_unit.slint";
 
 export struct TargetSize {
-    width: int,
     height: int,
+    width: int,
 }
 
 export struct ProviderCard {
-    key: string,
-    name: string,
+    allow-nsfw: bool,
+    allow-sketchy: bool,
+    api-key: string,
+    api-secret: string,
     enabled: bool,
-    own-interval: bool,
     every: int,
-    unit: int,              // 0 = minutes, 1 = hours, 2 = days
-    min-interval: string,
-    sort-options: [string], // empty = this provider has no sort setting
-    sort-index: int,        // 0 = provider default
     has-key: bool,
+    has-market: bool,
+    has-purity: bool,
+    has-secret: bool,
     key-label: string,
     key-required: bool,
-    api-key: string,
-    has-secret: bool,
-    secret-label: string,
-    api-secret: string,
-    has-market: bool,
+    key: string,
     market: string,
-    has-purity: bool,
-    allow-sketchy: bool,
-    allow-nsfw: bool,
+    min-interval: string,
+    name: string,
     note: string,
+    own-interval: bool,
+    secret-label: string,
+    sort-index: int,        // 0 = provider default
+    sort-options: [string], // empty = this provider has no sort setting
     status: string,
+    unit: IntervalUnit,
 }
 
 // Everything the Providers tab shows or does. The host fills the models and
@@ -48,7 +49,7 @@ export global ProvidersState {
     in-out property <bool> schedule-enabled: true;
     in-out property <int> resolution-policy: 1;      // 0 = any, 1 = at least, 2 = exact
     in-out property <int> schedule-every: 6;
-    in-out property <int> schedule-unit: 1;          // 0 = minutes, 1 = hours, 2 = days
+    in-out property <IntervalUnit> schedule-unit: IntervalUnit.minutes;
 
     callback add-forbidden(string);
     callback add-keyword(string);
@@ -56,6 +57,7 @@ export global ProvidersState {
     callback card-bool(int, string, bool);
     callback card-int(int, string, int);
     callback card-text(int, string, string);
+    callback card-unit(int, string, IntervalUnit);
     callback changed();
     callback download-now();
     callback edit-target(int, int, int);
@@ -87,11 +89,11 @@ component ProviderCardView inherits VerticalLayout {
                 IntervalPicker {
                     prefix-text: "";
                     value: root.card.every;
-                    unit-index: root.card.unit;
+                    unit: root.card.unit;
                     suffix-text: root.card.min-interval;
                     active: root.card.own-interval;
                     value-changed(v) => { ProvidersState.card-int(root.index, "every", v); }
-                    unit-changed(u) => { ProvidersState.card-int(root.index, "unit", u); }
+                    unit-changed(u) => { ProvidersState.card-unit(root.index, "unit", u); }
                 }
             }
             if root.card.sort-options.length > 0 : HorizontalBox {
@@ -180,7 +182,7 @@ export component ProvidersPage inherits Rectangle {
                     IntervalPicker {
                         prefix-text: @tr("Every");
                         value <=> ProvidersState.schedule-every;
-                        unit-index <=> ProvidersState.schedule-unit;
+                        unit <=> ProvidersState.schedule-unit;
                         active: ProvidersState.schedule-enabled;
                         value-changed(v) => { ProvidersState.changed(); }
                         unit-changed(u) => { ProvidersState.changed(); }

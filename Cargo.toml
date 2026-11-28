@@ -32,14 +32,15 @@ rfd = "0.18.0"
 scraper = "0.29.0"
 serde = { version = "1.0.229", features = ["derive"] }
 serde_json = "1.0.154"
-slint = { version = "1.19.0", features = ["image-default-formats", "renderer-winit-skia", "system-tray"] }
+slint = { version = "1.19.1", features = ["gettext", "image-default-formats", "renderer-winit-skia", "serde", "system-tray"] }
 sys-locale = "0.3.2"
 tokio = { version = "1.54.1", features = ["fs", "macros", "rt-multi-thread", "time"] }
 toml = "1.2.1"
 url = "2.5.8"
+libc = "0.2.191"
 
 [build-dependencies]
-slint-build = "1.19.0"
+slint-build = "1.19.1"
 
 [profile.dev]
 incremental = true

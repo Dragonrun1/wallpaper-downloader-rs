@@ -7,13 +7,8 @@ use std::{
 
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
-use crate::{
-    changer_tab,
-    config::{Config, DirectoriesConfig},
-    directories_tab,
-    providers::ProvidersConfig,
-    providers_tab, MainWindow,
-};
+use crate::{MainWindow, changer_tab, config::Config, directories_tab, general_tab, providers_tab};
+use crate::config::{DirectoriesConfig, ProvidersConfig};
 
 const SAVE_DELAY: Duration = Duration::from_secs(10);
 
@@ -74,8 +69,9 @@ impl Saver {
         let mut cfg = self.cfg.borrow_mut();
         // Every tab copies its current UI state into the config here
         cfg.changer = changer_tab::read_config(&window);
-        cfg.providers = providers_tab::read_config(&window);
         cfg.directories = directories_tab::read_config(&window);
+        cfg.general = general_tab::read_config(&window);
+        cfg.providers = providers_tab::read_config(&window);
         match cfg.save() {
             Ok(()) => eprintln!("Config saved"),
             Err(e) => {

@@ -1,13 +1,12 @@
 use std::{cell::RefCell, collections::HashMap, path::Path};
 
-use display_info::DisplayInfo;
-use more_wallpapers::{Mode, WallpaperBuilder};
-
 use super::{
-    config::{ChangeOrder, ChangerConfig, MonitorMode},
     images::{self, Image},
     state::State,
 };
+use display_info::DisplayInfo;
+use more_wallpapers::{Mode, WallpaperBuilder};
+use crate::config::ChangerConfig;
 
 /// What the desktop looks like after a change.
 pub struct Outcome {

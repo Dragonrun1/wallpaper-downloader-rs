@@ -4,8 +4,8 @@
 use std::{
     path::PathBuf,
     sync::{
-        atomic::{AtomicBool, Ordering},
         Arc, Mutex,
+        atomic::{AtomicBool, Ordering},
     },
     time::Duration,
 };
@@ -14,12 +14,14 @@ use anyhow::{Context, Result};
 use tokio::runtime::Runtime;
 
 use super::{
-    harvest::{harvest, HarvestReport},
-    schedule::{self, fmt_duration, now_secs, Check, Runs, Trigger},
+    ProviderId,
+    harvest::{HarvestReport, harvest},
+    schedule::{self, Check, Runs, Trigger, fmt_duration, now_secs},
     storage::MB,
-    ProviderId, ProvidersConfig,
 };
-use crate::{config::DirectoriesConfig, library::Library};
+use crate::config::directories_config::DirectoriesConfig;
+use crate::config::providers_config::ProvidersConfig;
+use crate::library::Library;
 
 pub struct Service {
     runtime: Runtime,
@@ -235,7 +237,7 @@ mod tests {
     use super::*;
     use crate::{
         library::Entry,
-        providers::{storage::Cleanup, Wallpaper},
+        providers::{Wallpaper, storage::Cleanup},
     };
 
     fn service() -> Service {

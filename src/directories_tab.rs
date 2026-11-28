@@ -7,9 +7,9 @@ use std::rc::Rc;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
-    config::{default_wallpaper_dir, DirectoriesConfig},
-    saver::Saver,
     DirectoriesState, MainWindow,
+    config::{DirectoriesConfig},
+    saver::Saver,
 };
 
 fn shared(items: &[String]) -> Vec<SharedString> {

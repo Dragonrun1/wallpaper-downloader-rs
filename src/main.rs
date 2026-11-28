@@ -5,6 +5,9 @@ mod background;
 mod changer;
 mod changer_tab;
 mod config;
+mod directories;
+mod directories_tab;
+mod general_tab;
 mod library;
 mod lifecycle;
 mod media;
@@ -14,36 +17,38 @@ mod saver;
 mod tray;
 mod wallpapers;
 mod wallpapers_tab;
-mod directories;
-mod directories_tab;
 
 use crate::{
-    config::Config,
     changer_tab::Screens,
+    config::Config,
     library::Library,
-    saver::Saver,
+    saver::Saver
 };
 
 slint::include_modules!();
 
 fn main() -> Result<(), slint::PlatformError> {
-    let window = MainWindow::new()?;
-    let tray = AppTray::new()?;
-
     let cfg = Config::load();
+    let general_cfg = cfg.general.clone();
     let changer_cfg = cfg.changer.clone();
     let dirs_cfg = cfg.directories.clone();
     let providers_cfg = cfg.providers.clone();
+
+    let window = MainWindow::new()?;
+    let tray = AppTray::new()?;
     let saver = Saver::new(&window, cfg);
 
     tray::setup(&tray, &window);
+    general_tab::setup(&window, &saver, &general_cfg);
     let screens = Screens::new(&window);
     let engine = changer_tab::setup(&window, &tray, &saver, &screens, &changer_cfg);
     directories_tab::setup(&window, &saver, &dirs_cfg);
-    providers_tab::setup(&window, &saver, &providers_cfg);    let background = background::setup(&window, &tray, &saver);
-    let library = background
-        .as_ref()
-        .map_or_else(|| Arc::new(Mutex::new(Library::load())), |b| b.library.clone());
+    providers_tab::setup(&window, &saver, &providers_cfg);
+    let background = background::setup(&window, &tray, &saver);
+    let library = background.as_ref().map_or_else(
+        || Arc::new(Mutex::new(Library::load())),
+        |b| b.library.clone(),
+    );
     wallpapers_tab::setup(&window, &saver, library, engine, screens.clone());
     let _minimize_watcher = lifecycle::install(&window, &saver);
 

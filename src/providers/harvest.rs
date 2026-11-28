@@ -8,17 +8,14 @@ use std::{
     time::Duration,
 };
 
-use anyhow::{anyhow, bail, Context, Result};
-use tokio::task::JoinSet;
-
-use super::{Ctx, ProviderId, ProvidersConfig, Source, Wallpaper};
+use anyhow::{Context, Result, anyhow, bail};
+use crate::config::{DirectoriesConfig, ProvidersConfig};
+use crate::library::{Entry, Library};
 use super::net::{check_status, rate_limit};
 use super::schedule::now_secs;
 use super::storage::{self, Cleanup};
-use crate::{
-    config::DirectoriesConfig,
-    library::{Entry, Library}
-};
+use super::{Ctx, ProviderId, Source, Wallpaper};
+use tokio::task::JoinSet;
 
 /// At most this many candidates are tried per check, so a provider whose
 /// images keep getting rejected can't cause a flood of requests.
@@ -240,7 +237,7 @@ async fn download(ctx: &Ctx, wallpaper: &Wallpaper, dir: &Path) -> Result<Entry>
     make_thumbnail(dir.join(&file)).await;
 
     let mut wallpaper = wallpaper.clone();
-    wallpaper.width = Some(size.width as u32); // measured, so more trustworthy than the API
+    wallpaper.width = Some(size.width as u32); // Measured, so more trustworthy than the API
     wallpaper.height = Some(size.height as u32);
     Ok(Entry { wallpaper, file, added: now_secs(), favorite: false, blocked: false })
 }

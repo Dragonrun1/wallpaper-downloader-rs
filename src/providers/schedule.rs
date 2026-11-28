@@ -8,19 +8,20 @@ use std::{
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
+use super::{
+    ProviderId,
+    harvest::HarvestResult,
+    net::{RateLimited, rate_limit},
+};
+use crate::IntervalUnit;
+use crate::config::providers_config::ProvidersConfig;
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
-
-use super::{
-    harvest::HarvestResult,
-    net::{rate_limit, RateLimited},
-    ProviderId, ProvidersConfig,
-};
 
 /// Failed checks wait longer each time, up to this.
 const MAX_BACKOFF: Duration = Duration::from_secs(6 * 3600);
 
-/// The longest we'll honour a service's `Retry-After`.
+/// The longest we'll honor a service's `Retry-After`.
 pub const MAX_RETRY_AFTER: Duration = Duration::from_secs(24 * 3600);
 
 /// How long to wait after a rate limit that didn't say how long (it doubles
@@ -28,7 +29,9 @@ pub const MAX_RETRY_AFTER: Duration = Duration::from_secs(24 * 3600);
 const DEFAULT_RATE_LIMIT_WAIT: Duration = Duration::from_secs(15 * 60);
 
 pub fn now_secs() -> u64 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |d| d.as_secs())
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs())
 }
 
 /// "45s", "10m", "3h 12m", "1d 2h".
@@ -48,45 +51,18 @@ pub fn fmt_duration(d: Duration) -> String {
 // ─── Settings ───────────────────────────────────────────────────────────────
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum Unit {
-    Minutes,
-    Hours,
-    Days,
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Interval {
     pub every: u32,
-    pub unit: Unit,
-}
-
-impl Unit {
-    /// Matches the order of the unit drop-down in the UI.
-    pub fn index(self) -> i32 {
-        match self {
-            Self::Minutes => 0,
-            Self::Hours => 1,
-            Self::Days => 2,
-        }
-    }
-
-    pub fn from_index(i: i32) -> Self {
-        match i {
-            0 => Self::Minutes,
-            2 => Self::Days,
-            _ => Self::Hours,
-        }
-    }
+    pub unit: IntervalUnit,
 }
 
 impl Interval {
     pub fn duration(self) -> Duration {
         let n = u64::from(self.every.max(1));
         Duration::from_secs(match self.unit {
-            Unit::Minutes => n * 60,
-            Unit::Hours => n * 3600,
-            Unit::Days => n * 86_400,
+            IntervalUnit::Seconds => n,
+            IntervalUnit::Minutes => n * 60,
+            IntervalUnit::Hours => n * 3600,
         })
     }
 }
@@ -102,7 +78,13 @@ pub struct ScheduleConfig {
 
 impl Default for ScheduleConfig {
     fn default() -> Self {
-        Self { enabled: true, interval: Interval { every: 6, unit: Unit::Hours } }
+        Self {
+            enabled: true,
+            interval: Interval {
+                every: 6,
+                unit: IntervalUnit::Hours,
+            },
+        }
     }
 }
 
@@ -169,12 +151,15 @@ pub struct Runs {
 
 impl Runs {
     fn path() -> Option<PathBuf> {
-        ProjectDirs::from("", "", "wallpaper-downloader-rs").map(|d| d.data_dir().join("runs.toml"))
+        ProjectDirs::from("", "", "wallpaper-downloader-rs")
+            .map(|d| d.data_dir().join("runs.toml"))
     }
 
     /// Never fails: a missing or unreadable file means nothing has run yet.
     pub fn load() -> Self {
-        let Some(path) = Self::path() else { return Self::default() };
+        let Some(path) = Self::path() else {
+            return Self::default();
+        };
         fs::read_to_string(&path)
             .ok()
             .and_then(|text| toml::from_str(&text).ok())
@@ -188,7 +173,10 @@ impl Runs {
             fs::create_dir_all(parent)?;
         }
         let tmp = path.with_extension("toml.tmp");
-        fs::write(&tmp, toml::to_string_pretty(self).map_err(io::Error::other)?)?;
+        fs::write(
+            &tmp,
+            toml::to_string_pretty(self).map_err(io::Error::other)?,
+        )?;
         fs::rename(&tmp, &path)
     }
 
@@ -197,8 +185,15 @@ impl Runs {
     }
 
     /// May this provider be checked right now?
-    pub fn check(&self, cfg: &ProvidersConfig, id: ProviderId, trigger: Trigger, now: u64) -> Check {
-        if !cfg.settings_for(id).enabled || (trigger == Trigger::Scheduled && !cfg.schedule.enabled) {
+    pub fn check(
+        &self,
+        cfg: &ProvidersConfig,
+        id: ProviderId,
+        trigger: Trigger,
+        now: u64,
+    ) -> Check {
+        if !cfg.settings_for(id).enabled || (trigger == Trigger::Scheduled && !cfg.schedule.enabled)
+        {
             return Check::Off;
         }
         let Some(run) = self.get(id).filter(|r| r.last_attempt > 0) else {
@@ -228,7 +223,10 @@ impl Runs {
         let limited = self.get(id).is_some_and(|run| run.not_before > now);
         let next = match self.check(cfg, id, Trigger::Scheduled, now) {
             Check::Run => "Due now".to_owned(),
-            Check::Wait(d) if limited => format!("Rate limited by the service · next check in {}", fmt_duration(d)),
+            Check::Wait(d) if limited => format!(
+                "Rate limited by the service · next check in {}",
+                fmt_duration(d)
+            ),
             Check::Wait(d) => format!("Next check in {}", fmt_duration(d)),
             Check::Off => "Automatic checks are off".to_owned(),
         };
@@ -236,7 +234,11 @@ impl Runs {
             Some(run) if run.last_error.is_some() => {
                 let error = run.last_error.as_deref().unwrap_or_default();
                 let short: String = error.chars().take(140).collect();
-                let dots = if error.chars().count() > 140 { "…" } else { "" };
+                let dots = if error.chars().count() > 140 {
+                    "…"
+                } else {
+                    ""
+                };
                 format!(" · last check failed: {short}{dots}")
             }
             Some(run) if run.last_success > 0 => format!(
@@ -274,7 +276,13 @@ impl Runs {
 
     /// Note a failed check. If the service asked us to slow down, honour its
     /// `Retry-After`, or wait a growing default when it didn't say.
-    pub fn record_failure(&mut self, id: ProviderId, now: u64, error: String, limited: Option<&RateLimited>) {
+    pub fn record_failure(
+        &mut self,
+        id: ProviderId,
+        now: u64,
+        error: String,
+        limited: Option<&RateLimited>,
+    ) {
         let run = self.providers.entry(id.key().to_owned()).or_default();
         run.last_attempt = now;
         run.failures = run.failures.saturating_add(1);
@@ -307,8 +315,20 @@ mod tests {
 
     fn cfg() -> ProvidersConfig {
         let mut cfg = ProvidersConfig::default();
-        cfg.schedule = ScheduleConfig { enabled: true, interval: Interval { every: 1, unit: Unit::Hours } };
-        cfg.settings.insert("bing".into(), ProviderSettings { enabled: true, ..Default::default() });
+        cfg.schedule = ScheduleConfig {
+            enabled: true,
+            interval: Interval {
+                every: 1,
+                unit: IntervalUnit::Hours,
+            },
+        };
+        cfg.settings.insert(
+            "bing".into(),
+            ProviderSettings {
+                enabled: true,
+                ..Default::default()
+            },
+        );
         cfg
     }
 
@@ -316,7 +336,11 @@ mod tests {
         let mut runs = Runs::default();
         runs.providers.insert(
             id.key().to_owned(),
-            ProviderRun { last_attempt, failures, ..Default::default() },
+            ProviderRun {
+                last_attempt,
+                failures,
+                ..Default::default()
+            },
         );
         runs
     }
@@ -324,8 +348,14 @@ mod tests {
     #[test]
     fn never_checked_is_due() {
         let cfg = cfg();
-        assert_eq!(Runs::default().check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 1000), Check::Run);
-        assert_eq!(Runs::default().due(&cfg, 1000), vec![ProviderId::Bing, ProviderId::Wallhaven]);
+        assert_eq!(
+            Runs::default().check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 1000),
+            Check::Run
+        );
+        assert_eq!(
+            Runs::default().due(&cfg, 1000),
+            vec![ProviderId::Bing, ProviderId::Wallhaven]
+        );
     }
 
     #[test]
@@ -333,17 +363,36 @@ mod tests {
         let cfg = cfg();
         let runs = runs_at(ProviderId::Wallhaven, 10_000, 0);
         assert_eq!(
-            runs.check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 10_000 + 600),
+            runs.check(
+                &cfg,
+                ProviderId::Wallhaven,
+                Trigger::Scheduled,
+                10_000 + 600
+            ),
             Check::Wait(Duration::from_secs(HOUR - 600))
         );
-        assert_eq!(runs.check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 10_000 + HOUR), Check::Run);
+        assert_eq!(
+            runs.check(
+                &cfg,
+                ProviderId::Wallhaven,
+                Trigger::Scheduled,
+                10_000 + HOUR
+            ),
+            Check::Run
+        );
     }
 
     #[test]
     fn a_short_interval_is_raised_to_the_providers_minimum() {
         let mut cfg = cfg();
-        cfg.settings.get_mut("bing").unwrap().interval = Some(Interval { every: 1, unit: Unit::Minutes });
-        assert_eq!(interval(&cfg, ProviderId::Bing), floor(&cfg, ProviderId::Bing));
+        cfg.settings.get_mut("bing").unwrap().interval = Some(Interval {
+            every: 1,
+            unit: IntervalUnit::Minutes,
+        });
+        assert_eq!(
+            interval(&cfg, ProviderId::Bing),
+            floor(&cfg, ProviderId::Bing)
+        );
         assert!(floor(&cfg, ProviderId::Bing) >= Duration::from_secs(HOUR));
 
         let runs = runs_at(ProviderId::Bing, 10_000, 0);
@@ -356,9 +405,18 @@ mod tests {
     #[test]
     fn a_provider_can_use_its_own_interval() {
         let mut cfg = cfg();
-        cfg.settings.get_mut("bing").unwrap().interval = Some(Interval { every: 1, unit: Unit::Days });
-        assert_eq!(interval(&cfg, ProviderId::Bing), Duration::from_secs(24 * HOUR));
-        assert_eq!(interval(&cfg, ProviderId::Wallhaven), Duration::from_secs(HOUR)); // shared one
+        cfg.settings.get_mut("bing").unwrap().interval = Some(Interval {
+            every: 24,
+            unit: IntervalUnit::Hours,
+        });
+        assert_eq!(
+            interval(&cfg, ProviderId::Bing),
+            Duration::from_secs(24 * HOUR)
+        );
+        assert_eq!(
+            interval(&cfg, ProviderId::Wallhaven),
+            Duration::from_secs(HOUR)
+        ); // shared one
     }
 
     #[test]
@@ -367,25 +425,51 @@ mod tests {
         let floor_secs = floor(&cfg, ProviderId::Wallhaven).as_secs();
         let runs = runs_at(ProviderId::Wallhaven, 10_000, 0);
         // 10 minutes later: too early for the schedule, fine for a manual run
-        assert!(matches!(runs.check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 10_600), Check::Wait(_)));
-        assert_eq!(runs.check(&cfg, ProviderId::Wallhaven, Trigger::Manual, 10_000 + floor_secs), Check::Run);
-        assert!(matches!(runs.check(&cfg, ProviderId::Wallhaven, Trigger::Manual, 10_001), Check::Wait(_)));
+        assert!(matches!(
+            runs.check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 10_600),
+            Check::Wait(_)
+        ));
+        assert_eq!(
+            runs.check(
+                &cfg,
+                ProviderId::Wallhaven,
+                Trigger::Manual,
+                10_000 + floor_secs
+            ),
+            Check::Run
+        );
+        assert!(matches!(
+            runs.check(&cfg, ProviderId::Wallhaven, Trigger::Manual, 10_001),
+            Check::Wait(_)
+        ));
     }
 
     #[test]
     fn off_when_disabled() {
         let mut cfg = cfg();
         cfg.schedule.enabled = false;
-        assert_eq!(Runs::default().check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 1), Check::Off);
-        assert_eq!(Runs::default().check(&cfg, ProviderId::Wallhaven, Trigger::Manual, 1), Check::Run);
+        assert_eq!(
+            Runs::default().check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 1),
+            Check::Off
+        );
+        assert_eq!(
+            Runs::default().check(&cfg, ProviderId::Wallhaven, Trigger::Manual, 1),
+            Check::Run
+        );
         cfg.settings.get_mut("wallhaven").unwrap().enabled = false;
-        assert_eq!(Runs::default().check(&cfg, ProviderId::Wallhaven, Trigger::Manual, 1), Check::Off);
+        assert_eq!(
+            Runs::default().check(&cfg, ProviderId::Wallhaven, Trigger::Manual, 1),
+            Check::Off
+        );
     }
 
     #[test]
     fn failures_back_off_and_a_success_resets() {
         let mut cfg = cfg();
-        cfg.schedule.interval = Interval { every: 1, unit: Unit::Minutes }; // raised to the minimum
+        cfg.schedule.interval = Interval {
+            every: 1,
+            unit: IntervalUnit::Minutes,
+        }; // raised to the minimum
         let floor = floor(&cfg, ProviderId::Wallhaven);
         assert_eq!(backoff(0, floor), Duration::ZERO);
         assert_eq!(backoff(1, floor), floor * 2);
@@ -396,12 +480,20 @@ mod tests {
         runs.record(ProviderId::Wallhaven, 10_000, Some("boom".into()));
         assert_eq!(runs.get(ProviderId::Wallhaven).unwrap().failures, 1);
         assert!(matches!(
-            runs.check(&cfg, ProviderId::Wallhaven, Trigger::Scheduled, 10_000 + floor.as_secs()),
+            runs.check(
+                &cfg,
+                ProviderId::Wallhaven,
+                Trigger::Scheduled,
+                10_000 + floor.as_secs()
+            ),
             Check::Wait(_)
         ));
         runs.record(ProviderId::Wallhaven, 20_000, None);
         let run = runs.get(ProviderId::Wallhaven).unwrap();
-        assert_eq!((run.failures, run.last_success, run.last_error.clone()), (0, 20_000, None));
+        assert_eq!(
+            (run.failures, run.last_success, run.last_error.clone()),
+            (0, 20_000, None)
+        );
     }
 
     #[test]
@@ -417,18 +509,35 @@ mod tests {
     #[test]
     fn a_rate_limit_blocks_checks_until_the_service_says_so() {
         let mut cfg = cfg();
-        cfg.schedule.interval = Interval { every: 1, unit: Unit::Minutes }; // would otherwise be quick
+        cfg.schedule.interval = Interval {
+            every: 1,
+            unit: IntervalUnit::Minutes,
+        }; // would otherwise be quick
         let mut runs = Runs::default();
-        let limit = RateLimited { retry_after: Some(Duration::from_secs(2 * HOUR)) };
-        runs.record_failure(ProviderId::Wallhaven, 10_000, "rate limited".into(), Some(&limit));
+        let limit = RateLimited {
+            retry_after: Some(Duration::from_secs(2 * HOUR)),
+        };
+        runs.record_failure(
+            ProviderId::Wallhaven,
+            10_000,
+            "rate limited".into(),
+            Some(&limit),
+        );
 
         let wait = |trigger, now| runs.check(&cfg, ProviderId::Wallhaven, trigger, now);
-        assert_eq!(wait(Trigger::Scheduled, 10_000 + HOUR), Check::Wait(Duration::from_secs(HOUR)));
-        assert_eq!(wait(Trigger::Manual, 10_000 + HOUR), Check::Wait(Duration::from_secs(HOUR))); // manual too
+        assert_eq!(
+            wait(Trigger::Scheduled, 10_000 + HOUR),
+            Check::Wait(Duration::from_secs(HOUR))
+        );
+        assert_eq!(
+            wait(Trigger::Manual, 10_000 + HOUR),
+            Check::Wait(Duration::from_secs(HOUR))
+        ); // manual too
         assert_eq!(wait(Trigger::Scheduled, 10_000 + 2 * HOUR), Check::Run);
-        assert!(runs
-            .describe(&cfg, ProviderId::Wallhaven, 10_000 + HOUR)
-            .starts_with("Rate limited by the service · next check in 1h"));
+        assert!(
+            runs.describe(&cfg, ProviderId::Wallhaven, 10_000 + HOUR)
+                .starts_with("Rate limited by the service · next check in 1h")
+        );
     }
 
     #[test]
@@ -449,9 +558,14 @@ mod tests {
     #[test]
     fn an_absurd_retry_after_is_capped() {
         let mut runs = Runs::default();
-        let limit = RateLimited { retry_after: Some(Duration::from_secs(30 * 86_400)) };
+        let limit = RateLimited {
+            retry_after: Some(Duration::from_secs(30 * 86_400)),
+        };
         runs.record_failure(ProviderId::Bing, 1_000, "x".into(), Some(&limit));
-        assert_eq!(runs.get(ProviderId::Bing).unwrap().not_before, 1_000 + MAX_RETRY_AFTER.as_secs());
+        assert_eq!(
+            runs.get(ProviderId::Bing).unwrap().not_before,
+            1_000 + MAX_RETRY_AFTER.as_secs()
+        );
     }
 
     #[test]
@@ -485,20 +599,21 @@ mod tests {
         );
 
         runs.record(ProviderId::Wallhaven, 20_000, Some("offline".into()));
-        assert!(runs.describe(&cfg, ProviderId::Wallhaven, 20_100).ends_with("last check failed: offline"));
+        assert!(
+            runs.describe(&cfg, ProviderId::Wallhaven, 20_100)
+                .ends_with("last check failed: offline")
+        );
 
         cfg.schedule.enabled = false;
-        assert!(runs.describe(&cfg, ProviderId::Wallhaven, 20_100).starts_with("Automatic checks are off"));
+        assert!(
+            runs.describe(&cfg, ProviderId::Wallhaven, 20_100)
+                .starts_with("Automatic checks are off")
+        );
         cfg.settings.get_mut("wallhaven").unwrap().enabled = false;
-        assert_eq!(runs.describe(&cfg, ProviderId::Wallhaven, 20_100), "Disabled");
-    }
-
-    #[test]
-    fn unit_indices_match_the_ui_order() {
-        for unit in [Unit::Minutes, Unit::Hours, Unit::Days] {
-            assert_eq!(Unit::from_index(unit.index()), unit);
-        }
-        assert_eq!(Unit::from_index(99), Unit::Hours);
+        assert_eq!(
+            runs.describe(&cfg, ProviderId::Wallhaven, 20_100),
+            "Disabled"
+        );
     }
 
     #[test]
@@ -506,6 +621,9 @@ mod tests {
         let mut runs = Runs::default();
         runs.record(ProviderId::Bing, 123, Some("oops".into()));
         let back: Runs = toml::from_str(&toml::to_string_pretty(&runs).unwrap()).unwrap();
-        assert_eq!(back.get(ProviderId::Bing).unwrap().last_error.as_deref(), Some("oops"));
+        assert_eq!(
+            back.get(ProviderId::Bing).unwrap().last_error.as_deref(),
+            Some("oops")
+        );
     }
 }

@@ -1,18 +1,16 @@
+export { DirectoriesState } from "directories.slint";
+export { GalleryItem, WallpapersState, PreviewWindow } from "wallpapers.slint";
+export { GeneralState } from "general.slint";
+export { ProvidersState, ProviderCard, TargetSize } from "providers.slint";
+export { ScreenInfo } from "changer.slint";
 import { ChangerPage, ScreenInfo } from "changer.slint";
 import { DirectoriesPage } from "directories.slint";
+import { GeneralPage, GeneralState } from "general.slint";
+import { IntervalUnit } from "components/interval_unit.slint";
 import { ProvidersPage } from "providers.slint";
 import { TabWidget } from "std-widgets.slint";
 import { WallpapersPage } from "wallpapers.slint";
-export { DirectoriesState } from "directories.slint";
-export { ProvidersState, ProviderCard, TargetSize } from "providers.slint";
-export { GalleryItem, WallpapersState, PreviewWindow } from "wallpapers.slint";
-export { ScreenInfo } from "changer.slint";
 
-component GeneralPage inherits Rectangle {
-    Text {
-        text: "General";
-    }
-}
 
 component AboutPage inherits Rectangle {
     Text {
@@ -43,7 +41,7 @@ export component MainWindow inherits Window {
     in property <string> changer-status;
     in-out property <bool> changer-enabled: false;
     in-out property <bool> changer-restore-on-start: true;
-    in-out property <int> changer-interval-unit: 1;
+    in-out property <IntervalUnit> changer-interval-unit: IntervalUnit.minutes;
     in-out property <int> changer-interval: 30;
     in-out property <int> changer-monitor-mode: 1;
     in-out property <int> changer-order: 0;
@@ -87,7 +85,7 @@ export component MainWindow inherits Window {
 
                 auto-change <=> root.changer-enabled;
                 interval <=> root.changer-interval;
-                interval-unit <=> root.changer-interval-unit;
+                unit <=> root.changer-interval-unit;
                 monitor-mode <=> root.changer-monitor-mode;
                 order-index <=> root.changer-order;
                 restore-on-start <=> root.changer-restore-on-start;

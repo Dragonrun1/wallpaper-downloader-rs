@@ -7,12 +7,13 @@ use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
 use crate::{
     AppTray, MainWindow,
-    changer::{ChangeOrder, ChangerConfig, Engine, IntervalUnit, MonitorMode, State},
+    changer::{Engine, State},
     directories::all_changer_dirs,
     saver::Saver,
 };
 
 pub use screens::Screens;
+use crate::config::ChangerConfig;
 
 /// Wire up everything for the Changer tab.
 pub fn setup(
@@ -40,7 +41,7 @@ pub fn read_config(w: &MainWindow) -> ChangerConfig {
     ChangerConfig {
         enabled: w.get_changer_enabled(),
         interval: w.get_changer_interval().max(1) as u32,
-        interval_unit: IntervalUnit::from_index(w.get_changer_interval_unit()),
+        interval_unit: w.get_changer_interval_unit(),
         order: ChangeOrder::from_index(w.get_changer_order()),
         directories: Vec::new(),
         monitor_mode: MonitorMode::from_index(w.get_changer_monitor_mode()),
@@ -64,7 +65,7 @@ fn effective_changer_config(w: &MainWindow, saver: &Saver) -> ChangerConfig {
 fn apply_config(w: &MainWindow, c: &ChangerConfig) {
     w.set_changer_enabled(c.enabled);
     w.set_changer_interval(c.interval.clamp(1, 9999) as i32);
-    w.set_changer_interval_unit(c.interval_unit.index());
+    w.set_changer_interval_unit(c.interval_unit);
     w.set_changer_order(c.order.index());
     w.set_changer_monitor_mode(c.monitor_mode.index());
     w.set_changer_restore_on_start(c.restore_on_start);

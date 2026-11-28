@@ -1,6 +1,5 @@
 // src/directories/mod.rs
 use std::path::PathBuf;
-
 use crate::config::DirectoriesConfig;
 
 /// Resolves the active primary changer directory, falling back to the

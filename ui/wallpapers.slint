@@ -461,8 +461,6 @@ export component PreviewWindow inherits Window {
     background: Palette.background;
 
     FocusScope {
-        width: 100%;
-        height: 100%;
         init => { self.focus(); }
         key-pressed(event) => {
             if (event.text == Key.Escape) {

@@ -1,89 +1,9 @@
 //! The Changer's settings, as saved in the config file.
 
-use std::time::Duration;
-
+use crate::IntervalUnit;
+use crate::config::directories_config::default_wallpaper_dir;
 use serde::{Deserialize, Serialize};
-
-use crate::config::default_wallpaper_dir;
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum IntervalUnit {
-    Seconds,
-    Minutes,
-    Hours,
-}
-
-impl IntervalUnit {
-    // Indices match the ComboBox order in changer.slint
-    pub fn index(self) -> i32 {
-        match self {
-            Self::Seconds => 0,
-            Self::Minutes => 1,
-            Self::Hours => 2,
-        }
-    }
-
-    pub fn from_index(i: i32) -> Self {
-        match i {
-            0 => Self::Seconds,
-            2 => Self::Hours,
-            _ => Self::Minutes,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum ChangeOrder {
-    Random,
-    OldestToNewest,
-    NewestToOldest,
-}
-
-impl ChangeOrder {
-    pub fn index(self) -> i32 {
-        match self {
-            Self::Random => 0,
-            Self::OldestToNewest => 1,
-            Self::NewestToOldest => 2,
-        }
-    }
-
-    pub fn from_index(i: i32) -> Self {
-        match i {
-            1 => Self::OldestToNewest,
-            2 => Self::NewestToOldest,
-            _ => Self::Random,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "kebab-case")]
-pub enum MonitorMode {
-    PrimaryOnly,
-    DifferentPerMonitor,
-    SameOnAll,
-}
-
-impl MonitorMode {
-    pub fn index(self) -> i32 {
-        match self {
-            Self::PrimaryOnly => 0,
-            Self::DifferentPerMonitor => 1,
-            Self::SameOnAll => 2,
-        }
-    }
-
-    pub fn from_index(i: i32) -> Self {
-        match i {
-            0 => Self::PrimaryOnly,
-            2 => Self::SameOnAll,
-            _ => Self::DifferentPerMonitor,
-        }
-    }
-}
+use std::time::Duration;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default)]
@@ -126,15 +46,64 @@ impl ChangerConfig {
     }
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum ChangeOrder {
+    Random,
+    OldestToNewest,
+    NewestToOldest,
+}
+
+impl ChangeOrder {
+    pub fn index(self) -> i32 {
+        match self {
+            Self::Random => 0,
+            Self::OldestToNewest => 1,
+            Self::NewestToOldest => 2,
+        }
+    }
+
+    pub fn from_index(i: i32) -> Self {
+        match i {
+            1 => Self::OldestToNewest,
+            2 => Self::NewestToOldest,
+            _ => Self::Random,
+        }
+    }
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+pub enum MonitorMode {
+    PrimaryOnly,
+    DifferentPerMonitor,
+    SameOnAll,
+}
+
+impl MonitorMode {
+    pub fn index(self) -> i32 {
+        match self {
+            Self::PrimaryOnly => 0,
+            Self::DifferentPerMonitor => 1,
+            Self::SameOnAll => 2,
+        }
+    }
+
+    pub fn from_index(i: i32) -> Self {
+        match i {
+            0 => Self::PrimaryOnly,
+            2 => Self::SameOnAll,
+            _ => Self::DifferentPerMonitor,
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     #[test]
     fn drop_down_indices_round_trip() {
-        for unit in [IntervalUnit::Seconds, IntervalUnit::Minutes, IntervalUnit::Hours] {
-            assert_eq!(IntervalUnit::from_index(unit.index()), unit);
-        }
         for order in [ChangeOrder::Random, ChangeOrder::OldestToNewest, ChangeOrder::NewestToOldest] {
             assert_eq!(ChangeOrder::from_index(order.index()), order);
         }
@@ -145,7 +114,6 @@ mod tests {
 
     #[test]
     fn nonsense_indices_fall_back_to_the_defaults() {
-        assert_eq!(IntervalUnit::from_index(-1), IntervalUnit::Minutes);
         assert_eq!(ChangeOrder::from_index(99), ChangeOrder::Random);
         assert_eq!(MonitorMode::from_index(7), MonitorMode::DifferentPerMonitor);
     }
@@ -174,8 +142,8 @@ mod tests {
         };
         let text = toml::to_string_pretty(&cfg).unwrap();
         assert!(text.contains("interval_unit = \"hours\""), "{text}");
-        assert!(text.contains("order = \"oldest-to-newest\""), "{text}");
-        assert!(text.contains("monitor_mode = \"same-on-all\""), "{text}");
+        assert!(text.contains("order = \"oldest_to_newest\""), "{text}");
+        assert!(text.contains("monitor_mode = \"same_on_all\""), "{text}");
         let back: ChangerConfig = toml::from_str(&text).unwrap();
         assert_eq!(format!("{back:?}"), format!("{cfg:?}"));
     }
