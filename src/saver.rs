@@ -7,8 +7,11 @@ use std::{
 
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
-use crate::{MainWindow, changer_tab, config::Config, directories_tab, general_tab, providers_tab};
-use crate::config::{DirectoriesConfig, ProvidersConfig};
+use crate::{
+    MainWindow, changer_tab,
+    config::{ChangerConfig, Config, DirectoriesConfig, ProvidersConfig},
+    directories_tab, general_tab, providers_tab,
+};
 
 const SAVE_DELAY: Duration = Duration::from_secs(10);
 
@@ -33,6 +36,14 @@ impl Saver {
         })
     }
 
+    /// The changer settings as they are on screen right now.
+    pub fn changer(&self) -> ChangerConfig {
+        match self.window.upgrade() {
+            Some(w) => changer_tab::read_config(&w),
+            None => self.cfg.borrow().changer.clone(),
+        }
+    }
+
     /// The providers settings as they are on screen right now.
     pub fn providers(&self) -> ProvidersConfig {
         match self.window.upgrade() {
@@ -53,11 +64,12 @@ impl Saver {
     pub fn mark_dirty(&self) {
         self.dirty.set(true);
         let this = self.this.clone();
-        self.timer.start(TimerMode::SingleShot, SAVE_DELAY, move || {
-            if let Some(saver) = this.upgrade() {
-                saver.flush();
-            }
-        });
+        self.timer
+            .start(TimerMode::SingleShot, SAVE_DELAY, move || {
+                if let Some(saver) = this.upgrade() {
+                    saver.flush();
+                }
+            });
     }
 
     /// Save now if anything is pending.
@@ -65,7 +77,9 @@ impl Saver {
         if !self.dirty.replace(false) {
             return;
         }
-        let Some(window) = self.window.upgrade() else { return };
+        let Some(window) = self.window.upgrade() else {
+            return;
+        };
         let mut cfg = self.cfg.borrow_mut();
         // Every tab copies its current UI state into the config here
         cfg.changer = changer_tab::read_config(&window);

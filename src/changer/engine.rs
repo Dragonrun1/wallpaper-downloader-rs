@@ -79,9 +79,9 @@ impl Engine {
         Ok(Outcome { by_screen: usable, shared: None })
     }
 
-    /// Pick the next image(s) from the Changer's folders and apply them.
-    pub fn change(&self, cfg: &ChangerConfig) -> Result<Outcome, String> {
-        let images = images::scan(&cfg.directories);
+    /// Pick the next image(s) from `dirs` (the Changer's folders) and apply them.
+    pub fn change(&self, cfg: &ChangerConfig, dirs: &[String]) -> Result<Outcome, String> {
+        let images = images::scan(dirs);
         if images.is_empty() {
             return Err("No images found in the selected directories".into());
         }

@@ -1,7 +1,6 @@
 //! The Changer's settings, as saved in the config file.
 
 use crate::IntervalUnit;
-use crate::config::directories_config::default_wallpaper_dir;
 use serde::{Deserialize, Serialize};
 use std::time::Duration;
 
@@ -12,7 +11,6 @@ pub struct ChangerConfig {
     pub interval: u32,
     pub interval_unit: IntervalUnit,
     pub order: ChangeOrder,
-    pub directories: Vec<String>,
     pub monitor_mode: MonitorMode,
     pub restore_on_start: bool,
 }
@@ -24,10 +22,6 @@ impl Default for ChangerConfig {
             interval: 30,
             interval_unit: IntervalUnit::Minutes,
             order: ChangeOrder::Random,
-            directories: default_wallpaper_dir()
-                .and_then(|p| p.to_str().map(str::to_owned))
-                .into_iter()
-                .collect(),
             monitor_mode: MonitorMode::DifferentPerMonitor,
             restore_on_start: true,
         }
@@ -130,13 +124,20 @@ mod tests {
     }
 
     #[test]
+    fn a_legacy_directories_key_is_ignored() {
+        // Older config files kept the changer's folders here; they now live
+        // in the Directories tab's settings.
+        let cfg: ChangerConfig = toml::from_str("interval = 5\ndirectories = [\"/old\"]\n").unwrap();
+        assert_eq!(cfg.interval, 5);
+    }
+
+    #[test]
     fn the_config_file_format_is_unchanged() {
         let cfg = ChangerConfig {
             enabled: true,
             interval: 5,
             interval_unit: IntervalUnit::Hours,
             order: ChangeOrder::OldestToNewest,
-            directories: vec!["/pics".into()],
             monitor_mode: MonitorMode::SameOnAll,
             restore_on_start: false,
         };

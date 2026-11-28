@@ -45,22 +45,17 @@ pub fn read_config(w: &MainWindow) -> ChangerConfig {
         interval: s.get_interval().max(1) as u32,
         interval_unit: s.get_unit(),
         order: ChangeOrder::from_index(s.get_order_index()),
-        directories: Vec::new(),
         monitor_mode: MonitorMode::from_index(s.get_monitor_mode()),
         restore_on_start: s.get_restore_on_start(),
     }
 }
 
-/// Builds the effective `ChangerConfig` for wallpaper changes using the
-/// centralized directories from `Saver`.
-fn effective_changer_config(w: &MainWindow, saver: &Saver) -> ChangerConfig {
-    let mut cfg = read_config(w);
-    let dir_cfg = saver.directories();
-    cfg.directories = all_changer_dirs(&dir_cfg)
+/// The folders to pick wallpapers from, as set on the Directories tab.
+fn changer_dirs(saver: &Saver) -> Vec<String> {
+    all_changer_dirs(&saver.directories())
         .into_iter()
         .map(|p| p.to_string_lossy().into_owned())
-        .collect();
-    cfg
+        .collect()
 }
 
 /// Config struct -> UI state.
@@ -110,7 +105,7 @@ fn reschedule(
     screens: &Rc<Screens>,
 ) {
     timer.stop();
-    let cfg = read_config(window);
+    let cfg = saver.changer();
     if !cfg.enabled {
         return;
     }
@@ -158,8 +153,8 @@ fn change_now_handler(
 }
 
 fn change_wallpaper(w: &MainWindow, saver: &Saver, engine: &Engine, screens: &Screens) {
-    let cfg = effective_changer_config(w, saver);
-    match engine.change(&cfg) {
+    let cfg = saver.changer();
+    match engine.change(&cfg, &changer_dirs(saver)) {
         Ok(outcome) => {
             w.global::<ChangerState>().set_status("".into());
             screens.set_outcome(&outcome);
