@@ -15,7 +15,7 @@ use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffe
 
 use crate::{
     changer::Engine,
-    changer_tab::Screens,
+    changer_tab::ScreenMap,
     library::Library,
     saver::Saver,
     wallpapers::{
@@ -99,7 +99,7 @@ struct Gallery {
     saver: Rc<Saver>,
     library: Arc<Mutex<Library>>,
     engine: Rc<Engine>,
-    screens: Rc<Screens>,
+    screens: Rc<ScreenMap>,
     preview_host: PreviewHost,
     /// Everything in the folder.
     items: RefCell<Vec<Item>>,
@@ -126,7 +126,7 @@ pub fn setup(
     saver: &Rc<Saver>,
     library: Arc<Mutex<Library>>,
     engine: Rc<Engine>,
-    screens: Rc<Screens>,
+    screens: Rc<ScreenMap>,
 ) {
     let gallery = Rc::new(Gallery {
         window: window.as_weak(),

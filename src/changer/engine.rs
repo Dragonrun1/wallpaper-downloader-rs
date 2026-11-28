@@ -4,16 +4,23 @@ use super::{
     images::{self, Image},
     state::State,
 };
-use display_info::DisplayInfo;
 use more_wallpapers::{Mode, WallpaperBuilder};
 use crate::config::{ChangeOrder, ChangerConfig, MonitorMode};
 
 /// What the desktop looks like after a change.
+#[derive(Debug, Clone)]
 pub struct Outcome {
     /// Screen name -> wallpaper path, for every screen the app has set.
     pub by_screen: HashMap<String, String>,
     /// One wallpaper shared by every screen, if that's what was applied.
     pub shared: Option<String>,
+}
+
+impl Outcome {
+    /// The wallpaper a screen now shows: its own, else the one shared by all screens.
+    pub fn wallpaper_for(&self, screen: &str) -> Option<&str> {
+        self.by_screen.get(screen).or(self.shared.as_ref()).map(String::as_str)
+    }
 }
 
 pub struct Engine {
@@ -175,14 +182,37 @@ fn target_screens(builder: &WallpaperBuilder, mode: MonitorMode) -> Result<Vec<u
             Ok(if active.is_empty() { vec![0] } else { active })
         }
         MonitorMode::PrimaryOnly => {
-            let primary_name = DisplayInfo::all()
-                .ok()
-                .and_then(|d| d.into_iter().find(|d| d.is_primary))
-                .map(|d| d.name);
+            let primary_name = crate::screens::detect()
+                .into_iter()
+                .find(|s| s.primary)
+                .map(|s| s.name);
             let by_name = screens
                 .iter()
                 .position(|s| s.active && Some(&s.name) == primary_name.as_ref());
             Ok(vec![by_name.or(active.first().copied()).unwrap_or(0)])
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn outcome(shared: Option<&str>) -> Outcome {
+        Outcome {
+            by_screen: HashMap::from([("A".to_string(), "/pics/a.jpg".to_string())]),
+            shared: shared.map(str::to_owned),
+        }
+    }
+
+    #[test]
+    fn a_screen_shows_its_own_wallpaper_first() {
+        assert_eq!(outcome(Some("/pics/all.jpg")).wallpaper_for("A"), Some("/pics/a.jpg"));
+    }
+
+    #[test]
+    fn other_screens_fall_back_to_the_shared_wallpaper() {
+        assert_eq!(outcome(Some("/pics/all.jpg")).wallpaper_for("B"), Some("/pics/all.jpg"));
+        assert_eq!(outcome(None).wallpaper_for("B"), None);
     }
 }

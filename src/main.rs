@@ -14,12 +14,13 @@ mod media;
 mod providers;
 mod providers_tab;
 mod saver;
+mod screens;
 mod tray;
 mod wallpapers;
 mod wallpapers_tab;
 
 use crate::{
-    changer_tab::Screens,
+    changer_tab::ScreenMap,
     config::Config,
     library::Library,
     saver::Saver
@@ -40,7 +41,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
     tray::setup(&tray, &window);
     general_tab::setup(&window, &saver, &general_cfg);
-    let screens = Screens::new(&window);
+    let screens = ScreenMap::new(&window);
     let engine = changer_tab::setup(&window, &tray, &saver, &screens, &changer_cfg);
     directories_tab::setup(&window, &saver, &dirs_cfg);
     providers_tab::setup(&window, &saver, &providers_cfg);

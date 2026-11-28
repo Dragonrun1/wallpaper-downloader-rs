@@ -15,7 +15,6 @@ pub mod wallpaper_fusion;
 
 use anyhow::Result;
 use async_trait::async_trait;
-use display_info::DisplayInfo;
 use schedule::Interval;
 use serde::{Deserialize, Serialize};
 use std::{sync::Arc, time::Duration};
@@ -181,8 +180,8 @@ impl ResolutionPolicy {
 /// Falls back to 1920×1080 if they can't be read.
 pub fn detect_screens() -> Vec<Resolution> {
     let mut found: Vec<Resolution> = Vec::new();
-    for d in DisplayInfo::all().unwrap_or_default() {
-        let r = Resolution::new(d.width, d.height);
+    for s in crate::screens::detect() {
+        let r = Resolution::new(s.width, s.height);
         if !found.contains(&r) {
             found.push(r);
         }

@@ -1,5 +1,5 @@
 // changer_tab/mod.rs
-mod screens;
+mod screen_map;
 
 use std::{rc::Rc, time::Duration};
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
@@ -12,14 +12,14 @@ use crate::{
     saver::Saver,
 };
 
-pub use screens::Screens;
+pub use screen_map::ScreenMap;
 
 /// Wire up everything for the Changer tab.
 pub fn setup(
     window: &MainWindow,
     tray: &AppTray,
     saver: &Rc<Saver>,
-    screens: &Rc<Screens>,
+    screens: &Rc<ScreenMap>,
     initial: &ChangerConfig,
 ) -> Rc<Engine> {
     let engine = Rc::new(Engine::new(State::load()));
@@ -70,7 +70,7 @@ fn apply_config(w: &MainWindow, c: &ChangerConfig) {
 }
 
 /// Give the desktop a moment to finish logging in before re-applying.
-fn schedule_restore(engine: &Rc<Engine>, screens: &Rc<Screens>) {
+fn schedule_restore(engine: &Rc<Engine>, screens: &Rc<ScreenMap>) {
     let (engine, screens) = (engine.clone(), screens.clone());
     Timer::single_shot(Duration::from_secs(2), move || match engine.restore() {
         Ok(outcome) => screens.set_outcome(&outcome),
@@ -82,7 +82,7 @@ fn wire_schedule(
     window: &MainWindow,
     saver: &Rc<Saver>,
     engine: &Rc<Engine>,
-    screens: &Rc<Screens>,
+    screens: &Rc<ScreenMap>,
 ) {
     let timer = Timer::default();
     reschedule(window, saver, &timer, engine, screens); // apply the loaded settings
@@ -102,7 +102,7 @@ fn reschedule(
     saver: &Rc<Saver>,
     timer: &Timer,
     engine: &Rc<Engine>,
-    screens: &Rc<Screens>,
+    screens: &Rc<ScreenMap>,
 ) {
     timer.stop();
     let cfg = saver.changer();
@@ -123,7 +123,7 @@ fn wire_change_now(
     tray: &AppTray,
     saver: &Rc<Saver>,
     engine: &Rc<Engine>,
-    screens: &Rc<Screens>,
+    screens: &Rc<ScreenMap>,
 ) {
     window.global::<ChangerState>().on_change_now(change_now_handler(
         window.as_weak(),
@@ -143,7 +143,7 @@ fn change_now_handler(
     weak: Weak<MainWindow>,
     saver: Rc<Saver>,
     engine: Rc<Engine>,
-    screens: Rc<Screens>,
+    screens: Rc<ScreenMap>,
 ) -> impl Fn() + 'static {
     move || {
         if let Some(w) = weak.upgrade() {
@@ -152,7 +152,7 @@ fn change_now_handler(
     }
 }
 
-fn change_wallpaper(w: &MainWindow, saver: &Saver, engine: &Engine, screens: &Screens) {
+fn change_wallpaper(w: &MainWindow, saver: &Saver, engine: &Engine, screens: &ScreenMap) {
     let cfg = saver.changer();
     match engine.change(&cfg, &changer_dirs(saver)) {
         Ok(outcome) => {

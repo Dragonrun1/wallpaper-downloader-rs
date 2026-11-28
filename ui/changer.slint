@@ -14,7 +14,9 @@ import { DirectoriesState } from "./directories.slint";
 import { Theme } from "./theme.slint";
 import { IntervalUnit } from "components/interval_unit.slint";
 
-export struct ScreenInfo {
+// One screen as drawn in the diagram. Positions are relative to the
+// top-left of the whole arrangement.
+export struct ScreenTile {
     name: string,
     x: int,
     y: int,
@@ -24,21 +26,26 @@ export struct ScreenInfo {
     wallpaper: string,
 }
 
+// The screens together with the size of the area they cover.
+export struct ScreenMapData {
+    tiles: [ScreenTile],
+    width: int,
+    height: int,
+}
+
 component ScreenLayout inherits Rectangle {
-    in property <[ScreenInfo]> screens;
-    in property <int> total-width: 1;
-    in property <int> total-height: 1;
+    in property <ScreenMapData> map;
 
     property <float> scale: min(
-        (root.width - 16px) / (max(root.total-width, 1) * 1px),
-        (root.height - 16px) / (max(root.total-height, 1) * 1px));
-    property <length> offset-x: (root.width - root.total-width * root.scale * 1px) / 2;
-    property <length> offset-y: (root.height - root.total-height * root.scale * 1px) / 2;
+        (root.width - 16px) / (max(root.map.width, 1) * 1px),
+        (root.height - 16px) / (max(root.map.height, 1) * 1px));
+    property <length> offset-x: (root.width - root.map.width * root.scale * 1px) / 2;
+    property <length> offset-y: (root.height - root.map.height * root.scale * 1px) / 2;
 
     background: Palette.foreground.with-alpha(0.06);
     border-radius: 6px;
 
-    for s in root.screens: Rectangle {
+    for s in root.map.tiles: Rectangle {
         x: root.offset-x + s.x * root.scale * 1px;
         y: root.offset-y + s.y * root.scale * 1px;
         width: s.width * root.scale * 1px;
@@ -65,10 +72,8 @@ component ScreenLayout inherits Rectangle {
 // Everything the Changer tab shows or does. The host fills the `in`
 // properties and handles the callbacks.
 export global ChangerState {
-    in property <[ScreenInfo]> screens;
+    in property <ScreenMapData> screen-map;
     in property <bool> per-screen-supported: true;
-    in property <int> screens-height: 1;
-    in property <int> screens-width: 1;
     in property <string> current;
     in property <string> status;
     in-out property <bool> auto-change: false;
@@ -177,9 +182,7 @@ export component ChangerPage inherits Rectangle {
                 VerticalBox {
                     ScreenLayout {
                         height: 110px;
-                        screens: ChangerState.screens;
-                        total-width: ChangerState.screens-width;
-                        total-height: ChangerState.screens-height;
+                        map: ChangerState.screen-map;
                     }
 
                     if ChangerState.status != "": Text {
