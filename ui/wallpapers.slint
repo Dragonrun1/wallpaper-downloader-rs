@@ -21,6 +21,12 @@ export struct DetailLine {
     value: string,
 }
 
+// Which end of the gallery comes first, by the date a picture arrived.
+export enum SortOrder {
+    newest-first,
+    oldest-first,
+}
+
 // Everything the Wallpapers tab shows or does. The host fills the items and
 // handles the callbacks; item indexes are positions in `items`, which holds
 // only the current page.
@@ -28,7 +34,7 @@ export global WallpapersState {
     in property <[GalleryItem]> items;
     in property <[string]> source-options;
     in-out property <int> source-index: 0;
-    in-out property <int> sort-index: 0;            // 0 = newest first, 1 = oldest first
+    in-out property <SortOrder> sort-order: SortOrder.newest-first;
     in-out property <string> search;
     in-out property <bool> favorites-only: false;
     in-out property <int> selected: -1;
@@ -270,8 +276,11 @@ component GalleryView inherits VerticalBox {
         }
         ComboBox {
             model: [@tr("Newest first"), @tr("Oldest first")];
-            current-index <=> WallpapersState.sort-index;
-            selected(v) => { WallpapersState.filters-changed(); }
+            current-index: WallpapersState.sort-order == SortOrder.newest-first ? 0 : 1;
+            selected(i) => {
+                WallpapersState.sort-order = i == 0 ? SortOrder.newest-first : SortOrder.oldest-first;
+                WallpapersState.filters-changed();
+            }
         }
         CheckBox {
             text: @tr("Favorites only");

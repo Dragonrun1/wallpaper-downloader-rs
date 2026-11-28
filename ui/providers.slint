@@ -37,6 +37,18 @@ export struct ProviderCard {
     unit: IntervalUnit,
 }
 
+// Which image sizes a provider may download. Saved in the config by name.
+@rust-attr(derive(Eq, serde::Serialize, serde::Deserialize))
+@rust-attr(serde(rename_all = "snake_case"))
+export enum ResolutionPolicy {
+    // Don't care about size.
+    any,
+    // Big enough for at least one of the target resolutions.
+    at-least,
+    // Exactly one of the target resolutions.
+    exact,
+}
+
 // Everything the Providers tab shows or does. The host fills the models and
 // handles the callbacks.
 export global ProvidersState {
@@ -47,7 +59,7 @@ export global ProvidersState {
     in property <bool> busy;
     in property <string> run-status;
     in-out property <bool> schedule-enabled: true;
-    in-out property <int> resolution-policy: 1;      // 0 = any, 1 = at least, 2 = exact
+    in-out property <ResolutionPolicy> resolution-policy: ResolutionPolicy.at-least;
     in-out property <int> schedule-every: 6;
     in-out property <IntervalUnit> schedule-unit: IntervalUnit.minutes;
 
@@ -248,11 +260,16 @@ export component ProvidersPage inherits Rectangle {
                         }
                         ComboBox {
                             model: [@tr("Any size"), @tr("At least a target size"), @tr("Exactly a target size")];
-                            current-index <=> ProvidersState.resolution-policy;
-                            selected(v) => { ProvidersState.changed(); }
+                            current-index: ProvidersState.resolution-policy == ResolutionPolicy.any ? 0
+                                : ProvidersState.resolution-policy == ResolutionPolicy.at-least ? 1 : 2;
+                            selected(i) => {
+                                ProvidersState.resolution-policy = i == 0 ? ResolutionPolicy.any
+                                    : i == 1 ? ResolutionPolicy.at-least : ResolutionPolicy.exact;
+                                ProvidersState.changed();
+                            }
                         }
                     }
-                    if ProvidersState.resolution-policy != 0 : VerticalBox {
+                    if ProvidersState.resolution-policy != ResolutionPolicy.any : VerticalBox {
                         for target[i] in ProvidersState.targets : HorizontalBox {
                             SpinBox {
                                 value: target.width;

@@ -40,77 +40,12 @@ impl ChangerConfig {
     }
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ChangeOrder {
-    Random,
-    OldestToNewest,
-    NewestToOldest,
-}
-
-impl ChangeOrder {
-    pub fn index(self) -> i32 {
-        match self {
-            Self::Random => 0,
-            Self::OldestToNewest => 1,
-            Self::NewestToOldest => 2,
-        }
-    }
-
-    pub fn from_index(i: i32) -> Self {
-        match i {
-            1 => Self::OldestToNewest,
-            2 => Self::NewestToOldest,
-            _ => Self::Random,
-        }
-    }
-}
-
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum MonitorMode {
-    PrimaryOnly,
-    DifferentPerMonitor,
-    SameOnAll,
-}
-
-impl MonitorMode {
-    pub fn index(self) -> i32 {
-        match self {
-            Self::PrimaryOnly => 0,
-            Self::DifferentPerMonitor => 1,
-            Self::SameOnAll => 2,
-        }
-    }
-
-    pub fn from_index(i: i32) -> Self {
-        match i {
-            0 => Self::PrimaryOnly,
-            2 => Self::SameOnAll,
-            _ => Self::DifferentPerMonitor,
-        }
-    }
-}
+// Defined in the UI files, so the drop-downs and the saved settings share one list.
+pub use crate::{ChangeOrder, MonitorMode};
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn drop_down_indices_round_trip() {
-        for order in [ChangeOrder::Random, ChangeOrder::OldestToNewest, ChangeOrder::NewestToOldest] {
-            assert_eq!(ChangeOrder::from_index(order.index()), order);
-        }
-        for mode in [MonitorMode::PrimaryOnly, MonitorMode::DifferentPerMonitor, MonitorMode::SameOnAll] {
-            assert_eq!(MonitorMode::from_index(mode.index()), mode);
-        }
-    }
-
-    #[test]
-    fn nonsense_indices_fall_back_to_the_defaults() {
-        assert_eq!(ChangeOrder::from_index(99), ChangeOrder::Random);
-        assert_eq!(MonitorMode::from_index(7), MonitorMode::DifferentPerMonitor);
-    }
 
     #[test]
     fn the_interval_is_a_duration() {

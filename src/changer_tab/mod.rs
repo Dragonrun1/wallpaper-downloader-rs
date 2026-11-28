@@ -7,7 +7,7 @@ use slint::{ComponentHandle, Timer, TimerMode, Weak};
 use crate::{
     AppTray, ChangerState, MainWindow,
     changer::{Engine, State},
-    config::{ChangeOrder, ChangerConfig, MonitorMode},
+    config::ChangerConfig,
     directories::all_changer_dirs,
     saver::Saver,
 };
@@ -44,8 +44,8 @@ pub fn read_config(w: &MainWindow) -> ChangerConfig {
         enabled: s.get_auto_change(),
         interval: s.get_interval().max(1) as u32,
         interval_unit: s.get_unit(),
-        order: ChangeOrder::from_index(s.get_order_index()),
-        monitor_mode: MonitorMode::from_index(s.get_monitor_mode()),
+        order: s.get_order(),
+        monitor_mode: s.get_monitor_mode(),
         restore_on_start: s.get_restore_on_start(),
     }
 }
@@ -64,8 +64,8 @@ fn apply_config(w: &MainWindow, c: &ChangerConfig) {
     s.set_auto_change(c.enabled);
     s.set_interval(c.interval.clamp(1, 9999) as i32);
     s.set_unit(c.interval_unit);
-    s.set_order_index(c.order.index());
-    s.set_monitor_mode(c.monitor_mode.index());
+    s.set_order(c.order);
+    s.set_monitor_mode(c.monitor_mode);
     s.set_restore_on_start(c.restore_on_start);
 }
 

@@ -145,36 +145,8 @@ impl Resolution {
     }
 }
 
-#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub enum ResolutionPolicy {
-    /// Don't care about size.
-    Any,
-    #[default]
-    /// Big enough for at least one of the targets resolutions.
-    AtLeast,
-    /// Exactly one of the targets resolutions.
-    Exact,
-}
-
-impl ResolutionPolicy {
-    /// Matches the order of the policy drop-down in the UI.
-    pub fn index(self) -> i32 {
-        match self {
-            Self::Any => 0,
-            Self::AtLeast => 1,
-            Self::Exact => 2,
-        }
-    }
-
-    pub fn from_index(i: i32) -> Self {
-        match i {
-            0 => Self::Any,
-            2 => Self::Exact,
-            _ => Self::AtLeast,
-        }
-    }
-}
+// Defined in the UI files, so the drop-down and the saved settings share one list.
+pub use crate::ResolutionPolicy;
 
 /// The sizes of the connected screens (one entry per distinct size).
 /// Falls back to 1920×1080 if they can't be read.
@@ -451,14 +423,7 @@ mod tests {
     }
 
     #[test]
-    fn ui_indices_and_keys() {
-        for policy in [
-            ResolutionPolicy::Any,
-            ResolutionPolicy::AtLeast,
-            ResolutionPolicy::Exact,
-        ] {
-            assert_eq!(ResolutionPolicy::from_index(policy.index()), policy);
-        }
+    fn provider_keys_round_trip() {
         for id in ProviderId::ALL {
             assert_eq!(ProviderId::from_key(id.key()), Some(id));
         }

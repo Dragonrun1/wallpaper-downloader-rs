@@ -163,24 +163,11 @@ pub fn filtered<'a>(items: &'a [Item], filter: &Filter) -> Vec<&'a Item> {
 
 // ─── Sorting ────────────────────────────────────────────────────────────────
 
-/// By the date a picture arrived (the library's date, else the file's).
-#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
-pub enum SortOrder {
-    #[default]
-    NewestFirst,
-    OldestFirst,
-}
+// Defined in the UI file, so the drop-down and the code share one list. It sorts
+// by the date a picture arrived (the library's date, else the file's).
+pub use crate::SortOrder;
 
 impl SortOrder {
-    /// Matches the order of the sort drop-down in the UI.
-    pub fn from_index(index: i32) -> Self {
-        if index == 1 {
-            Self::OldestFirst
-        } else {
-            Self::NewestFirst
-        }
-    }
-
     /// Ties are broken by file name, so the order never jumps around.
     pub fn sort(self, items: &mut [Item]) {
         items.sort_by(|a, b| {
@@ -374,10 +361,6 @@ mod tests {
         SortOrder::OldestFirst.sort(&mut items);
         let files: Vec<&str> = items.iter().map(|i| i.file.as_str()).collect();
         assert_eq!(files, vec!["b", "c", "d", "a"]);
-
-        assert_eq!(SortOrder::from_index(0), SortOrder::NewestFirst);
-        assert_eq!(SortOrder::from_index(1), SortOrder::OldestFirst);
-        assert_eq!(SortOrder::from_index(-4), SortOrder::NewestFirst);
     }
 
     #[test]

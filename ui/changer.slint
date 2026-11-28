@@ -14,6 +14,24 @@ import { DirectoriesState } from "./directories.slint";
 import { Theme } from "./theme.slint";
 import { IntervalUnit } from "components/interval_unit.slint";
 
+// How the next picture is chosen. Saved in the config by name.
+@rust-attr(derive(Eq, serde::Serialize, serde::Deserialize))
+@rust-attr(serde(rename_all = "snake_case"))
+export enum ChangeOrder {
+    random,
+    oldest-to-newest,
+    newest-to-oldest,
+}
+
+// Which monitors get a new picture. Saved in the config by name.
+@rust-attr(derive(Eq, serde::Serialize, serde::Deserialize))
+@rust-attr(serde(rename_all = "snake_case"))
+export enum MonitorMode {
+    primary-only,
+    different-per-monitor,
+    same-on-all,
+}
+
 // One screen as drawn in the diagram. Positions are relative to the
 // top-left of the whole arrangement.
 export struct ScreenTile {
@@ -80,8 +98,8 @@ export global ChangerState {
     in-out property <bool> restore-on-start: true;
     in-out property <IntervalUnit> unit: IntervalUnit.minutes;
     in-out property <int> interval: 30;
-    in-out property <int> monitor-mode: 1;       // 0 = Primary only, 1 = Different per monitor, 2 = Same on all
-    in-out property <int> order-index: 0;        // 0 = Randomly, 1 = Oldest to newest, 2 = Newest to oldest
+    in-out property <MonitorMode> monitor-mode: MonitorMode.different-per-monitor;
+    in-out property <ChangeOrder> order: ChangeOrder.random;
 
     callback change-now();
     callback changed();
@@ -120,8 +138,13 @@ export component ChangerPage inherits Rectangle {
 
                         ComboBox {
                             model: [@tr("Randomly"), @tr("Oldest to newest"), @tr("Newest to oldest")];
-                            current-index <=> ChangerState.order-index;
-                            selected(v) => { ChangerState.changed(); }
+                            current-index: ChangerState.order == ChangeOrder.random ? 0
+                                : ChangerState.order == ChangeOrder.oldest-to-newest ? 1 : 2;
+                            selected(i) => {
+                                ChangerState.order = i == 0 ? ChangeOrder.random
+                                    : i == 1 ? ChangeOrder.oldest-to-newest : ChangeOrder.newest-to-oldest;
+                                ChangerState.changed();
+                            }
                         }
                     }
 
@@ -137,9 +160,14 @@ export component ChangerPage inherits Rectangle {
                                 @tr("Different image on each monitor"),
                                 @tr("Same image on all monitors"),
                             ];
-                            current-index <=> ChangerState.monitor-mode;
+                            current-index: ChangerState.monitor-mode == MonitorMode.primary-only ? 0
+                                : ChangerState.monitor-mode == MonitorMode.different-per-monitor ? 1 : 2;
                             enabled: ChangerState.per-screen-supported;
-                            selected(v) => { ChangerState.changed(); }
+                            selected(i) => {
+                                ChangerState.monitor-mode = i == 0 ? MonitorMode.primary-only
+                                    : i == 1 ? MonitorMode.different-per-monitor : MonitorMode.same-on-all;
+                                ChangerState.changed();
+                            }
                         }
                     }
 

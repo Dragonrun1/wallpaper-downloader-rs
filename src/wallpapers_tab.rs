@@ -335,8 +335,7 @@ impl Gallery {
     }
 
     fn current_sort(&self) -> SortOrder {
-        let index = self.window.upgrade().map_or(0, |w| self.state(&w).get_sort_index());
-        SortOrder::from_index(index)
+        self.window.upgrade().map_or(SortOrder::NewestFirst, |w| self.state(&w).get_sort_order())
     }
 
     /// Put the current page on screen and start any thumbnails it is missing.

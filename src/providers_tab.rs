@@ -131,7 +131,7 @@ pub fn read_config(window: &MainWindow) -> ProvidersConfig {
             },
         },
         resolution: ResolutionFilter {
-            policy: ResolutionPolicy::from_index(s.get_resolution_policy()),
+            policy: s.get_resolution_policy(),
             targets: s
                 .get_targets()
                 .iter()
@@ -168,7 +168,7 @@ pub fn setup(window: &MainWindow, saver: &Rc<Saver>, initial: &ProvidersConfig) 
     s.set_schedule_enabled(initial.schedule.enabled);
     s.set_schedule_every(initial.schedule.interval.every.clamp(1, 9999) as i32);
     s.set_schedule_unit(initial.schedule.interval.unit);
-    s.set_resolution_policy(initial.resolution.policy.index());
+    s.set_resolution_policy(initial.resolution.policy);
 
     let keywords = Rc::new(VecModel::from(shared(&initial.keywords)));
     let forbidden = Rc::new(VecModel::from(shared(&initial.forbidden_tags)));
