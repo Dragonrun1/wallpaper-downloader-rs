@@ -11,7 +11,6 @@ use crate::{
     IntervalUnit, MainWindow, ProviderCard, ProvidersState, TargetSize,
     providers::{
         KeyUse, ProviderId, ProviderSettings, Resolution, ResolutionFilter,
-        ResolutionPolicy,
         detect_screens,
         schedule::{Interval, Runs, ScheduleConfig, floor, fmt_duration, now_secs},
     },

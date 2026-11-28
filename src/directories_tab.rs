@@ -11,6 +11,7 @@ use crate::{
     config::{DirectoriesConfig},
     saver::Saver,
 };
+use crate::config::default_wallpaper_dir;
 
 fn shared(items: &[String]) -> Vec<SharedString> {
     items.iter().map(|s| SharedString::from(s.as_str())).collect()

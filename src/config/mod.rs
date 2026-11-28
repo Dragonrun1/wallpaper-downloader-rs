@@ -5,7 +5,7 @@ mod providers_config;
 
 pub use changer_config::{ChangeOrder, ChangerConfig, MonitorMode};
 use directories::ProjectDirs;
-pub use directories_config::DirectoriesConfig;
+pub use directories_config::{DirectoriesConfig, default_wallpaper_dir};
 pub use general_config::GeneralConfig;
 pub use providers_config::ProvidersConfig;
 use serde::{Deserialize, Serialize};
