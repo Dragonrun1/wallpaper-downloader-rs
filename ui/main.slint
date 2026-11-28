@@ -2,11 +2,10 @@ export { DirectoriesState } from "directories.slint";
 export { GalleryItem, WallpapersState, PreviewWindow } from "wallpapers.slint";
 export { GeneralState } from "general.slint";
 export { ProvidersState, ProviderCard, TargetSize } from "providers.slint";
-export { ScreenInfo } from "changer.slint";
-import { ChangerPage, ScreenInfo } from "changer.slint";
+export { ChangerState, ScreenInfo } from "changer.slint";
+import { ChangerPage } from "changer.slint";
 import { DirectoriesPage } from "directories.slint";
-import { GeneralPage, GeneralState } from "general.slint";
-import { IntervalUnit } from "components/interval_unit.slint";
+import { GeneralPage } from "general.slint";
 import { ProvidersPage } from "providers.slint";
 import { TabWidget } from "std-widgets.slint";
 import { WallpapersPage } from "wallpapers.slint";
@@ -32,24 +31,8 @@ export component MainWindow inherits Window {
     preferred-height: 600px;
     preferred-width: 800px;
 
-    // Changer settings (mirrored from/to the Changer tab)
-    in property <[ScreenInfo]> changer-screens;
-    in property <bool> changer-per-screen-supported: true;
-    in property <int> changer-screens-height: 1;
-    in property <int> changer-screens-width: 1;
-    in property <string> changer-current;
-    in property <string> changer-status;
-    in-out property <bool> changer-enabled: false;
-    in-out property <bool> changer-restore-on-start: true;
-    in-out property <IntervalUnit> changer-interval-unit: IntervalUnit.minutes;
-    in-out property <int> changer-interval: 30;
-    in-out property <int> changer-monitor-mode: 1;
-    in-out property <int> changer-order: 0;
     in-out property <int> current-tab: 0;
 
-    callback changer-change-now();
-    callback changer-refresh-screens();
-    callback changer-settings-changed();
     callback tab-changed();
 
     changed current-tab => { root.tab-changed(); }
@@ -72,24 +55,7 @@ export component MainWindow inherits Window {
         Tab {
             title: @tr("Changer");
 
-            ChangerPage {
-                per-screen-supported: root.changer-per-screen-supported;
-                screens-height: root.changer-screens-height;
-                screens-width: root.changer-screens-width;
-                screens: root.changer-screens;
-                status: root.changer-status;
-
-                change-now => { root.changer-change-now(); }
-                refresh-screens => { root.changer-refresh-screens(); }
-                settings-changed => { root.changer-settings-changed(); }
-
-                auto-change <=> root.changer-enabled;
-                interval <=> root.changer-interval;
-                unit <=> root.changer-interval-unit;
-                monitor-mode <=> root.changer-monitor-mode;
-                order-index <=> root.changer-order;
-                restore-on-start <=> root.changer-restore-on-start;
-            }
+            ChangerPage { }
         }
 
         Tab {

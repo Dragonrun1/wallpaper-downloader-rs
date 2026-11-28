@@ -2,18 +2,17 @@
 mod screens;
 
 use std::{rc::Rc, time::Duration};
-
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
 use crate::{
-    AppTray, MainWindow,
+    AppTray, ChangerState, MainWindow,
     changer::{Engine, State},
+    config::{ChangeOrder, ChangerConfig, MonitorMode},
     directories::all_changer_dirs,
     saver::Saver,
 };
 
 pub use screens::Screens;
-use crate::config::ChangerConfig;
 
 /// Wire up everything for the Changer tab.
 pub fn setup(
@@ -24,7 +23,9 @@ pub fn setup(
     initial: &ChangerConfig,
 ) -> Rc<Engine> {
     let engine = Rc::new(Engine::new(State::load()));
-    window.set_changer_per_screen_supported(engine.per_screen_supported());
+    window
+        .global::<ChangerState>()
+        .set_per_screen_supported(engine.per_screen_supported());
 
     apply_config(window, initial);
     wire_schedule(window, saver, &engine, screens);
@@ -38,14 +39,15 @@ pub fn setup(
 
 /// UI state -> config struct for the Changer tab's own settings.
 pub fn read_config(w: &MainWindow) -> ChangerConfig {
+    let s = w.global::<ChangerState>();
     ChangerConfig {
-        enabled: w.get_changer_enabled(),
-        interval: w.get_changer_interval().max(1) as u32,
-        interval_unit: w.get_changer_interval_unit(),
-        order: ChangeOrder::from_index(w.get_changer_order()),
+        enabled: s.get_auto_change(),
+        interval: s.get_interval().max(1) as u32,
+        interval_unit: s.get_unit(),
+        order: ChangeOrder::from_index(s.get_order_index()),
         directories: Vec::new(),
-        monitor_mode: MonitorMode::from_index(w.get_changer_monitor_mode()),
-        restore_on_start: w.get_changer_restore_on_start(),
+        monitor_mode: MonitorMode::from_index(s.get_monitor_mode()),
+        restore_on_start: s.get_restore_on_start(),
     }
 }
 
@@ -63,12 +65,13 @@ fn effective_changer_config(w: &MainWindow, saver: &Saver) -> ChangerConfig {
 
 /// Config struct -> UI state.
 fn apply_config(w: &MainWindow, c: &ChangerConfig) {
-    w.set_changer_enabled(c.enabled);
-    w.set_changer_interval(c.interval.clamp(1, 9999) as i32);
-    w.set_changer_interval_unit(c.interval_unit);
-    w.set_changer_order(c.order.index());
-    w.set_changer_monitor_mode(c.monitor_mode.index());
-    w.set_changer_restore_on_start(c.restore_on_start);
+    let s = w.global::<ChangerState>();
+    s.set_auto_change(c.enabled);
+    s.set_interval(c.interval.clamp(1, 9999) as i32);
+    s.set_unit(c.interval_unit);
+    s.set_order_index(c.order.index());
+    s.set_monitor_mode(c.monitor_mode.index());
+    s.set_restore_on_start(c.restore_on_start);
 }
 
 /// Give the desktop a moment to finish logging in before re-applying.
@@ -91,7 +94,7 @@ fn wire_schedule(
 
     let weak = window.as_weak();
     let (saver, engine, screens) = (saver.clone(), engine.clone(), screens.clone());
-    window.on_changer_settings_changed(move || {
+    window.global::<ChangerState>().on_changed(move || {
         if let Some(w) = weak.upgrade() {
             reschedule(&w, &saver, &timer, &engine, &screens); // takes effect immediately
         }
@@ -127,7 +130,7 @@ fn wire_change_now(
     engine: &Rc<Engine>,
     screens: &Rc<Screens>,
 ) {
-    window.on_changer_change_now(change_now_handler(
+    window.global::<ChangerState>().on_change_now(change_now_handler(
         window.as_weak(),
         saver.clone(),
         engine.clone(),
@@ -158,9 +161,9 @@ fn change_wallpaper(w: &MainWindow, saver: &Saver, engine: &Engine, screens: &Sc
     let cfg = effective_changer_config(w, saver);
     match engine.change(&cfg) {
         Ok(outcome) => {
-            w.set_changer_status("".into());
+            w.global::<ChangerState>().set_status("".into());
             screens.set_outcome(&outcome);
         }
-        Err(e) => w.set_changer_status(format!("Error: {e}").into()),
+        Err(e) => w.global::<ChangerState>().set_status(format!("Error: {e}").into()),
     }
 }

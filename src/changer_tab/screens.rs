@@ -3,7 +3,7 @@ use std::{cell::RefCell, collections::HashMap, path::Path, rc::Rc};
 use display_info::DisplayInfo;
 use slint::{ComponentHandle, ModelRc, SharedString, VecModel, Weak};
 
-use crate::{MainWindow, ScreenInfo};
+use crate::{ChangerState, MainWindow, ScreenInfo};
 use crate::changer::Outcome;
 
 /// Owns the screen list shown in the diagram plus the wallpaper names shown on it.
@@ -25,7 +25,7 @@ impl Screens {
         this.refresh();
 
         let handler = this.clone();
-        window.on_changer_refresh_screens(move || handler.refresh());
+        window.global::<ChangerState>().on_refresh_screens(move || handler.refresh());
         this
     }
 
@@ -73,9 +73,10 @@ impl Screens {
             })
             .collect();
 
-        w.set_changer_screens(ModelRc::new(VecModel::from(screens)));
-        w.set_changer_screens_width((max_x - min_x).max(1));
-        w.set_changer_screens_height((max_y - min_y).max(1));
+        let state = w.global::<ChangerState>();
+        state.set_screens(ModelRc::new(VecModel::from(screens)));
+        state.set_screens_width((max_x - min_x).max(1));
+        state.set_screens_height((max_y - min_y).max(1));
     }
 }
 

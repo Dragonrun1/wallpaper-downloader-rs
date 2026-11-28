@@ -6,7 +6,7 @@ use super::{
 };
 use display_info::DisplayInfo;
 use more_wallpapers::{Mode, WallpaperBuilder};
-use crate::config::ChangerConfig;
+use crate::config::{ChangeOrder, ChangerConfig, MonitorMode};
 
 /// What the desktop looks like after a change.
 pub struct Outcome {

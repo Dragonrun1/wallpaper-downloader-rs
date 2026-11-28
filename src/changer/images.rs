@@ -2,7 +2,7 @@
 
 use std::{fs, time::SystemTime};
 
-use crate::media;
+use crate::{config::ChangeOrder, media};
 
 pub struct Image {
     pub path: String,

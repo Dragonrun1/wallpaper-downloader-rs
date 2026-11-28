@@ -62,11 +62,14 @@ component ScreenLayout inherits Rectangle {
     }
 }
 
-export component ChangerPage inherits Rectangle {
+// Everything the Changer tab shows or does. The host fills the `in`
+// properties and handles the callbacks.
+export global ChangerState {
     in property <[ScreenInfo]> screens;
     in property <bool> per-screen-supported: true;
     in property <int> screens-height: 1;
     in property <int> screens-width: 1;
+    in property <string> current;
     in property <string> status;
     in-out property <bool> auto-change: false;
     in-out property <bool> restore-on-start: true;
@@ -76,16 +79,11 @@ export component ChangerPage inherits Rectangle {
     in-out property <int> order-index: 0;        // 0 = Randomly, 1 = Oldest to newest, 2 = Newest to oldest
 
     callback change-now();
+    callback changed();
     callback refresh-screens();
-    callback settings-changed();
+}
 
-    changed auto-change => { root.settings-changed(); }
-    changed interval => { root.settings-changed(); }
-    changed monitor-mode => { root.settings-changed(); }
-    changed order-index => { root.settings-changed(); }
-    changed restore-on-start => { root.settings-changed(); }
-    changed unit => { root.settings-changed(); }
-
+export component ChangerPage inherits Rectangle {
     ScrollView {
         VerticalBox {
             alignment: start;
@@ -96,14 +94,17 @@ export component ChangerPage inherits Rectangle {
                 VerticalBox {
                     Switch {
                         text: @tr("Change wallpaper automatically");
-                        checked <=> root.auto-change;
+                        checked <=> ChangerState.auto-change;
+                        toggled => { ChangerState.changed(); }
                     }
 
                     IntervalPicker {
                         prefix-text: @tr("Every");
-                        value <=> root.interval;
-                        unit <=> root.unit;
-                        active: root.auto-change;
+                        value <=> ChangerState.interval;
+                        unit <=> ChangerState.unit;
+                        active: ChangerState.auto-change;
+                        value-changed(v) => { ChangerState.changed(); }
+                        unit-changed(u) => { ChangerState.changed(); }
                     }
 
                     HorizontalBox {
@@ -114,7 +115,8 @@ export component ChangerPage inherits Rectangle {
 
                         ComboBox {
                             model: [@tr("Randomly"), @tr("Oldest to newest"), @tr("Newest to oldest")];
-                            current-index <=> root.order-index;
+                            current-index <=> ChangerState.order-index;
+                            selected(v) => { ChangerState.changed(); }
                         }
                     }
 
@@ -130,17 +132,19 @@ export component ChangerPage inherits Rectangle {
                                 @tr("Different image on each monitor"),
                                 @tr("Same image on all monitors"),
                             ];
-                            current-index <=> root.monitor-mode;
-                            enabled: root.per-screen-supported;
+                            current-index <=> ChangerState.monitor-mode;
+                            enabled: ChangerState.per-screen-supported;
+                            selected(v) => { ChangerState.changed(); }
                         }
                     }
 
                     Switch {
                         text: @tr("Restore the last wallpaper when the app starts");
-                        checked <=> root.restore-on-start;
+                        checked <=> ChangerState.restore-on-start;
+                        toggled => { ChangerState.changed(); }
                     }
 
-                    if !root.per-screen-supported: Text {
+                    if !ChangerState.per-screen-supported: Text {
                         text: @tr("This desktop can only set one wallpaper for all screens.");
                         wrap: word-wrap;
                     }
@@ -173,13 +177,13 @@ export component ChangerPage inherits Rectangle {
                 VerticalBox {
                     ScreenLayout {
                         height: 110px;
-                        screens: root.screens;
-                        total-width: root.screens-width;
-                        total-height: root.screens-height;
+                        screens: ChangerState.screens;
+                        total-width: ChangerState.screens-width;
+                        total-height: ChangerState.screens-height;
                     }
 
-                    if root.status != "": Text {
-                        text: root.status;
+                    if ChangerState.status != "": Text {
+                        text: ChangerState.status;
                         wrap: word-wrap;
                     }
                     HorizontalBox {
@@ -187,12 +191,12 @@ export component ChangerPage inherits Rectangle {
 
                         Button {
                             text: @tr("Change Now");
-                            clicked => { root.change-now(); }
+                            clicked => { ChangerState.change-now(); }
                         }
 
                         Button {
                             text: @tr("Refresh");
-                            clicked => { root.refresh-screens(); }
+                            clicked => { ChangerState.refresh-screens(); }
                         }
                     }
                 }

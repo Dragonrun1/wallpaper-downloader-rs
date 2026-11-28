@@ -3,7 +3,7 @@ mod directories_config;
 mod general_config;
 mod providers_config;
 
-pub use changer_config::ChangerConfig;
+pub use changer_config::{ChangeOrder, ChangerConfig, MonitorMode};
 use directories::ProjectDirs;
 pub use directories_config::DirectoriesConfig;
 pub use general_config::GeneralConfig;

@@ -19,8 +19,8 @@ use super::{
     schedule::{self, Check, Runs, Trigger, fmt_duration, now_secs},
     storage::MB,
 };
-use crate::config::directories_config::DirectoriesConfig;
-use crate::config::providers_config::ProvidersConfig;
+use crate::config::DirectoriesConfig;
+use crate::config::ProvidersConfig;
 use crate::library::Library;
 
 pub struct Service {

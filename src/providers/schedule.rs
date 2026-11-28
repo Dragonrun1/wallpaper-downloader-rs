@@ -14,7 +14,7 @@ use super::{
     net::{RateLimited, rate_limit},
 };
 use crate::IntervalUnit;
-use crate::config::providers_config::ProvidersConfig;
+use crate::config::ProvidersConfig;
 use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 
