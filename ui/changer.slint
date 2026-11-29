@@ -12,7 +12,7 @@ import {
 import { IntervalPicker } from "components/interval_picker.slint";
 import { DirectoriesState } from "./directories.slint";
 import { Theme } from "./theme.slint";
-import { IntervalUnit } from "components/interval_unit.slint";
+import { Interval, IntervalUnit } from "components/interval.slint";
 
 // How the next picture is chosen. Saved in the config by name.
 @rust-attr(derive(Eq, serde::Serialize, serde::Deserialize))
@@ -96,8 +96,7 @@ export global ChangerState {
     in property <string> status;
     in-out property <bool> auto-change: false;
     in-out property <bool> restore-on-start: true;
-    in-out property <IntervalUnit> unit: IntervalUnit.minutes;
-    in-out property <int> interval: 30;
+    in-out property <Interval> interval: { every: 30, unit: IntervalUnit.minutes };
     in-out property <MonitorMode> monitor-mode: MonitorMode.different-per-monitor;
     in-out property <ChangeOrder> order: ChangeOrder.random;
 
@@ -123,11 +122,9 @@ export component ChangerPage inherits Rectangle {
 
                     IntervalPicker {
                         prefix-text: @tr("Every");
-                        value <=> ChangerState.interval;
-                        unit <=> ChangerState.unit;
+                        interval <=> ChangerState.interval;
                         active: ChangerState.auto-change;
-                        value-changed(v) => { ChangerState.changed(); }
-                        unit-changed(u) => { ChangerState.changed(); }
+                        edited(i) => { ChangerState.changed(); }
                     }
 
                     HorizontalBox {
@@ -140,9 +137,9 @@ export component ChangerPage inherits Rectangle {
                             model: [@tr("Randomly"), @tr("Oldest to newest"), @tr("Newest to oldest")];
                             current-index: ChangerState.order == ChangeOrder.random ? 0
                                 : ChangerState.order == ChangeOrder.oldest-to-newest ? 1 : 2;
-                            selected(i) => {
-                                ChangerState.order = i == 0 ? ChangeOrder.random
-                                    : i == 1 ? ChangeOrder.oldest-to-newest : ChangeOrder.newest-to-oldest;
+                            selected(v) => {
+                                ChangerState.order = self.current-index == 0 ? ChangeOrder.random
+                                    : self.current-index == 1 ? ChangeOrder.oldest-to-newest : ChangeOrder.newest-to-oldest;
                                 ChangerState.changed();
                             }
                         }
@@ -163,9 +160,9 @@ export component ChangerPage inherits Rectangle {
                             current-index: ChangerState.monitor-mode == MonitorMode.primary-only ? 0
                                 : ChangerState.monitor-mode == MonitorMode.different-per-monitor ? 1 : 2;
                             enabled: ChangerState.per-screen-supported;
-                            selected(i) => {
-                                ChangerState.monitor-mode = i == 0 ? MonitorMode.primary-only
-                                    : i == 1 ? MonitorMode.different-per-monitor : MonitorMode.same-on-all;
+                            selected(v) => {
+                                ChangerState.monitor-mode = self.current-index == 0 ? MonitorMode.primary-only
+                                    : self.current-index == 1 ? MonitorMode.different-per-monitor : MonitorMode.same-on-all;
                                 ChangerState.changed();
                             }
                         }

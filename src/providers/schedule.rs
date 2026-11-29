@@ -50,22 +50,8 @@ pub fn fmt_duration(d: Duration) -> String {
 
 // ─── Settings ───────────────────────────────────────────────────────────────
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub struct Interval {
-    pub every: u32,
-    pub unit: IntervalUnit,
-}
-
-impl Interval {
-    pub fn duration(self) -> Duration {
-        let n = u64::from(self.every.max(1));
-        Duration::from_secs(match self.unit {
-            IntervalUnit::Seconds => n,
-            IntervalUnit::Minutes => n * 60,
-            IntervalUnit::Hours => n * 3600,
-        })
-    }
-}
+// Defined in the UI files and shared with the Changer; see `crate::interval`.
+pub use crate::Interval;
 
 /// The schedule shared by every provider. A provider can override the
 /// interval in its own settings, but never go below its own minimum.
@@ -99,7 +85,7 @@ pub fn floor(cfg: &ProvidersConfig, id: ProviderId) -> Duration {
 pub fn interval(cfg: &ProvidersConfig, id: ProviderId) -> Duration {
     cfg.settings_for(id)
         .interval
-        .unwrap_or(cfg.schedule.interval)
+        .unwrap_or_else(|| cfg.schedule.interval.clone())
         .duration()
         .max(floor(cfg, id))
 }

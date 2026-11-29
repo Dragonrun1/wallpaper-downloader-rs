@@ -14,10 +14,34 @@ use toml::{Table, Value};
 type Step = fn(&mut Table);
 
 /// `STEPS[0]` upgrades version 1 to 2, `STEPS[1]` version 2 to 3, and so on.
-const STEPS: &[Step] = &[];
+const STEPS: &[Step] = &[v1_to_v2];
 
 /// The version this build reads and writes.
 pub const CURRENT: u32 = STEPS.len() as u32 + 1;
+
+/// 1 → 2: the changer's `interval` and `interval_unit` become one `interval`
+/// table (`every`, `unit`), shared with the providers' schedule, and the
+/// unused `changer.directories` is dropped.
+fn v1_to_v2(root: &mut Table) {
+    let Some(Value::Table(changer)) = root.get_mut("changer") else { return };
+    changer.remove("directories");
+
+    if matches!(changer.get("interval"), Some(Value::Table(_))) {
+        changer.remove("interval_unit"); // already nested, e.g. edited by hand
+        return;
+    }
+    let every = changer.remove("interval");
+    let unit = changer.remove("interval_unit");
+    if every.is_none() && unit.is_none() {
+        return; // nothing was saved, so the defaults apply
+    }
+    // The version 1 defaults are written out on purpose: a step describes the
+    // old format, so it must not change when today's defaults do.
+    let mut interval = Table::new();
+    interval.insert("every".into(), every.unwrap_or(Value::Integer(30)));
+    interval.insert("unit".into(), unit.unwrap_or_else(|| Value::String("minutes".into())));
+    changer.insert("interval".into(), Value::Table(interval));
+}
 
 /// What `upgrade` found.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -124,5 +148,55 @@ mod tests {
         let mut t = table("[changer]\nenabled = true");
         assert_eq!(run(&mut t, &[]), Ok(Upgrade::Current));
         assert_eq!(CURRENT, STEPS.len() as u32 + 1);
+    }
+
+    #[test]
+    fn the_changer_interval_is_nested() {
+        let mut t = table(
+            "[changer]\nenabled = true\ninterval = 2\ninterval_unit = \"hours\"\norder = \"random\"\n\n[general]\nlanguage = \"en\"\n",
+        );
+        assert_eq!(upgrade(&mut t), Ok(Upgrade::Migrated { from: 1 }));
+        assert_eq!(
+            t,
+            table(
+                "version = 2\n[changer]\nenabled = true\norder = \"random\"\ninterval = { every = 2, unit = \"hours\" }\n\n[general]\nlanguage = \"en\"\n"
+            )
+        );
+    }
+
+    #[test]
+    fn a_missing_half_gets_the_version_1_default() {
+        let mut only_count = table("[changer]\ninterval = 5");
+        upgrade(&mut only_count).unwrap();
+        assert_eq!(only_count["changer"]["interval"], Value::Table(table("every = 5\nunit = \"minutes\"")));
+
+        let mut only_unit = table("[changer]\ninterval_unit = \"seconds\"");
+        upgrade(&mut only_unit).unwrap();
+        assert_eq!(only_unit["changer"]["interval"], Value::Table(table("every = 30\nunit = \"seconds\"")));
+    }
+
+    #[test]
+    fn nothing_saved_means_nothing_to_move() {
+        let mut t = table("[changer]\nenabled = true");
+        upgrade(&mut t).unwrap();
+        assert_eq!(t, table("version = 2\n[changer]\nenabled = true"));
+
+        let mut no_changer = table("[general]\nlanguage = \"en\"");
+        upgrade(&mut no_changer).unwrap();
+        assert_eq!(no_changer, table("version = 2\n[general]\nlanguage = \"en\""));
+    }
+
+    #[test]
+    fn an_already_nested_interval_is_kept() {
+        let mut t = table("[changer]\ninterval = { every = 4, unit = \"hours\" }\ninterval_unit = \"minutes\"");
+        upgrade(&mut t).unwrap();
+        assert_eq!(t, table("version = 2\n[changer]\ninterval = { every = 4, unit = \"hours\" }"));
+    }
+
+    #[test]
+    fn the_old_changer_directories_are_dropped() {
+        let mut t = table("[changer]\ndirectories = [\"/old\"]\nenabled = true");
+        upgrade(&mut t).unwrap();
+        assert_eq!(t, table("version = 2\n[changer]\nenabled = true"));
     }
 }

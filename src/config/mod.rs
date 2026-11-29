@@ -109,6 +109,7 @@ impl Config {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{Interval, IntervalUnit};
 
     #[test]
     fn a_saved_config_starts_with_its_version() {
@@ -118,11 +119,23 @@ mod tests {
 
     #[test]
     fn a_file_from_before_versioning_still_loads() {
-        let (cfg, how) = Config::parse("[changer]\nenabled = true\ninterval = 5\n").unwrap();
+        let old = "[changer]\nenabled = true\ninterval = 5\ninterval_unit = \"hours\"\ndirectories = [\"/old\"]\n";
+        let (cfg, how) = Config::parse(old).unwrap();
         assert!(cfg.changer.enabled);
-        assert_eq!(cfg.changer.interval, 5);
+        assert_eq!(cfg.changer.interval, Interval { every: 5, unit: IntervalUnit::Hours });
         assert_eq!(cfg.version, migrate::CURRENT);
+        assert_eq!(how, Upgrade::Migrated { from: 1 });
+    }
+
+    #[test]
+    fn an_upgraded_config_saves_in_the_new_format_and_loads_as_current() {
+        let (cfg, _) = Config::parse("[changer]\ninterval = 2\ninterval_unit = \"hours\"\n").unwrap();
+        let text = toml::to_string_pretty(&cfg).unwrap();
+        assert!(text.starts_with(&format!("version = {}\n", migrate::CURRENT)), "{text}");
+        assert!(!text.contains("interval_unit"), "{text}");
+        let (again, how) = Config::parse(&text).unwrap();
         assert_eq!(how, Upgrade::Current);
+        assert_eq!(format!("{again:?}"), format!("{cfg:?}"));
     }
 
     #[test]
@@ -138,5 +151,7 @@ mod tests {
         assert!(Config::parse("this is not toml").is_err());
         assert!(Config::parse("version = \"one\"").is_err());
         assert!(Config::parse("[changer]\nenabled = \"yes\"").is_err());
+        // Wrong data is carried over as it is, not quietly replaced.
+        assert!(Config::parse("[changer]\ninterval = \"soon\"").is_err());
     }
 }

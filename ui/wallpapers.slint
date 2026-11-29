@@ -277,8 +277,8 @@ component GalleryView inherits VerticalBox {
         ComboBox {
             model: [@tr("Newest first"), @tr("Oldest first")];
             current-index: WallpapersState.sort-order == SortOrder.newest-first ? 0 : 1;
-            selected(i) => {
-                WallpapersState.sort-order = i == 0 ? SortOrder.newest-first : SortOrder.oldest-first;
+            selected(v) => {
+                WallpapersState.sort-order = self.current-index == 0 ? SortOrder.newest-first : SortOrder.oldest-first;
                 WallpapersState.filters-changed();
             }
         }

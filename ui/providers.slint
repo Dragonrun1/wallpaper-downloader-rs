@@ -1,10 +1,21 @@
 // providers.slint
-import { Button, CheckBox, ComboBox, GroupBox, HorizontalBox, LineEdit, ScrollView, SpinBox, Switch, VerticalBox } from "std-widgets.slint";
+import {
+    Button,
+    CheckBox,
+    ComboBox,
+    GroupBox,
+    HorizontalBox,
+    LineEdit,
+    ScrollView,
+    SpinBox,
+    Switch,
+    VerticalBox,
+} from "std-widgets.slint";
 import { Theme } from "./theme.slint";
 import { Hint } from "components/hint.slint";
 import { IntervalPicker } from "components/interval_picker.slint";
 import { StringListEditor } from "components/string_list_editor.slint";
-import { IntervalUnit } from "components/interval_unit.slint";
+import { Interval, IntervalUnit } from "components/interval.slint";
 
 export struct TargetSize {
     height: int,
@@ -17,11 +28,11 @@ export struct ProviderCard {
     api-key: string,
     api-secret: string,
     enabled: bool,
-    every: int,
     has-key: bool,
     has-market: bool,
     has-purity: bool,
     has-secret: bool,
+    interval: Interval,
     key-label: string,
     key-required: bool,
     key: string,
@@ -34,11 +45,10 @@ export struct ProviderCard {
     sort-index: int,        // 0 = provider default
     sort-options: [string], // empty = this provider has no sort setting
     status: string,
-    unit: IntervalUnit,
 }
 
 // Which image sizes a provider may download. Saved in the config by name.
-@rust-attr(derive(Eq, serde::Serialize, serde::Deserialize))
+@ rust-attr (derive(Eq, serde::Serialize, serde::Deserialize))
 @rust-attr(serde(rename_all = "snake_case"))
 export enum ResolutionPolicy {
     // Don't care about size.
@@ -60,16 +70,15 @@ export global ProvidersState {
     in property <string> run-status;
     in-out property <bool> schedule-enabled: true;
     in-out property <ResolutionPolicy> resolution-policy: ResolutionPolicy.at-least;
-    in-out property <int> schedule-every: 6;
-    in-out property <IntervalUnit> schedule-unit: IntervalUnit.minutes;
+    in-out property <Interval> schedule-interval: { every: 6, unit: IntervalUnit.hours };
 
     callback add-forbidden(string);
     callback add-keyword(string);
     callback add-target();
     callback card-bool(int, string, bool);
     callback card-int(int, string, int);
+    callback card-interval(int, Interval);
     callback card-text(int, string, string);
-    callback card-unit(int, string, IntervalUnit);
     callback changed();
     callback download-now();
     callback edit-target(int, int, int);
@@ -92,38 +101,41 @@ component ProviderCardView inherits VerticalLayout {
                 checked: root.card.enabled;
                 toggled => { ProvidersState.card-bool(root.index, "enabled", self.checked); }
             }
+
             HorizontalBox {
                 CheckBox {
                     text: @tr("Own interval");
                     checked: root.card.own-interval;
                     toggled => { ProvidersState.card-bool(root.index, "own-interval", self.checked); }
                 }
+
                 IntervalPicker {
                     prefix-text: "";
-                    value: root.card.every;
-                    unit: root.card.unit;
+                    interval: root.card.interval;
                     suffix-text: root.card.min-interval;
                     active: root.card.own-interval;
-                    value-changed(v) => { ProvidersState.card-int(root.index, "every", v); }
-                    unit-changed(u) => { ProvidersState.card-unit(root.index, "unit", u); }
+                    edited(i) => { ProvidersState.card-interval(root.index, i); }
                 }
             }
-            if root.card.sort-options.length > 0 : HorizontalBox {
+
+            if root.card.sort-options.length > 0: HorizontalBox {
                 Text {
                     text: @tr("Sort");
                     vertical-alignment: center;
                 }
+
                 ComboBox {
                     model: root.card.sort-options;
                     current-index: root.card.sort-index;
                     selected(v) => { ProvidersState.card-int(root.index, "sort", self.current-index); }
                 }
             }
-            if root.card.has-key : HorizontalBox {
+            if root.card.has-key: HorizontalBox {
                 Text {
                     text: root.card.key-label;
                     vertical-alignment: center;
                 }
+
                 LineEdit {
                     text: root.card.api-key;
                     placeholder-text: root.card.key-required ? @tr("Required") : @tr("Optional");
@@ -131,11 +143,12 @@ component ProviderCardView inherits VerticalLayout {
                     edited(t) => { ProvidersState.card-text(root.index, "api-key", t); }
                 }
             }
-            if root.card.has-secret : HorizontalBox {
+            if root.card.has-secret: HorizontalBox {
                 Text {
                     text: root.card.secret-label;
                     vertical-alignment: center;
                 }
+
                 LineEdit {
                     text: root.card.api-secret;
                     placeholder-text: @tr("Required");
@@ -143,11 +156,12 @@ component ProviderCardView inherits VerticalLayout {
                     edited(t) => { ProvidersState.card-text(root.index, "api-secret", t); }
                 }
             }
-            if root.card.has-market : HorizontalBox {
+            if root.card.has-market: HorizontalBox {
                 Text {
                     text: @tr("Market");
                     vertical-alignment: center;
                 }
+
                 LineEdit {
                     text: root.card.market;
                     placeholder-text: @tr("System locale, e.g. en-US");
@@ -155,19 +169,20 @@ component ProviderCardView inherits VerticalLayout {
                     edited(t) => { ProvidersState.card-text(root.index, "market", t); }
                 }
             }
-            if root.card.has-purity : HorizontalBox {
+            if root.card.has-purity: HorizontalBox {
                 CheckBox {
                     text: @tr("Include sketchy");
                     checked: root.card.allow-sketchy;
                     toggled => { ProvidersState.card-bool(root.index, "allow-sketchy", self.checked); }
                 }
+
                 CheckBox {
                     text: @tr("Include NSFW (needs an API key)");
                     checked: root.card.allow-nsfw;
                     toggled => { ProvidersState.card-bool(root.index, "allow-nsfw", self.checked); }
                 }
             }
-            if root.card.note != "" : Hint {
+            if root.card.note != "": Hint {
                 text: root.card.note;
             }
             Hint {
@@ -191,19 +206,21 @@ export component ProvidersPage inherits Rectangle {
                         checked <=> ProvidersState.schedule-enabled;
                         toggled => { ProvidersState.changed(); }
                     }
+
                     IntervalPicker {
                         prefix-text: @tr("Every");
-                        value <=> ProvidersState.schedule-every;
-                        unit <=> ProvidersState.schedule-unit;
+                        interval <=> ProvidersState.schedule-interval;
                         active: ProvidersState.schedule-enabled;
-                        value-changed(v) => { ProvidersState.changed(); }
-                        unit-changed(u) => { ProvidersState.changed(); }
+                        edited(i) => { ProvidersState.changed(); }
                     }
+
                     Hint {
                         text: @tr("Each provider also has a minimum gap that this can't go below.");
                     }
+
                     HorizontalBox {
                         alignment: start;
+
                         Button {
                             text: ProvidersState.busy ? @tr("Checking…") : @tr("Download now");
                             icon: Theme.is-dark-theme ? @image-url("images/download.svg") : @image-url("images/light/download.svg");
@@ -211,7 +228,8 @@ export component ProvidersPage inherits Rectangle {
                             clicked => { ProvidersState.download-now(); }
                         }
                     }
-                    if ProvidersState.run-status != "" : Hint {
+
+                    if ProvidersState.run-status != "": Hint {
                         text: ProvidersState.run-status;
                     }
                 }
@@ -227,6 +245,7 @@ export component ProvidersPage inherits Rectangle {
                         added(t) => { ProvidersState.add-keyword(t); }
                         removed(i) => { ProvidersState.remove-keyword(i); }
                     }
+
                     Hint {
                         text: @tr("One is picked at random for each check. With none, everything is searched.");
                     }
@@ -243,6 +262,7 @@ export component ProvidersPage inherits Rectangle {
                         added(t) => { ProvidersState.add-forbidden(t); }
                         removed(i) => { ProvidersState.remove-forbidden(i); }
                     }
+
                     Hint {
                         text: @tr("Images with a tag containing any of these are skipped.");
                     }
@@ -258,35 +278,40 @@ export component ProvidersPage inherits Rectangle {
                             text: @tr("Accept");
                             vertical-alignment: center;
                         }
+
                         ComboBox {
                             model: [@tr("Any size"), @tr("At least a target size"), @tr("Exactly a target size")];
                             current-index: ProvidersState.resolution-policy == ResolutionPolicy.any ? 0
                                 : ProvidersState.resolution-policy == ResolutionPolicy.at-least ? 1 : 2;
-                            selected(i) => {
-                                ProvidersState.resolution-policy = i == 0 ? ResolutionPolicy.any
-                                    : i == 1 ? ResolutionPolicy.at-least : ResolutionPolicy.exact;
+                            selected(v) => {
+                                ProvidersState.resolution-policy = self.current-index == 0 ? ResolutionPolicy.any
+                                    : self.current-index == 1 ? ResolutionPolicy.at-least : ResolutionPolicy.exact;
                                 ProvidersState.changed();
                             }
                         }
                     }
-                    if ProvidersState.resolution-policy != ResolutionPolicy.any : VerticalBox {
-                        for target[i] in ProvidersState.targets : HorizontalBox {
+
+                    if ProvidersState.resolution-policy != ResolutionPolicy.any: VerticalBox {
+                        for target[i] in ProvidersState.targets: HorizontalBox {
                             SpinBox {
                                 value: target.width;
                                 minimum: 1;
                                 maximum: 16384;
                                 edited(v) => { ProvidersState.edit-target(i, v, target.height); }
                             }
+
                             Text {
                                 text: "×";
                                 vertical-alignment: center;
                             }
+
                             SpinBox {
                                 value: target.height;
                                 minimum: 1;
                                 maximum: 16384;
                                 edited(v) => { ProvidersState.edit-target(i, target.width, v); }
                             }
+
                             Button {
                                 text: @tr("Remove");
                                 icon: Theme.is-dark-theme ? @image-url("images/monitor-x.svg") : @image-url("images/light/monitor-x.svg");
@@ -295,11 +320,13 @@ export component ProvidersPage inherits Rectangle {
                         }
                         HorizontalBox {
                             alignment: start;
+
                             Button {
                                 text: @tr("Add size");
                                 icon: Theme.is-dark-theme ? @image-url("images/monitor-cog.svg") : @image-url("images/light/monitor-cog.svg");
                                 clicked => { ProvidersState.add-target(); }
                             }
+
                             Button {
                                 text: @tr("Rescan monitors");
                                 icon: Theme.is-dark-theme ? @image-url("images/monitor-check.svg") : @image-url("images/light/monitor-check.svg");
@@ -315,7 +342,8 @@ export component ProvidersPage inherits Rectangle {
                 font-size: 16px;
                 font-weight: 700;
             }
-            for card[i] in ProvidersState.providers : ProviderCardView {
+
+            for card[i] in ProvidersState.providers: ProviderCardView {
                 index: i;
                 card: card;
             }

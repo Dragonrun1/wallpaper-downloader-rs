@@ -8,11 +8,11 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
     config::{ProvidersConfig},
-    IntervalUnit, MainWindow, ProviderCard, ProvidersState, TargetSize,
+    MainWindow, ProviderCard, ProvidersState, TargetSize,
     providers::{
         KeyUse, ProviderId, ProviderSettings, Resolution, ResolutionFilter,
         detect_screens,
-        schedule::{Interval, Runs, ScheduleConfig, floor, fmt_duration, now_secs},
+        schedule::{Runs, ScheduleConfig, floor, fmt_duration, now_secs},
     },
     saver::Saver,
 };
@@ -56,7 +56,7 @@ fn note_for(caps: &crate::providers::Capabilities) -> String {
 fn card_from(cfg: &ProvidersConfig, id: ProviderId, status: String) -> ProviderCard {
     let settings = cfg.settings_for(id);
     let caps = id.source().capabilities();
-    let interval = settings.interval.unwrap_or(cfg.schedule.interval);
+    let interval = settings.interval.as_ref().unwrap_or(&cfg.schedule.interval).clamped();
 
     let sort_options: Vec<SharedString> = if caps.sorts.is_empty() {
         Vec::new()
@@ -76,8 +76,7 @@ fn card_from(cfg: &ProvidersConfig, id: ProviderId, status: String) -> ProviderC
         name: id.label().into(),
         enabled: settings.enabled,
         own_interval: settings.interval.is_some(),
-        every: interval.every.clamp(1, 9999) as i32,
-        unit: interval.unit,
+        interval,
         min_interval: min_interval_text(cfg, id),
         sort_options: ModelRc::new(VecModel::from(sort_options)),
         sort_index,
@@ -104,10 +103,7 @@ fn settings_from_card(card: &ProviderCard) -> Option<(ProviderId, ProviderSettin
     let sort = usize::try_from(card.sort_index - 1).ok().and_then(|i| caps.sorts.get(i).copied());
     let settings = ProviderSettings {
         enabled: card.enabled,
-        interval: card.own_interval.then(|| Interval {
-            every: card.every.clamp(1, 9999) as u32,
-            unit: card.unit,
-        }),
+        interval: card.own_interval.then(|| card.interval.clamped()),
         sort,
         api_key: non_empty(&card.api_key),
         api_secret: non_empty(&card.api_secret),
@@ -124,10 +120,7 @@ pub fn read_config(window: &MainWindow) -> ProvidersConfig {
     ProvidersConfig {
         schedule: ScheduleConfig {
             enabled: s.get_schedule_enabled(),
-            interval: Interval {
-                every: s.get_schedule_every().clamp(1, 9999) as u32,
-                unit: s.get_schedule_unit(),
-            },
+            interval: s.get_schedule_interval().clamped(),
         },
         resolution: ResolutionFilter {
             policy: s.get_resolution_policy(),
@@ -165,8 +158,7 @@ pub fn setup(window: &MainWindow, saver: &Rc<Saver>, initial: &ProvidersConfig) 
     let s = window.global::<ProvidersState>();
 
     s.set_schedule_enabled(initial.schedule.enabled);
-    s.set_schedule_every(initial.schedule.interval.every.clamp(1, 9999) as i32);
-    s.set_schedule_unit(initial.schedule.interval.unit);
+    s.set_schedule_interval(initial.schedule.interval.clamped());
     s.set_resolution_policy(initial.resolution.policy);
 
     let keywords = Rc::new(VecModel::from(shared(&initial.keywords)));
@@ -328,7 +320,6 @@ fn wire_cards(window: &MainWindow, cards: &Rc<VecModel<ProviderCard>>, notify: &
 
     s.on_card_int(wire_field(cards, notify, |c: &mut ProviderCard, field: &SharedString, value: i32| {
         match field.as_str() {
-            "every" => { c.every = value.clamp(1, 9999); true }
             "sort"  => { c.sort_index = value.max(0); true }
             _ => false,
         }
@@ -343,12 +334,17 @@ fn wire_cards(window: &MainWindow, cards: &Rc<VecModel<ProviderCard>>, notify: &
         }
     }));
 
-    s.on_card_unit(wire_field(cards, notify, |c: &mut ProviderCard, field: &SharedString, value: IntervalUnit| {
-        match field.as_str() {
-            "unit" => { c.unit = value; true }
-            _ => false,
+    s.on_card_interval({
+        let (model, notify) = (cards.clone(), notify.clone());
+        move |i, interval| {
+            if edit_card(&model, i, |c| {
+                c.interval = interval.clamped();
+                true
+            }) {
+                notify();
+            }
         }
-    }));
+    });
 }
 
 fn wire_field<T: Clone + 'static>(
@@ -368,7 +364,7 @@ fn wire_field<T: Clone + 'static>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::IntervalUnit;
+    use crate::{Interval, IntervalUnit};
     use crate::providers::Sort;
 
     #[test]

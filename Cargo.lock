@@ -6588,7 +6588,6 @@ dependencies = [
  "image",
  "imagesize",
  "kamadak-exif",
- "libc",
  "more-wallpapers",
  "open",
  "reqwest",

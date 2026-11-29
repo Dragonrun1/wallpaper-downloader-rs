@@ -1,6 +1,7 @@
 import { ComboBox, HorizontalBox, SpinBox } from "std-widgets.slint";
-import { IntervalUnit } from "interval_unit.slint";
+import { Interval, IntervalUnit } from "interval.slint";
 
+// "Every [30] [Minutes]". `edited` fires after the person changes either part.
 export component IntervalPicker inherits HorizontalBox {
     in property <string> prefix-text: @tr("Every");
     in property <[string]> units: [@tr("Seconds"), @tr("Minutes"), @tr("Hours")];
@@ -9,35 +10,48 @@ export component IntervalPicker inherits HorizontalBox {
     in property <int> max-value: 9999;
     in property <bool> active: true;
 
-    in-out property <int> value: 30;
-    in-out property <IntervalUnit> unit: IntervalUnit.minutes;
+    in-out property <Interval> interval: { every: 30, unit: IntervalUnit.minutes };
 
-    callback value-changed(int);
-    callback unit-changed(IntervalUnit);
+    callback edited(Interval);
+
+    function unit-index(u: IntervalUnit) -> int {
+        return u == IntervalUnit.seconds ? 0 : u == IntervalUnit.minutes ? 1 : 2;
+    }
+
+    function unit-at(i: int) -> IntervalUnit {
+        return i == 0 ? IntervalUnit.seconds : i == 1 ? IntervalUnit.minutes : IntervalUnit.hours;
+    }
+
+    // The widgets drop their bindings once the person has used them, so
+    // changes that come from the host are pushed in by hand.
+    changed interval => {
+        number.value = root.interval.every;
+        unit-box.current-index = root.unit-index(root.interval.unit);
+    }
 
     Text {
         text: root.prefix-text;
         vertical-alignment: center;
     }
 
-    SpinBox {
-        value <=> root.value;
+    number := SpinBox {
+        value: root.interval.every;
         minimum: root.min-value;
         maximum: root.max-value;
         enabled: root.active;
-        edited(v) => { root.value-changed(v); }
+        edited(v) => {
+            root.interval.every = v;
+            root.edited(root.interval);
+        }
     }
 
-    ComboBox {
+    unit-box := ComboBox {
         model: root.units;
-        current-index: root.unit == IntervalUnit.seconds ? 0
-                      : root.unit == IntervalUnit.minutes ? 1 : 2;
+        current-index: root.unit-index(root.interval.unit);
         enabled: root.active;
         selected(v) => {
-            root.unit = self.current-index == 0 ? IntervalUnit.seconds
-                       : self.current-index == 1 ? IntervalUnit.minutes
-                       : IntervalUnit.hours;
-            root.unit-changed(root.unit);
+            root.interval.unit = root.unit-at(self.current-index);
+            root.edited(root.interval);
         }
     }
 

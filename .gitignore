@@ -11,3 +11,6 @@
 **/*.rs.bk
 /.idea/
 /.junie/
+
+# Patch files
+*.patch

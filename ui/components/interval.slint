@@ -1,0 +1,16 @@
+// A count and a unit: "every 30 minutes". Both are shared with Rust, which
+// saves them in the config by name and adds `Interval::duration()` (src/interval.rs).
+@rust-attr(derive(Eq, Ord, PartialOrd, serde::Serialize, serde::Deserialize))
+@rust-attr(serde(rename_all = "snake_case"))
+export enum IntervalUnit {
+    seconds,
+    minutes,
+    hours,
+}
+
+@rust-attr(derive(Eq, Ord, PartialOrd, serde::Serialize, serde::Deserialize))
+@rust-attr(serde(rename_all = "snake_case"))
+export struct Interval {
+    every: int,
+    unit: IntervalUnit,
+}

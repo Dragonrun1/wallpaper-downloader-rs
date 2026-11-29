@@ -8,6 +8,7 @@ mod config;
 mod directories;
 mod directories_tab;
 mod general_tab;
+mod interval;
 mod library;
 mod lifecycle;
 mod media;

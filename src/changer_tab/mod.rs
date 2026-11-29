@@ -42,8 +42,7 @@ pub fn read_config(w: &MainWindow) -> ChangerConfig {
     let s = w.global::<ChangerState>();
     ChangerConfig {
         enabled: s.get_auto_change(),
-        interval: s.get_interval().max(1) as u32,
-        interval_unit: s.get_unit(),
+        interval: s.get_interval().clamped(),
         order: s.get_order(),
         monitor_mode: s.get_monitor_mode(),
         restore_on_start: s.get_restore_on_start(),
@@ -62,8 +61,7 @@ fn changer_dirs(saver: &Saver) -> Vec<String> {
 fn apply_config(w: &MainWindow, c: &ChangerConfig) {
     let s = w.global::<ChangerState>();
     s.set_auto_change(c.enabled);
-    s.set_interval(c.interval.clamp(1, 9999) as i32);
-    s.set_unit(c.interval_unit);
+    s.set_interval(c.interval.clamped());
     s.set_order(c.order);
     s.set_monitor_mode(c.monitor_mode);
     s.set_restore_on_start(c.restore_on_start);
@@ -111,7 +109,7 @@ fn reschedule(
     }
     let weak = window.as_weak();
     let (saver, engine, screens) = (saver.clone(), engine.clone(), screens.clone());
-    timer.start(TimerMode::Repeated, cfg.interval_duration(), move || {
+    timer.start(TimerMode::Repeated, cfg.interval.duration(), move || {
         if let Some(w) = weak.upgrade() {
             change_wallpaper(&w, &saver, &engine, &screens);
         }
