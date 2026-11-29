@@ -3,8 +3,7 @@
 
 use std::{
     collections::BTreeMap,
-    fs, io,
-    path::PathBuf,
+    io,
     time::{Duration, SystemTime, UNIX_EPOCH},
 };
 
@@ -15,7 +14,7 @@ use super::{
 };
 use crate::IntervalUnit;
 use crate::config::ProvidersConfig;
-use directories::ProjectDirs;
+use crate::files::AppFile;
 use serde::{Deserialize, Serialize};
 
 /// Failed checks wait longer each time, up to this.
@@ -129,6 +128,8 @@ pub enum Check {
     Off,
 }
 
+const FILE: AppFile = AppFile::data("runs.toml");
+
 #[derive(Debug, Default, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Runs {
@@ -136,34 +137,13 @@ pub struct Runs {
 }
 
 impl Runs {
-    fn path() -> Option<PathBuf> {
-        ProjectDirs::from("", "", "wallpaper-downloader-rs")
-            .map(|d| d.data_dir().join("runs.toml"))
-    }
-
     /// Never fails: a missing or unreadable file means nothing has run yet.
     pub fn load() -> Self {
-        let Some(path) = Self::path() else {
-            return Self::default();
-        };
-        fs::read_to_string(&path)
-            .ok()
-            .and_then(|text| toml::from_str(&text).ok())
-            .unwrap_or_default()
+        FILE.load_toml_or_default()
     }
 
     pub fn save(&self) -> io::Result<()> {
-        let path = Self::path()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no data directory"))?;
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        let tmp = path.with_extension("toml.tmp");
-        fs::write(
-            &tmp,
-            toml::to_string_pretty(self).map_err(io::Error::other)?,
-        )?;
-        fs::rename(&tmp, &path)
+        FILE.save_toml(self)
     }
 
     pub fn get(&self, id: ProviderId) -> Option<&ProviderRun> {

@@ -5,13 +5,16 @@ mod migrate;
 mod providers_config;
 
 pub use changer_config::{ChangeOrder, ChangerConfig, MonitorMode};
-use directories::ProjectDirs;
 use migrate::Upgrade;
 pub use directories_config::{DirectoriesConfig, default_wallpaper_dir};
 pub use general_config::GeneralConfig;
 pub use providers_config::ProvidersConfig;
 use serde::{Deserialize, Serialize};
-use std::{fs, io, path::PathBuf};
+use std::{fs, io};
+
+use crate::files::{self, AppFile};
+
+const FILE: AppFile = AppFile::config("config.toml");
 
 /// Everything saved in `config.toml`.
 ///
@@ -40,36 +43,31 @@ impl Default for Config {
 }
 
 impl Config {
-    pub fn path() -> Option<PathBuf> {
-        ProjectDirs::from("", "", "wallpaper-downloader-rs")
-            .map(|d| d.config_dir().join("config.toml"))
-    }
-
     /// Never fails: a missing file gives defaults, and an unreadable or
     /// corrupt file is moved aside to `config.toml.bak` and replaced by defaults.
     /// A file from an older version is upgraded (a copy of the original is kept
     /// as `config.toml.v<N>.bak`); one from a newer version is read as far as
     /// possible and likewise copied before it can be overwritten.
     pub fn load() -> Self {
-        let Some(path) = Self::path() else {
+        let Some(path) = FILE.path() else {
             return Self::default();
         };
-        match fs::read_to_string(&path) {
-            Ok(text) => match Self::parse(&text) {
+        match files::read_text(&path) {
+            Ok(Some(text)) => match Self::parse(&text) {
                 Ok((cfg, how)) => {
                     if let Upgrade::Migrated { from: v } | Upgrade::Newer { found: v } = how {
                         eprintln!("Config {} is version {v}; this is version {}", path.display(), migrate::CURRENT);
-                        let _ = fs::copy(&path, path.with_extension(format!("toml.v{v}.bak")));
+                        let _ = fs::copy(&path, files::appended(&path, &format!("v{v}.bak")));
                     }
                     cfg
                 }
                 Err(e) => {
                     eprintln!("Config {} is invalid ({e}); using defaults", path.display());
-                    let _ = fs::rename(&path, path.with_extension("toml.bak"));
+                    let _ = fs::rename(&path, files::appended(&path, "bak"));
                     Self::default()
                 }
             },
-            Err(e) if e.kind() == io::ErrorKind::NotFound => {
+            Ok(None) => {
                 if let Some(dir) = default_wallpaper_dir() {
                     let _ = fs::create_dir_all(dir);
                 }
@@ -91,18 +89,9 @@ impl Config {
         Ok((cfg, how))
     }
 
-    /// Writes to a temp file first, then renames, so a crash mid-write
-    /// can't leave a half-written configuration file.
+    /// Crash-safe: a half-written file is never left in place of the config.
     pub fn save(&self) -> io::Result<()> {
-        let path = Self::path()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no config directory"))?;
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        let text = toml::to_string_pretty(self).map_err(io::Error::other)?;
-        let tmp = path.with_extension("toml.tmp");
-        fs::write(&tmp, text)?;
-        fs::rename(&tmp, &path)
+        FILE.save_toml(self)
     }
 }
 

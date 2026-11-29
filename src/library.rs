@@ -1,13 +1,13 @@
-use std::{
-    collections::BTreeMap,
-    fs, io,
-    path::{Path, PathBuf},
-};
+use std::{collections::BTreeMap, io, path::Path};
 
-use directories::ProjectDirs;
 use serde::{Deserialize, Serialize};
 
-use crate::providers::{ProviderId, Wallpaper};
+use crate::{
+    files::{self, AppFile},
+    providers::{ProviderId, Wallpaper},
+};
+
+const FILE: AppFile = AppFile::data("library.json");
 
 /// A downloaded image: its metadata plus where it lives.
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -40,16 +40,11 @@ impl Library {
         format!("{}:{id}", provider.key())
     }
 
-    pub fn path() -> Option<PathBuf> {
-        ProjectDirs::from("", "", "wallpaper-downloader-rs")
-            .map(|d| d.data_dir().join("library.json"))
-    }
-
     /// Never fails: missing or unreadable means an empty library.
     pub fn load() -> Self {
-        let Some(path) = Self::path() else { return Self::default() };
-        match fs::read(&path) {
-            Ok(bytes) => match Self::from_json(&bytes) {
+        let Some(path) = FILE.path() else { return Self::default() };
+        match files::read(&path) {
+            Ok(Some(bytes)) => match Self::from_json(&bytes) {
                 Ok((library, skipped)) => {
                     if skipped > 0 {
                         eprintln!("Library: skipped {skipped} entr(ies) that could not be read (e.g. from a removed provider)");
@@ -61,7 +56,11 @@ impl Library {
                     Self::default()
                 }
             },
-            Err(_) => Self::default(),
+            Ok(None) => Self::default(),
+            Err(e) => {
+                eprintln!("Could not read library {}: {e}", path.display());
+                Self::default()
+            }
         }
     }
 
@@ -91,14 +90,7 @@ impl Library {
     }
 
     pub fn save(&self) -> io::Result<()> {
-        let path = Self::path()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "no data directory"))?;
-        if let Some(parent) = path.parent() {
-            fs::create_dir_all(parent)?;
-        }
-        let tmp = path.with_extension("json.tmp");
-        fs::write(&tmp, serde_json::to_vec_pretty(self).map_err(io::Error::other)?)?;
-        fs::rename(&tmp, &path)
+        FILE.save_json(self)
     }
 
     pub fn contains(&self, provider: ProviderId, id: &str) -> bool {

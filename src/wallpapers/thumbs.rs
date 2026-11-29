@@ -10,7 +10,7 @@ use std::{
 };
 
 use anyhow::{Context, Result};
-use directories::ProjectDirs;
+use crate::files::Place;
 use image::codecs::jpeg::JpegEncoder;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -46,8 +46,7 @@ pub struct Thumb {
 }
 
 pub fn cache_dir() -> Option<PathBuf> {
-    ProjectDirs::from("", "", "wallpaper-downloader-rs")
-        .map(|d| d.cache_dir().join("thumbnails"))
+    Place::Cache.dir().map(|dir| dir.join("thumbnails"))
 }
 
 /// A stable 64-bit hash (FNV-1a); `DefaultHasher` may change between Rust versions.

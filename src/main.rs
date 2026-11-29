@@ -7,6 +7,7 @@ mod changer_tab;
 mod config;
 mod directories;
 mod directories_tab;
+mod files;
 mod general_tab;
 mod interval;
 mod library;

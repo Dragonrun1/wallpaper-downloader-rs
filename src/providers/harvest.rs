@@ -230,10 +230,7 @@ async fn download(ctx: &Ctx, wallpaper: &Wallpaper, dir: &Path) -> Result<Entry>
     };
 
     let file = format!("{}_{}.{ext}", wallpaper.provider.key(), sanitize(&wallpaper.id));
-    tokio::fs::create_dir_all(dir).await?;
-    let tmp = dir.join(format!("{file}.part"));
-    tokio::fs::write(&tmp, &bytes).await?;
-    tokio::fs::rename(&tmp, dir.join(&file)).await?;
+    crate::files::write_atomic_async(&dir.join(&file), &bytes).await?;
     make_thumbnail(dir.join(&file)).await;
 
     let mut wallpaper = wallpaper.clone();
