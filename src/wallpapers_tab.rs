@@ -14,8 +14,7 @@ use std::{
 use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel, Weak};
 
 use crate::{
-    changer::Engine,
-    changer_tab::ScreenMap,
+    changer_tab::Changer,
     library::Library,
     saver::Saver,
     wallpapers::{
@@ -98,8 +97,7 @@ struct Gallery {
     window: Weak<MainWindow>,
     saver: Rc<Saver>,
     library: Arc<Mutex<Library>>,
-    engine: Rc<Engine>,
-    screens: Rc<ScreenMap>,
+    changer: Rc<Changer>,
     preview_host: PreviewHost,
     /// Everything in the folder.
     items: RefCell<Vec<Item>>,
@@ -125,15 +123,13 @@ pub fn setup(
     window: &MainWindow,
     saver: &Rc<Saver>,
     library: Arc<Mutex<Library>>,
-    engine: Rc<Engine>,
-    screens: Rc<ScreenMap>,
+    changer: Rc<Changer>,
 ) {
     let gallery = Rc::new(Gallery {
         window: window.as_weak(),
         saver: saver.clone(),
         library,
-        engine,
-        screens,
+        changer,
         preview_host: PreviewHost::default(),
         items: RefCell::default(),
         filtered: RefCell::default(),
@@ -612,9 +608,8 @@ impl Gallery {
             self.say("That file's path can't be used.");
             return;
         };
-        match self.engine.set_image(path, primary_only) {
-            Ok(outcome) => {
-                self.screens.set_outcome(&outcome);
+        match self.changer.set_image(path, primary_only) {
+            Ok(()) => {
                 let scope = if primary_only { "the primary screen" } else { "all screens" };
                 self.say(format!("Set {} on {scope}.", item.title()));
             }

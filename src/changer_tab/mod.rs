@@ -2,6 +2,7 @@
 mod screen_map;
 
 use std::{rc::Rc, time::Duration};
+
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
 use crate::{
@@ -11,30 +12,61 @@ use crate::{
     directories::all_changer_dirs,
     saver::Saver,
 };
+use screen_map::ScreenMap;
 
-pub use screen_map::ScreenMap;
+/// What sets wallpapers, and the diagram of what is on each screen. Every
+/// wallpaper change goes through here, so the diagram can't fall out of step
+/// with the desktop.
+pub struct Changer {
+    engine: Engine,
+    screens: Rc<ScreenMap>,
+}
+
+impl Changer {
+    fn new(window: &MainWindow) -> Self {
+        Self { engine: Engine::new(State::load()), screens: ScreenMap::new(window) }
+    }
+
+    fn per_screen_supported(&self) -> bool {
+        self.engine.per_screen_supported()
+    }
+
+    /// Put the next picture from `dirs` on the desktop.
+    pub fn change(&self, cfg: &ChangerConfig, dirs: &[String]) -> Result<(), String> {
+        self.engine.change(cfg, dirs).map(|outcome| self.screens.set_outcome(&outcome))
+    }
+
+    /// Put back what was on the desktop last time.
+    pub fn restore(&self) -> Result<(), String> {
+        self.engine.restore().map(|outcome| self.screens.set_outcome(&outcome))
+    }
+
+    /// Use one particular picture, on the primary screen only or on all of them.
+    pub fn set_image(&self, path: &str, primary_only: bool) -> Result<(), String> {
+        self.engine.set_image(path, primary_only).map(|outcome| self.screens.set_outcome(&outcome))
+    }
+}
 
 /// Wire up everything for the Changer tab.
 pub fn setup(
     window: &MainWindow,
     tray: &AppTray,
     saver: &Rc<Saver>,
-    screens: &Rc<ScreenMap>,
     initial: &ChangerConfig,
-) -> Rc<Engine> {
-    let engine = Rc::new(Engine::new(State::load()));
+) -> Rc<Changer> {
+    let changer = Rc::new(Changer::new(window));
     window
         .global::<ChangerState>()
-        .set_per_screen_supported(engine.per_screen_supported());
+        .set_per_screen_supported(changer.per_screen_supported());
 
     apply_config(window, initial);
-    wire_schedule(window, saver, &engine, screens);
-    wire_change_now(window, tray, saver, &engine, screens);
+    wire_schedule(window, saver, &changer);
+    wire_change_now(window, tray, saver, &changer);
 
     if initial.restore_on_start {
-        schedule_restore(&engine, screens);
+        schedule_restore(&changer);
     }
-    engine
+    changer
 }
 
 /// UI state -> config struct for the Changer tab's own settings.
@@ -68,95 +100,67 @@ fn apply_config(w: &MainWindow, c: &ChangerConfig) {
 }
 
 /// Give the desktop a moment to finish logging in before re-applying.
-fn schedule_restore(engine: &Rc<Engine>, screens: &Rc<ScreenMap>) {
-    let (engine, screens) = (engine.clone(), screens.clone());
-    Timer::single_shot(Duration::from_secs(2), move || match engine.restore() {
-        Ok(outcome) => screens.set_outcome(&outcome),
-        Err(e) => eprintln!("Restore skipped: {e}"),
+fn schedule_restore(changer: &Rc<Changer>) {
+    let changer = changer.clone();
+    Timer::single_shot(Duration::from_secs(2), move || {
+        if let Err(e) = changer.restore() {
+            eprintln!("Restore skipped: {e}");
+        }
     });
 }
 
-fn wire_schedule(
-    window: &MainWindow,
-    saver: &Rc<Saver>,
-    engine: &Rc<Engine>,
-    screens: &Rc<ScreenMap>,
-) {
+fn wire_schedule(window: &MainWindow, saver: &Rc<Saver>, changer: &Rc<Changer>) {
     let timer = Timer::default();
-    reschedule(window, saver, &timer, engine, screens); // apply the loaded settings
+    reschedule(window, saver, &timer, changer); // apply the loaded settings
 
     let weak = window.as_weak();
-    let (saver, engine, screens) = (saver.clone(), engine.clone(), screens.clone());
+    let (saver, changer) = (saver.clone(), changer.clone());
     window.global::<ChangerState>().on_changed(move || {
         if let Some(w) = weak.upgrade() {
-            reschedule(&w, &saver, &timer, &engine, &screens); // takes effect immediately
+            reschedule(&w, &saver, &timer, &changer); // takes effect immediately
         }
         saver.mark_dirty();
     });
 }
 
-fn reschedule(
-    window: &MainWindow,
-    saver: &Rc<Saver>,
-    timer: &Timer,
-    engine: &Rc<Engine>,
-    screens: &Rc<ScreenMap>,
-) {
+fn reschedule(window: &MainWindow, saver: &Rc<Saver>, timer: &Timer, changer: &Rc<Changer>) {
     timer.stop();
     let cfg = saver.changer();
     if !cfg.enabled {
         return;
     }
     let weak = window.as_weak();
-    let (saver, engine, screens) = (saver.clone(), engine.clone(), screens.clone());
+    let (saver, changer) = (saver.clone(), changer.clone());
     timer.start(TimerMode::Repeated, cfg.interval.duration(), move || {
         if let Some(w) = weak.upgrade() {
-            change_wallpaper(&w, &saver, &engine, &screens);
+            change_wallpaper(&w, &saver, &changer);
         }
     });
 }
 
-fn wire_change_now(
-    window: &MainWindow,
-    tray: &AppTray,
-    saver: &Rc<Saver>,
-    engine: &Rc<Engine>,
-    screens: &Rc<ScreenMap>,
-) {
-    window.global::<ChangerState>().on_change_now(change_now_handler(
-        window.as_weak(),
-        saver.clone(),
-        engine.clone(),
-        screens.clone(),
-    ));
-    tray.on_change_now(change_now_handler(
-        window.as_weak(),
-        saver.clone(),
-        engine.clone(),
-        screens.clone(),
-    ));
+fn wire_change_now(window: &MainWindow, tray: &AppTray, saver: &Rc<Saver>, changer: &Rc<Changer>) {
+    window
+        .global::<ChangerState>()
+        .on_change_now(change_now_handler(window.as_weak(), saver.clone(), changer.clone()));
+    tray.on_change_now(change_now_handler(window.as_weak(), saver.clone(), changer.clone()));
 }
 
 fn change_now_handler(
     weak: Weak<MainWindow>,
     saver: Rc<Saver>,
-    engine: Rc<Engine>,
-    screens: Rc<ScreenMap>,
+    changer: Rc<Changer>,
 ) -> impl Fn() + 'static {
     move || {
         if let Some(w) = weak.upgrade() {
-            change_wallpaper(&w, &saver, &engine, &screens);
+            change_wallpaper(&w, &saver, &changer);
         }
     }
 }
 
-fn change_wallpaper(w: &MainWindow, saver: &Saver, engine: &Engine, screens: &ScreenMap) {
-    let cfg = saver.changer();
-    match engine.change(&cfg, &changer_dirs(saver)) {
-        Ok(outcome) => {
-            w.global::<ChangerState>().set_status("".into());
-            screens.set_outcome(&outcome);
-        }
-        Err(e) => w.global::<ChangerState>().set_status(format!("Error: {e}").into()),
+fn change_wallpaper(w: &MainWindow, saver: &Saver, changer: &Changer) {
+    let state = w.global::<ChangerState>();
+    match changer.change(&saver.changer(), &changer_dirs(saver)) {
+        Ok(()) => state.set_status("".into()),
+        Err(e) => state.set_status(format!("Error: {e}").into()),
     }
 }

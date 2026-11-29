@@ -21,12 +21,7 @@ mod tray;
 mod wallpapers;
 mod wallpapers_tab;
 
-use crate::{
-    changer_tab::ScreenMap,
-    config::Config,
-    library::Library,
-    saver::Saver
-};
+use crate::{config::Config, library::Library, saver::Saver};
 
 slint::include_modules!();
 
@@ -43,8 +38,7 @@ fn main() -> Result<(), slint::PlatformError> {
 
     tray::setup(&tray, &window);
     general_tab::setup(&window, &saver, &general_cfg);
-    let screens = ScreenMap::new(&window);
-    let engine = changer_tab::setup(&window, &tray, &saver, &screens, &changer_cfg);
+    let changer = changer_tab::setup(&window, &tray, &saver, &changer_cfg);
     directories_tab::setup(&window, &saver, &dirs_cfg);
     providers_tab::setup(&window, &saver, &providers_cfg);
     let background = background::setup(&window, &tray, &saver);
@@ -52,7 +46,7 @@ fn main() -> Result<(), slint::PlatformError> {
         || Arc::new(Mutex::new(Library::load())),
         |b| b.library.clone(),
     );
-    wallpapers_tab::setup(&window, &saver, library, engine, screens.clone());
+    wallpapers_tab::setup(&window, &saver, library, changer);
     let _minimize_watcher = lifecycle::install(&window, &saver);
 
     window.show()?;
