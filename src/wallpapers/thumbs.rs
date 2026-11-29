@@ -141,6 +141,7 @@ pub fn prune(cache: &Path, live: &[PathBuf]) -> usize {
 
 #[cfg(test)]
 mod tests {
+    use crate::config::default_wallpaper_dir;
     use super::*;
 
     fn fresh(name: &str) -> PathBuf {
@@ -331,7 +332,7 @@ mod tests {
         let dir = std::env::var("WD_DIR")
             .ok()
             .map(PathBuf::from)
-            .or_else(default_wallpaper_dir())
+            .or_else(|| default_wallpaper_dir())
             .expect("no folder to look in");
         println!("Looking in {}", dir.display());
 
