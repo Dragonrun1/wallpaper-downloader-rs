@@ -1,0 +1,128 @@
+//! Upgrading config files written by older versions of the app.
+//!
+//! Files without a `version` key predate versioning and count as version 1.
+//! To change the file format in a way old files can't be read as-is, add one
+//! step to `STEPS`: a function that rewrites the raw TOML of version N into
+//! version N + 1. The current version follows from the number of steps, and
+//! `load` runs whichever steps a file still needs before it is read into
+//! `Config`. Steps never need to look at the types, so old formats can be
+//! reshaped (or dropped) without keeping the old structs around.
+
+use toml::{Table, Value};
+
+/// Rewrites a table from one version to the next.
+type Step = fn(&mut Table);
+
+/// `STEPS[0]` upgrades version 1 to 2, `STEPS[1]` version 2 to 3, and so on.
+const STEPS: &[Step] = &[];
+
+/// The version this build reads and writes.
+pub const CURRENT: u32 = STEPS.len() as u32 + 1;
+
+/// What `upgrade` found.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Upgrade {
+    /// Already the current version.
+    Current,
+    /// Was an older version and has been brought up to date.
+    Migrated { from: u32 },
+    /// Written by a newer version of the app; left as it was.
+    Newer { found: u32 },
+}
+
+/// Bring `table` up to `CURRENT`. Fails if its `version` makes no sense.
+pub fn upgrade(table: &mut Table) -> Result<Upgrade, String> {
+    run(table, STEPS)
+}
+
+fn run(table: &mut Table, steps: &[Step]) -> Result<Upgrade, String> {
+    let current = steps.len() as u32 + 1;
+    let found = version_of(table)?;
+    if found > current {
+        return Ok(Upgrade::Newer { found });
+    }
+    for version in found..current {
+        steps[version as usize - 1](table);
+        table.insert("version".into(), Value::Integer(i64::from(version) + 1));
+    }
+    Ok(if found == current { Upgrade::Current } else { Upgrade::Migrated { from: found } })
+}
+
+fn version_of(table: &Table) -> Result<u32, String> {
+    match table.get("version") {
+        None => Ok(1),
+        Some(Value::Integer(n)) => u32::try_from(*n)
+            .ok()
+            .filter(|&v| v >= 1)
+            .ok_or_else(|| format!("version {n} is not a valid config version")),
+        Some(other) => Err(format!("version must be a whole number, not {}", other.type_str())),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn table(text: &str) -> Table {
+        text.parse().unwrap()
+    }
+
+    fn rename_a_to_b(t: &mut Table) {
+        if let Some(v) = t.remove("a") {
+            t.insert("b".into(), v);
+        }
+    }
+
+    fn add_c(t: &mut Table) {
+        t.insert("c".into(), Value::Boolean(true));
+    }
+
+    #[test]
+    fn a_file_without_a_version_is_version_one() {
+        assert_eq!(version_of(&table("x = 1")), Ok(1));
+        assert_eq!(version_of(&table("version = 3")), Ok(3));
+    }
+
+    #[test]
+    fn nonsense_versions_are_rejected() {
+        for bad in ["version = 0", "version = -2", "version = \"two\"", "version = 1.5"] {
+            assert!(version_of(&table(bad)).is_err(), "{bad}");
+        }
+    }
+
+    #[test]
+    fn steps_run_in_order_from_the_files_version() {
+        let steps: &[Step] = &[rename_a_to_b, add_c];
+
+        let mut old = table("a = 1");
+        assert_eq!(run(&mut old, steps), Ok(Upgrade::Migrated { from: 1 }));
+        assert_eq!(old, table("b = 1\nc = true\nversion = 3"));
+
+        let mut mid = table("version = 2\na = 1");
+        assert_eq!(run(&mut mid, steps), Ok(Upgrade::Migrated { from: 2 }));
+        assert_eq!(mid, table("a = 1\nc = true\nversion = 3"), "the first step must be skipped");
+    }
+
+    #[test]
+    fn a_current_file_is_left_alone() {
+        let steps: &[Step] = &[rename_a_to_b];
+        let mut t = table("version = 2\na = 1");
+        assert_eq!(run(&mut t, steps), Ok(Upgrade::Current));
+        assert_eq!(t, table("version = 2\na = 1"));
+    }
+
+    #[test]
+    fn a_newer_file_is_left_alone() {
+        let steps: &[Step] = &[rename_a_to_b];
+        let mut t = table("version = 9\na = 1");
+        assert_eq!(run(&mut t, steps), Ok(Upgrade::Newer { found: 9 }));
+        assert_eq!(t, table("version = 9\na = 1"));
+    }
+
+    #[test]
+    fn with_no_steps_an_unversioned_file_is_current() {
+        let mut t = table("[changer]\nenabled = true");
+        assert_eq!(run(&mut t, &[]), Ok(Upgrade::Current));
+        assert_eq!(CURRENT, STEPS.len() as u32 + 1);
+    }
+}
