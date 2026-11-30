@@ -27,6 +27,7 @@ image = {
 imagesize = "0.15.0"
 more-wallpapers = { version = "0.4.0", features = ["fallback"] }
 open = "5.4.5"
+po-bundle = { version = "0.2.0", features = ["slint"] }
 reqwest = { version = "0.13.5", features = ["form", "json", "query"] }
 rfd = "0.18.0"
 scraper = "0.29.0"

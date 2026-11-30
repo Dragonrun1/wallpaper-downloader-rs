@@ -4434,6 +4434,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "po-bundle"
+version = "0.2.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "3e870335725d77a353b03e63f9c3caeeba569e805dca5f8af69499cf1be70c4a"
+dependencies = [
+ "slint",
+ "sys-locale",
+]
+
+[[package]]
 name = "polling"
 version = "3.11.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -6590,6 +6600,7 @@ dependencies = [
  "kamadak-exif",
  "more-wallpapers",
  "open",
+ "po-bundle",
  "reqwest",
  "rfd",
  "scraper",

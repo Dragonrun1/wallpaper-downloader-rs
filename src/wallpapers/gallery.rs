@@ -3,7 +3,7 @@
 //! downloads, pictures you added yourself) are listed too, just without metadata.
 
 use std::{
-    collections::HashMap,
+    collections::{HashMap, HashSet},
     fs,
     path::{Path, PathBuf},
     time::UNIX_EPOCH,
@@ -83,6 +83,19 @@ pub fn scan(dir: &Path, library: &Library) -> Vec<Item> {
         })
         .collect();
 
+    items.sort_by(|a, b| b.added.cmp(&a.added).then_with(|| a.file.cmp(&b.file)));
+    items
+}
+
+/// Every image in all of `dirs`, newest first. If the same file name turns up
+/// in more than one folder, the earlier folder wins.
+pub fn scan_all(dirs: &[PathBuf], library: &Library) -> Vec<Item> {
+    let mut seen = HashSet::new();
+    let mut items: Vec<Item> = dirs
+        .iter()
+        .flat_map(|dir| scan(dir, library))
+        .filter(|item| seen.insert(item.file.clone()))
+        .collect();
     items.sort_by(|a, b| b.added.cmp(&a.added).then_with(|| a.file.cmp(&b.file)));
     items
 }
@@ -287,6 +300,25 @@ mod tests {
         blocked.blocked = true;
         lib.insert(blocked);
         lib
+    }
+
+    #[test]
+    fn images_from_every_folder_are_listed_once_with_the_earlier_folder_winning() {
+        let favorites = folder("wd-gallery-favs", &["bing_b.jpg", "wallhaven_a.jpg"]);
+        let downloads = folder("wd-gallery-dl", &["wallhaven_a.jpg", "mine.png"]);
+        let items = scan_all(&[favorites.clone(), downloads.clone()], &library());
+
+        let files: Vec<&str> = items.iter().map(|i| i.file.as_str()).collect();
+        assert_eq!(files, vec!["wallhaven_a.jpg", "bing_b.jpg", "mine.png"]);
+        assert_eq!(items[0].path, favorites.join("wallhaven_a.jpg"), "the earlier folder wins");
+        assert_eq!(items[2].path, downloads.join("mine.png"));
+    }
+
+    #[test]
+    fn a_missing_folder_does_not_hide_the_others() {
+        let downloads = folder("wd-gallery-dl2", &["mine.png"]);
+        let items = scan_all(&[PathBuf::from("/definitely/not/here"), downloads], &library());
+        assert_eq!(items.len(), 1);
     }
 
     #[test]

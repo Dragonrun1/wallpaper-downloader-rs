@@ -15,6 +15,8 @@ use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffe
 
 use crate::{
     changer_tab::Changer,
+    directories::{active_favorites_dir, image_dirs},
+    files,
     library::Library,
     saver::Saver,
     wallpapers::{
@@ -277,8 +279,8 @@ impl Gallery {
 
     /// Reread the folder, tidy the thumbnail cache, then redo the filters.
     fn refresh(&self) {
-        let dir = self.download_dir();
-        let items = gallery::scan(&dir, &self.library.lock().unwrap());
+        let dirs = image_dirs(&self.saver.directories());
+        let items = gallery::scan_all(&dirs, &self.library.lock().unwrap());
 
         if let Some(cache) = thumbs::cache_dir() {
             let live: Vec<PathBuf> = items.iter().map(|i| i.path.clone()).collect();
@@ -574,13 +576,33 @@ impl Gallery {
     // ─── Actions ────────────────────────────────────────────────────────────
 
     fn toggle_favorite(&self, index: i32) {
-        let Some(entry) = self.item_at(index).and_then(|item| item.entry) else { return };
+        let Some(item) = self.item_at(index) else { return };
+        let Some(entry) = item.entry.clone() else { return };
         let favorite = !entry.favorite;
+
+        // With a separate favorites folder the file moves along with the flag.
+        let dirs = self.saver.directories();
+        let mut new_path = None;
+        if let Some(favorites_dir) = active_favorites_dir(&dirs) {
+            let target_dir = if favorite { favorites_dir } else { PathBuf::from(dirs.download_dir.trim()) };
+            let target = target_dir.join(&item.file);
+            if target != item.path {
+                if let Err(e) = files::move_file(&item.path, &target) {
+                    self.say(format!("Could not move {} to {}: {e}", item.title(), target_dir.display()));
+                    return;
+                }
+                new_path = Some(target);
+            }
+        }
+
         self.save_library(|library| library.set_favorite(entry.wallpaper.provider, &entry.wallpaper.id, favorite));
 
         if let Some(stored) = self.items.borrow_mut().iter_mut().find(|i| i.file == entry.file) {
             if let Some(e) = stored.entry.as_mut() {
                 e.favorite = favorite;
+            }
+            if let Some(path) = new_path {
+                stored.path = path;
             }
         }
         self.recompute();

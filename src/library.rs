@@ -1,4 +1,8 @@
-use std::{collections::BTreeMap, io, path::Path};
+use std::{
+    collections::BTreeMap,
+    io,
+    path::{Path, PathBuf},
+};
 
 use serde::{Deserialize, Serialize};
 
@@ -139,17 +143,17 @@ impl Library {
         }
     }
 
-    /// Entries whose file has vanished (the user deleted it) become blocked,
-    /// so the image isn't downloaded again. Returns how many were newly blocked.
-    /// Does nothing if the directory itself is missing, so an unplugged drive
-    /// can't block everything.
-    pub fn prune(&mut self, dir: &Path) -> usize {
-        if !dir.is_dir() {
+    /// Entries whose file is in none of `dirs` any more (the user deleted it)
+    /// become blocked, so the image isn't downloaded again. Returns how many
+    /// were newly blocked. Does nothing if any of the folders is missing, so
+    /// an unplugged drive can't block everything.
+    pub fn prune(&mut self, dirs: &[PathBuf]) -> usize {
+        if dirs.is_empty() || dirs.iter().any(|d| !d.is_dir()) {
             return 0;
         }
         let mut blocked = 0;
         for e in self.entries.values_mut() {
-            if !e.blocked && !dir.join(&e.file).is_file() {
+            if !e.blocked && !dirs.iter().any(|d| d.join(&e.file).is_file()) {
                 e.blocked = true;
                 blocked += 1;
             }
@@ -182,10 +186,32 @@ mod tests {
         lib.insert(entry("a", "present.jpg"));
         lib.insert(entry("b", "gone.jpg"));
 
-        assert_eq!(lib.prune(&dir), 1);
+        assert_eq!(lib.prune(&[dir.clone()]), 1);
         assert!(lib.contains(ProviderId::Wallhaven, "b")); // still known: never re-downloaded
         assert_eq!(lib.visible().count(), 1);
-        assert_eq!(lib.prune(&dir), 0); // idempotent
+        assert_eq!(lib.prune(&[dir]), 0); // idempotent
+    }
+
+    #[test]
+    fn prune_looks_in_every_folder_and_skips_when_one_is_missing() {
+        let favorites = std::env::temp_dir().join("wd-library-favs");
+        let downloads = std::env::temp_dir().join("wd-library-dl");
+        for d in [&favorites, &downloads] {
+            let _ = std::fs::remove_dir_all(d);
+            std::fs::create_dir_all(d).unwrap();
+        }
+        std::fs::write(favorites.join("fav.jpg"), b"x").unwrap();
+        std::fs::write(downloads.join("kept.jpg"), b"x").unwrap();
+
+        let mut lib = Library::default();
+        lib.insert(entry("fav", "fav.jpg"));
+        lib.insert(entry("kept", "kept.jpg"));
+        lib.insert(entry("gone", "gone.jpg"));
+
+        let unplugged = PathBuf::from("/definitely/not/here");
+        assert_eq!(lib.prune(&[favorites.clone(), unplugged, downloads.clone()]), 0);
+        assert_eq!(lib.prune(&[favorites, downloads]), 1, "only the file that is nowhere");
+        assert_eq!(lib.visible().count(), 2);
     }
 
     #[test]
@@ -230,7 +256,7 @@ mod tests {
     fn prune_ignores_a_missing_directory() {
         let mut lib = Library::default();
         lib.insert(entry("a", "present.jpg"));
-        assert_eq!(lib.prune(Path::new("/definitely/not/here")), 0);
+        assert_eq!(lib.prune(&[PathBuf::from("/definitely/not/here")]), 0);
         assert_eq!(lib.visible().count(), 1);
     }
 

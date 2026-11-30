@@ -40,7 +40,7 @@ impl Place {
                 Self::Data => dirs.data_dir(),
                 Self::Cache => dirs.cache_dir(),
             }
-            .to_path_buf(),
+                .to_path_buf(),
         )
     }
 }
@@ -137,6 +137,31 @@ pub async fn write_atomic_async(path: &Path, bytes: &[u8]) -> io::Result<()> {
     Ok(())
 }
 
+/// Moves a file, even to another drive (where a plain rename can't). Makes the
+/// destination folder if needed and refuses to replace an existing file.
+pub fn move_file(from: &Path, to: &Path) -> io::Result<()> {
+    if to.exists() {
+        return Err(io::Error::new(
+            io::ErrorKind::AlreadyExists,
+            format!("{} already exists", to.display()),
+        ));
+    }
+    if let Some(parent) = to.parent() {
+        fs::create_dir_all(parent)?;
+    }
+    if fs::rename(from, to).is_ok() {
+        return Ok(());
+    }
+    // Another drive: copy beside the destination first, so a half-copied file never has its final name.
+    let part = appended(to, PART);
+    let finish = fs::copy(from, &part).and_then(|_| fs::rename(&part, to));
+    if let Err(e) = finish {
+        let _ = fs::remove_file(&part);
+        return Err(e);
+    }
+    fs::remove_file(from)
+}
+
 pub fn save_toml<T: Serialize>(path: &Path, value: &T) -> io::Result<()> {
     let text = toml::to_string_pretty(value).map_err(io::Error::other)?;
     write_atomic(path, text.as_bytes())
@@ -220,6 +245,38 @@ mod tests {
         fs::create_dir(&taken).unwrap();
         assert!(write_atomic_async(&taken, b"x").await.is_err());
         assert!(!appended(&taken, PART).exists());
+    }
+
+    #[test]
+    fn a_file_can_be_moved_into_a_new_folder() {
+        let dir = fresh("move");
+        let from = dir.join("a.jpg");
+        fs::write(&from, b"pixels").unwrap();
+        let to = dir.join("favorites").join("a.jpg");
+        move_file(&from, &to).unwrap();
+        assert!(!from.exists());
+        assert_eq!(fs::read(&to).unwrap(), b"pixels");
+        assert!(!appended(&to, PART).exists());
+    }
+
+    #[test]
+    fn moving_never_replaces_a_file_that_is_already_there() {
+        let dir = fresh("move-exists");
+        let (from, to) = (dir.join("a.jpg"), dir.join("b.jpg"));
+        fs::write(&from, b"new").unwrap();
+        fs::write(&to, b"old").unwrap();
+        assert_eq!(move_file(&from, &to).unwrap_err().kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(fs::read(&from).unwrap(), b"new");
+        assert_eq!(fs::read(&to).unwrap(), b"old");
+    }
+
+    #[test]
+    fn moving_a_missing_file_fails_and_leaves_nothing_behind() {
+        let dir = fresh("move-missing");
+        let to = dir.join("sub").join("a.jpg");
+        assert!(move_file(&dir.join("nope.jpg"), &to).is_err());
+        assert!(!to.exists());
+        assert!(!appended(&to, PART).exists());
     }
 
     #[test]

@@ -64,7 +64,7 @@ impl Service {
             if library.bind_dir(&dir) {
                 eprintln!("Providers: the download folder changed, starting a fresh library for it");
             }
-            let blocked = library.prune(&dir);
+            let blocked = library.prune(&crate::directories::image_dirs(dirs));
             if blocked > 0 {
                 eprintln!("Providers: {blocked} downloaded wallpaper(s) were deleted by you and won't come back");
             }
