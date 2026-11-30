@@ -11,21 +11,12 @@ import { Translations } from "components/language_translations.slint";
 
 export global GeneralState {
     in property <[string]> language-labels: ["English", "Español"];
-    in-out property <int> lang-index: 0;
-    in-out property <Translations> current-language: Translations.en;
+    in-out property <Translations> language: Translations.en;
     in-out property <bool> start-minimized: false;
     in-out property <bool> show-tray-icon: true;
 
-    callback language-selected(Translations);
+    callback language-changed();
     callback changed();
-
-    changed lang-index => {
-        current-language = lang-index == 0 ? Translations.en
-                          : lang-index == 1 ? Translations.es
-                          : Translations.en; // fallback
-        language-selected(current-language);
-        changed();
-    }
 }
 
 export component GeneralPage inherits Rectangle {
@@ -50,7 +41,11 @@ export component GeneralPage inherits Rectangle {
                         ComboBox {
                             min-width: 220px;
                             model: GeneralState.language-labels;
-                            current-index <=> GeneralState.lang-index;
+                            current-index: GeneralState.language == Translations.en ? 0 : 1;
+                            selected(v) => {
+                                GeneralState.language = self.current-index == 0 ? Translations.en : Translations.es;
+                                GeneralState.language-changed();
+                            }
                         }
                     }
 
