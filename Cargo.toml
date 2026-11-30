@@ -38,8 +38,10 @@ sys-locale = "0.3.2"
 tokio = { version = "1.54.1", features = ["fs", "macros", "rt-multi-thread", "time"] }
 toml = "1.2.1"
 url = "2.5.9"
+zbus = { version = "6.5.0", features = ["proxy"] }
 
 [build-dependencies]
+po-bundle = { version = "0.2.0", features = ["slint"] }
 slint-build = "1.19.1"
 
 [profile.dev]
@@ -64,8 +66,8 @@ opt-level = 3
 [profile.dev.package.image-webp]
 opt-level = 3
 
-[target.'cfg(all(target_family = "unix", not(target_vendor = "apple"), not(target_os = "android")))'.dependencies]
-zbus = { version = "5.19", default-features = false, features = ["blocking-api"] }
+#[target.'cfg(all(target_family = "unix", not(target_vendor = "apple"), not(target_os = "android")))'.dependencies]
+#zbus = { version = "5.19" }
 
 [dev-dependencies]
 http = "1.5.0"
