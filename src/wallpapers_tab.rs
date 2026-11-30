@@ -411,14 +411,6 @@ impl Gallery {
         usize::try_from(index).ok().and_then(|i| self.visible.borrow().get(i).cloned())
     }
 
-    fn select(&self, index: i32) {
-        let gallery_item = self.item_at(index).map(|i| self.row_for(&i));
-        *self.selected_file.borrow_mut() = self.item_at(index).map(|i| i.file);
-        if let (Some(window), Some(g)) = (self.window.upgrade(), self.current_rc()) {
-            self.preview_host.sync(&window, &g, index, gallery_item, self.previewing.get());
-        }
-    }
-
     fn open_preview(&self, index: i32) {
         let gallery_item = self.item_at(index).map(|i| self.row_for(&i));
         *self.selected_file.borrow_mut() = self.item_at(index).map(|i| i.file);

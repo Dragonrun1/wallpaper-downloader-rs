@@ -128,6 +128,13 @@ pub enum Check {
     Off,
 }
 
+/// The result of `Runs::plan`.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct Plan {
+    pub due: Vec<ProviderId>,
+    pub waiting: Vec<(ProviderId, Duration)>,
+}
+
 const FILE: AppFile = AppFile::data("runs.toml");
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -216,12 +223,18 @@ impl Runs {
         format!("{next}{last}")
     }
 
-    /// The providers a scheduled tick should check.
-    pub fn due(&self, cfg: &ProvidersConfig, now: u64) -> Vec<ProviderId> {
-        ProviderId::ALL
-            .into_iter()
-            .filter(|&id| self.check(cfg, id, Trigger::Scheduled, now) == Check::Run)
-            .collect()
+    /// What a check may do right now: which providers to run, and which have
+    /// to wait (and for how long).
+    pub fn plan(&self, cfg: &ProvidersConfig, trigger: Trigger, now: u64) -> Plan {
+        let mut plan = Plan::default();
+        for id in ProviderId::ALL {
+            match self.check(cfg, id, trigger, now) {
+                Check::Run => plan.due.push(id),
+                Check::Wait(d) => plan.waiting.push((id, d)),
+                Check::Off => {}
+            }
+        }
+        plan
     }
 
     /// Note that a provider was checked. `error` is `None` on success
@@ -319,9 +332,18 @@ mod tests {
             Check::Run
         );
         assert_eq!(
-            Runs::default().due(&cfg, 1000),
+            Runs::default().plan(&cfg, Trigger::Scheduled, 1000).due,
             vec![ProviderId::Bing, ProviderId::Wallhaven]
         );
+    }
+
+    #[test]
+    fn the_plan_separates_what_runs_from_what_waits() {
+        let cfg = cfg();
+        let runs = runs_at(ProviderId::Wallhaven, 10_000, 0);
+        let plan = runs.plan(&cfg, Trigger::Scheduled, 10_000 + 600);
+        assert_eq!(plan.due, vec![ProviderId::Bing]);
+        assert_eq!(plan.waiting, vec![(ProviderId::Wallhaven, Duration::from_secs(HOUR - 600))]);
     }
 
     #[test]

@@ -47,15 +47,6 @@ pub fn build_client() -> Result<reqwest::Client> {
         .build()?)
 }
 
-/// Check every enabled provider, ignoring the schedule.
-pub async fn harvest_all(
-    cfg: &ProvidersConfig,
-    dirs: &DirectoriesConfig,
-    library: Arc<Mutex<Library>>,
-) -> Result<HarvestReport> {
-    harvest(cfg, dirs, library, &cfg.enabled()).await
-}
-
 pub async fn harvest(
     cfg: &ProvidersConfig,
     dirs: &DirectoriesConfig,
@@ -308,7 +299,7 @@ mod tests {
         deviantart.api_secret = env("WD_DEVIANTART_SECRET");
 
         let library = Arc::new(Mutex::new(Library::default()));
-        let report = harvest_all(&cfg, &dirs, library.clone()).await.unwrap();
+        let report = harvest(&cfg, &dirs, library.clone(), &cfg.enabled()).await.unwrap();
         println!("cleanup: {:?}", report.cleanup);
         for (id, result) in report.results {
             match result {

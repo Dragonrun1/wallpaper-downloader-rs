@@ -39,6 +39,10 @@ pub fn all_changer_dirs(cfg: &DirectoriesConfig) -> Vec<PathBuf> {
 
 /// Returns the favorites directory only when separate favorites storage is
 /// enabled and a nonempty path is configured.
+// The settings for this are on the Directories tab, but marking a favorite
+// doesn't use the folder yet. When it does, this lint expectation will fail
+// and can simply be deleted.
+#[expect(dead_code, reason = "separate favorites folder is not implemented yet")]
 pub fn active_favorites_dir(cfg: &DirectoriesConfig) -> Option<PathBuf> {
     if !cfg.separate_favorites_dir {
         return None;

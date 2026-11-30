@@ -120,16 +120,6 @@ impl Library {
         }
     }
 
-    /// Forget an image completely, so it *can* be downloaded again
-    /// (e.g. when the app itself deletes files to stay under a size limit).
-    pub fn remove(&mut self, provider: ProviderId, id: &str) {
-        self.entries.remove(&Self::key(provider, id));
-    }
-
-    pub fn len(&self) -> usize {
-        self.entries.len()
-    }
-
     /// A library describes one download folder. If the folder changed, the old
     /// entries describe files somewhere else, so drop them (nothing on disk is
     /// touched) and start fresh. Returns true if that happened.
@@ -207,7 +197,7 @@ mod tests {
         assert_eq!(lib.visible().count(), 1);
 
         assert!(lib.bind_dir(Path::new("/pictures/b"))); // different folder
-        assert_eq!(lib.len(), 0);
+        assert!(lib.entries.is_empty());
         assert!(!lib.contains(ProviderId::Wallhaven, "x")); // not blocked, just not tracked here
     }
 
@@ -226,14 +216,14 @@ mod tests {
 
         let (loaded, skipped) = Library::from_json(json.to_string().as_bytes()).unwrap();
         assert_eq!(skipped, 2);
-        assert_eq!(loaded.len(), 1);
+        assert_eq!(loaded.entries.len(), 1);
         assert!(loaded.contains(ProviderId::Wallhaven, "keep"));
     }
 
     #[test]
     fn a_library_that_is_not_json_at_all_is_still_an_error() {
         assert!(Library::from_json(b"not json").is_err());
-        assert!(Library::from_json(b"{}").unwrap().0.len() == 0);
+        assert!(Library::from_json(b"{}").unwrap().0.entries.is_empty());
     }
 
     #[test]
@@ -245,15 +235,14 @@ mod tests {
     }
 
     #[test]
-    fn remove_allows_a_second_download_but_block_does_not() {
+    fn a_blocked_image_is_still_known_so_it_is_not_downloaded_again() {
         let mut lib = Library::default();
         lib.insert(entry("a", "a.jpg"));
         lib.insert(entry("b", "b.jpg"));
-        lib.remove(ProviderId::Wallhaven, "a");
         lib.block(ProviderId::Wallhaven, "b");
-        assert!(!lib.contains(ProviderId::Wallhaven, "a"));
         assert!(lib.contains(ProviderId::Wallhaven, "b"));
+        assert_eq!(lib.visible().count(), 1);
         lib.set_favorite(ProviderId::Wallhaven, "b", true);
-        assert!(lib.entries.values().all(|e| e.blocked && e.favorite));
+        assert!(lib.entries.values().any(|e| e.blocked && e.favorite));
     }
 }

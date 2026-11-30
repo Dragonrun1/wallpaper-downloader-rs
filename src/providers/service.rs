@@ -42,7 +42,6 @@ pub enum Start {
 }
 
 pub struct RunReport {
-    pub providers: Vec<ProviderId>,
     pub limit_bytes: u64,
     pub outcome: Result<HarvestReport, String>,
 }
@@ -136,22 +135,11 @@ impl Service {
         }
         let guard = BusyGuard(self.busy.clone()); // cleared on every path below
 
-        let now = now_secs();
-        let mut due = Vec::new();
-        let mut waiting = Vec::new();
-        {
-            let runs = self.runs.lock().unwrap();
-            for id in ProviderId::ALL {
-                match runs.check(cfg, id, trigger, now) {
-                    Check::Run => due.push(id),
-                    Check::Wait(d) => waiting.push((id, d)),
-                    Check::Off => {}
-                }
-            }
+        let plan = self.runs.lock().unwrap().plan(cfg, trigger, now_secs());
+        if plan.due.is_empty() {
+            return Start::Nothing { waiting: plan.waiting };
         }
-        if due.is_empty() {
-            return Start::Nothing { waiting };
-        }
+        let due = plan.due;
 
         let started = due.clone();
         let (cfg, dirs, library, runs) = (cfg.clone(), dirs.clone(), self.library.clone(), self.runs.clone());
@@ -175,7 +163,6 @@ impl Service {
             }
 
             on_done(RunReport {
-                providers: due,
                 limit_bytes: dirs.max_size_mb * MB,
                 outcome,
             });
@@ -307,7 +294,6 @@ mod tests {
             blocked: false,
         };
         let report = RunReport {
-            providers: vec![ProviderId::Wallhaven, ProviderId::Bing],
             limit_bytes: 256 * MB,
             outcome: Ok(HarvestReport {
                 results: vec![
