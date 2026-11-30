@@ -1,4 +1,3 @@
-use slint::ComponentHandle;
 use std::sync::{Arc, Mutex};
 
 mod background;
@@ -37,7 +36,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let saver = Saver::new(&window, cfg);
 
     tray::setup(&tray, &window);
-    general_tab::setup(&window, &saver, &general_cfg);
+    general_tab::setup(&window, &tray, &saver, &general_cfg);
     let changer = changer_tab::setup(&window, &tray, &saver, &changer_cfg);
     directories_tab::setup(&window, &saver, &dirs_cfg);
     providers_tab::setup(&window, &saver, &providers_cfg);
@@ -49,8 +48,7 @@ fn main() -> Result<(), slint::PlatformError> {
     wallpapers_tab::setup(&window, &saver, library, changer);
     let _minimize_watcher = lifecycle::install(&window, &saver);
 
-    window.show()?;
-    tray.show()?;
+    general_tab::show_initial(&window, &tray, &saver, &general_cfg)?;
     let result = slint::run_event_loop();
     saver.flush(); // Covers quitting from the tray menu
     result

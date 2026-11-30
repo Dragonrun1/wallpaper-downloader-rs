@@ -9,11 +9,23 @@ import {
 import { Hint } from "components/hint.slint";
 import { Translations } from "components/language_translations.slint";
 
+export enum TrayProblem {
+    // Nothing is wrong.
+    none,
+    // No system tray was found on this desktop.
+    no-host,
+    // The platform refused to show the icon; `GeneralState.tray-detail` says why.
+    failed,
+}
+
 export global GeneralState {
     in property <[string]> language-labels: ["English", "Español"];
     in-out property <Translations> language: Translations.en;
     in-out property <bool> start-minimized: false;
     in-out property <bool> show-tray-icon: true;
+    in-out property <TrayProblem> tray-problem: TrayProblem.none;
+    in property <string> tray-detail;
+    in property <bool> start-minimized-turned-off: false;
 
     callback language-changed();
     callback changed();
@@ -61,15 +73,39 @@ export component GeneralPage inherits Rectangle {
                 VerticalBox {
                     alignment: start;
 
-                    CheckBox {
-                        text: @tr("Start minimized to system tray");
-                        checked <=> GeneralState.start-minimized;
-                        toggled => { GeneralState.changed(); }
+                    if GeneralState.tray-problem != TrayProblem.none : Rectangle {
+                        background: Colors.orange.with-alpha(0.2);
+                        border-radius: 4px;
+
+                        VerticalLayout {
+                            padding: 8px;
+                            spacing: 4px;
+
+                            Text {
+                                wrap: word-wrap;
+                                text: GeneralState.tray-problem == TrayProblem.no-host
+                                    ? @tr("No system tray was found on this desktop, so the tray icon can't be shown.")
+                                    : @tr("The tray icon couldn't be shown: {}", GeneralState.tray-detail);
+                            }
+
+                            if GeneralState.start-minimized-turned-off : Text {
+                                wrap: word-wrap;
+                                text: @tr("\"Start minimized\" was turned off so the window stays reachable.");
+                            }
+                        }
                     }
 
                     CheckBox {
                         text: @tr("Show system tray icon");
                         checked <=> GeneralState.show-tray-icon;
+                        toggled => { GeneralState.changed(); }
+                    }
+
+                    // Without the tray icon there would be no way to bring the window back.
+                    CheckBox {
+                        text: @tr("Start minimized to system tray");
+                        checked <=> GeneralState.start-minimized;
+                        enabled: GeneralState.show-tray-icon;
                         toggled => { GeneralState.changed(); }
                     }
                 }

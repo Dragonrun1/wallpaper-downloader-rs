@@ -5,13 +5,26 @@ use serde::{Deserialize, Serialize};
 #[serde(default)]
 pub struct GeneralConfig {
     pub language: Translations,
+    /// Start with only the tray icon showing, not the window.
+    pub start_minimized: bool,
+    pub show_tray_icon: bool,
 }
 
 impl Default for GeneralConfig {
     fn default() -> Self {
         Self {
             language: Translations::default(),
+            start_minimized: false,
+            show_tray_icon: true,
         }
+    }
+}
+
+impl GeneralConfig {
+    /// Whether to leave the window hidden at startup. Without a tray icon
+    /// there would be no way to open it, so that setting wins.
+    pub fn start_hidden(&self) -> bool {
+        self.start_minimized && self.show_tray_icon
     }
 }
 impl Translations {
@@ -49,7 +62,23 @@ mod tests {
 
     #[test]
     fn the_language_is_saved_by_name() {
-        let text = toml::to_string(&GeneralConfig { language: Translations::Es }).unwrap();
-        assert_eq!(text, "language = \"es\"\n");
+        let text = toml::to_string(&GeneralConfig { language: Translations::Es, ..Default::default() }).unwrap();
+        assert!(text.contains("language = \"es\"\n"), "{text}");
+    }
+
+    #[test]
+    fn a_file_from_before_the_tray_settings_still_loads() {
+        let cfg: GeneralConfig = toml::from_str("language = \"es\"\n").unwrap();
+        assert!(cfg.show_tray_icon);
+        assert!(!cfg.start_minimized);
+    }
+
+    #[test]
+    fn a_hidden_start_needs_the_tray_icon() {
+        let cfg = |start_minimized, show_tray_icon| GeneralConfig { start_minimized, show_tray_icon, ..Default::default() };
+        assert!(cfg(true, true).start_hidden());
+        assert!(!cfg(true, false).start_hidden(), "the window would be unreachable");
+        assert!(!cfg(false, true).start_hidden());
+        assert!(!cfg(false, false).start_hidden());
     }
 }

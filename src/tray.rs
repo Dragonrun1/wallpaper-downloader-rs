@@ -25,3 +25,25 @@ fn show_window(weak: &Weak<MainWindow>, tab: i32) {
         let _ = w.show();
     }
 }
+
+/// Whether anything on this desktop will actually display a tray icon.
+///
+/// On Linux and the BSDs Slint reports success from `show()` even when no
+/// StatusNotifier host is running, and the icon just never appears. So ask the
+/// session bus for the same watcher Slint's tray needs.
+#[cfg(all(unix, not(target_vendor = "apple"), not(target_os = "android")))]
+pub fn host_available() -> bool {
+    use zbus::blocking::{Connection, fdo::DBusProxy};
+
+    let Ok(bus) = Connection::session() else { return false };
+    let Ok(dbus) = DBusProxy::new(&bus) else { return false };
+    dbus.name_has_owner("org.kde.StatusNotifierWatcher".try_into().unwrap())
+        .unwrap_or(false)
+}
+
+/// Windows and macOS always have a tray; a failure to show the icon is
+/// reported by `show()`.
+#[cfg(not(all(unix, not(target_vendor = "apple"), not(target_os = "android"))))]
+pub fn host_available() -> bool {
+    true
+}
