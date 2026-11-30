@@ -18,20 +18,19 @@ pub struct ProvidersConfig {
 }
 
 impl Default for ProvidersConfig {
+    /// Wallhaven is on and the others are off. Every provider gets an entry,
+    /// so a new one shows up in `config.toml` without any change here.
     fn default() -> Self {
-        // TODO: add the other providers
-        let mut settings = BTreeMap::new();
-        settings.insert(
-            ProviderId::Wallhaven.key().to_owned(),
-            ProviderSettings {
-                enabled: true,
-                ..Default::default()
-            },
-        );
-        settings.insert(
-            ProviderId::Bing.key().to_owned(),
-            ProviderSettings::default(), // Bing: market empty = system locale
-        );
+        let settings = ProviderId::ALL
+            .into_iter()
+            .map(|id| {
+                let settings = ProviderSettings {
+                    enabled: id == ProviderId::Wallhaven,
+                    ..Default::default()
+                };
+                (id.key().to_owned(), settings)
+            })
+            .collect();
         Self {
             schedule: ScheduleConfig::default(),
             resolution: ResolutionFilter::default(),
@@ -42,16 +41,40 @@ impl Default for ProvidersConfig {
     }
 }
 
-// TODO: Are these really needed or does `config.rs` have something that takes care of this?
 impl ProvidersConfig {
+    /// The settings for `id`. A provider with no entry, such as one added
+    /// after the config file was written, gets the defaults.
     pub fn settings_for(&self, id: ProviderId) -> ProviderSettings {
         self.settings.get(id.key()).cloned().unwrap_or_default()
     }
 
+    /// The providers that are switched on, in the usual order.
     pub fn enabled(&self) -> Vec<ProviderId> {
         ProviderId::ALL
             .into_iter()
             .filter(|&id| self.settings_for(id).enabled)
             .collect()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_default_lists_every_provider_and_turns_on_only_wallhaven() {
+        let cfg = ProvidersConfig::default();
+        for id in ProviderId::ALL {
+            assert!(cfg.settings.contains_key(id.key()), "{} has no entry", id.label());
+        }
+        assert_eq!(cfg.enabled(), vec![ProviderId::Wallhaven]);
+    }
+
+    #[test]
+    fn a_provider_missing_from_the_file_gets_the_default_settings() {
+        let cfg: ProvidersConfig = toml::from_str("[settings.bing]\nenabled = true\n").unwrap();
+        assert!(cfg.settings_for(ProviderId::Bing).enabled);
+        assert_eq!(cfg.settings_for(ProviderId::DeviantArt), ProviderSettings::default());
+        assert_eq!(cfg.enabled(), vec![ProviderId::Bing]);
     }
 }
