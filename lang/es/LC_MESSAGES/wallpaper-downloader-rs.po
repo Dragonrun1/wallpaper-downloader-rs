@@ -1,0 +1,646 @@
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: wallpaper-downloader-rs v0.1.1\n"
+"POT-Creation-Date: 2026-11-25 17:07+0000\n"
+"PO-Revision-Date: 2026-11-25 09:10-0800\n"
+"Last-Translator: Michael Cummings <mgcummings@yahoo.com>\n"
+"Language-Team: Spanish <es@tp.org.es>\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: ../../../ui/changer.slint:93
+msgctxt "ChangerPage"
+msgid "Schedule"
+msgstr "Programación"
+
+#: ../../../ui/changer.slint:97
+msgctxt "ChangerPage"
+msgid "Change wallpaper automatically"
+msgstr "Cambiar fondo de pantalla automáticamente"
+
+#: ../../../ui/changer.slint:102
+msgctxt "ChangerPage"
+msgid "Every"
+msgstr "Cada"
+
+#: ../../../ui/changer.slint:103
+msgctxt "ChangerPage"
+msgid "Seconds"
+msgstr "Segundos"
+
+#: ../../../ui/changer.slint:103
+msgctxt "ChangerPage"
+msgid "Minutes"
+msgstr "Minutos"
+
+#: ../../../ui/changer.slint:103
+msgctxt "ChangerPage"
+msgid "Hours"
+msgstr "Horas"
+
+#: ../../../ui/changer.slint:111
+msgctxt "ChangerPage"
+msgid "Order"
+msgstr "Orden"
+
+#: ../../../ui/changer.slint:116
+msgctxt "ChangerPage"
+msgid "Randomly"
+msgstr "Aleatoriamente"
+
+#: ../../../ui/changer.slint:116
+msgctxt "ChangerPage"
+msgid "Oldest to newest"
+msgstr "Del más antiguo al más reciente"
+
+#: ../../../ui/changer.slint:116
+msgctxt "ChangerPage"
+msgid "Newest to oldest"
+msgstr "Del más reciente al más antiguo"
+
+#: ../../../ui/changer.slint:123
+msgctxt "ChangerPage"
+msgid "Monitors"
+msgstr "Monitores"
+
+#: ../../../ui/changer.slint:129
+msgctxt "ChangerPage"
+msgid "Primary monitor only"
+msgstr "Solo el monitor principal"
+
+#: ../../../ui/changer.slint:130
+msgctxt "ChangerPage"
+msgid "Different image on each monitor"
+msgstr "Imagen distinta en cada monitor"
+
+#: ../../../ui/changer.slint:131
+msgctxt "ChangerPage"
+msgid "Same image on all monitors"
+msgstr "Misma imagen en todos los monitores"
+
+#: ../../../ui/changer.slint:139
+msgctxt "ChangerPage"
+msgid "Restore the last wallpaper when the app starts"
+msgstr "Restaurar el último fondo de pantalla al iniciar la aplicación"
+
+#: ../../../ui/changer.slint:144
+msgctxt "ChangerPage"
+msgid "This desktop can only set one wallpaper for all screens."
+msgstr "Este escritorio solo puede establecer un fondo de pantalla para todas las pantallas."
+
+#: ../../../ui/changer.slint:151
+msgctxt "ChangerPage"
+msgid "Sources"
+msgstr "Orígenes"
+
+#: ../../../ui/changer.slint:155
+msgctxt "ChangerPage"
+msgid "Primary folder: "
+msgstr "Carpeta principal: "
+
+#: ../../../ui/changer.slint:157 ../../../ui/changer.slint:158
+msgctxt "ChangerPage"
+msgid "Not set"
+msgstr "Sin configurar"
+
+#: ../../../ui/changer.slint:164
+msgctxt "ChangerPage"
+msgid "Additional folders: "
+msgstr "Carpetas adicionales: "
+
+#: ../../../ui/changer.slint:171
+msgctxt "ChangerPage"
+msgid "Screens"
+msgstr "Pantallas"
+
+#: ../../../ui/changer.slint:189
+msgctxt "ChangerPage"
+msgid "Change Now"
+msgstr "Cambiar ahora"
+
+#: ../../../ui/changer.slint:194
+msgctxt "ChangerPage"
+msgid "Refresh"
+msgstr "Actualizar"
+
+#: ../../../ui/components/folder_list_editor.slint:7
+msgctxt "FolderListEditor"
+msgid "No additional directories added yet"
+msgstr "Aún no se han añadido directorios adicionales"
+
+#: ../../../ui/components/folder_list_editor.slint:8
+msgctxt "FolderListEditor"
+msgid "Add directory…"
+msgstr "Añadir directorio…"
+
+#: ../../../ui/components/folder_list_editor.slint:31
+msgctxt "FolderListEditor"
+msgid "Remove"
+msgstr "Eliminar"
+
+#: ../../../ui/components/folder_picker_field.slint:6
+msgctxt "FolderPickerField"
+msgid "Download folder"
+msgstr "Carpeta de descargas"
+
+#: ../../../ui/components/folder_picker_field.slint:27
+msgctxt "FolderPickerField"
+msgid "Browse…"
+msgstr "Examinar…"
+
+#: ../../../ui/components/interval_picker.slint:4
+msgctxt "IntervalPicker"
+msgid "Every"
+msgstr "Cada"
+
+#: ../../../ui/components/interval_picker.slint:5
+msgctxt "IntervalPicker"
+msgid "Minutes"
+msgstr "Minutos"
+
+#: ../../../ui/components/interval_picker.slint:5
+msgctxt "IntervalPicker"
+msgid "Hours"
+msgstr "Horas"
+
+#: ../../../ui/components/interval_picker.slint:5
+msgctxt "IntervalPicker"
+msgid "Days"
+msgstr "Días"
+
+#: ../../../ui/components/string_list_editor.slint:23
+msgctxt "StringListEditor"
+msgid "Remove"
+msgstr "Eliminar"
+
+#: ../../../ui/components/string_list_editor.slint:39
+msgctxt "StringListEditor"
+msgid "Add"
+msgstr "Añadir"
+
+#: ../../../ui/directories.slint:38
+msgctxt "DirectoriesPage"
+msgid "Providers & Storage"
+msgstr "Proveedores y almacenamiento"
+
+#: ../../../ui/directories.slint:44
+msgctxt "DirectoriesPage"
+msgid "Download folder"
+msgstr "Carpeta de descargas"
+
+#: ../../../ui/directories.slint:53
+msgctxt "DirectoriesPage"
+msgid "Keep downloads under"
+msgstr "Mantener las descargas por debajo de"
+
+#: ../../../ui/directories.slint:65
+msgctxt "DirectoriesPage"
+msgid "MB (0 = no limit)"
+msgstr "MB (0 = sin límite)"
+
+#: ../../../ui/directories.slint:71
+msgctxt "DirectoriesPage"
+msgid ""
+"Past the limit, the oldest downloads are deleted. Favorites and files you "
+"added yourself are never touched."
+msgstr ""
+"Al superar el límite, se eliminan las descargas más antiguas. Los favoritos y los "
+"archivos que hayas añadido tú nunca se modifican."
+
+#: ../../../ui/directories.slint:77
+msgctxt "DirectoriesPage"
+msgid "Changer Directories"
+msgstr "Directorios del cambiador"
+
+#: ../../../ui/directories.slint:83
+msgctxt "DirectoriesPage"
+msgid "Use download folder as primary changer directory"
+msgstr "Usar la carpeta de descargas como directorio principal del cambiador"
+
+#: ../../../ui/directories.slint:89
+msgctxt "DirectoriesPage"
+msgid "Primary folder"
+msgstr "Carpeta principal"
+
+#: ../../../ui/directories.slint:98
+msgctxt "DirectoriesPage"
+msgid ""
+"Additional directories (such as family photos) are included alongside your "
+"primary changer folder."
+msgstr ""
+"Los directorios adicionales (como fotos familiares) se incluyen junto con tu "
+"carpeta principal del cambiador."
+
+#: ../../../ui/directories.slint:111
+msgctxt "DirectoriesPage"
+msgid "Favorites"
+msgstr "Favoritos"
+
+#: ../../../ui/directories.slint:117
+msgctxt "DirectoriesPage"
+msgid "Store favorites in a separate directory"
+msgstr "Guardar favoritos en un directorio separado"
+
+#: ../../../ui/directories.slint:123
+msgctxt "DirectoriesPage"
+msgid "Favorites folder"
+msgstr "Carpeta de favoritos"
+
+#: ../../../ui/directories.slint:130
+msgctxt "DirectoriesPage"
+msgid ""
+"Favorites are always tracked in wallpaper metadata; enabling a separate "
+"folder lets you organize favorite files on disk too."
+msgstr ""
+"Los favoritos siempre se registran en los metadatos del fondo de pantalla; "
+"activar una carpeta separada te permite organizar los archivos favoritos en el disco también."
+
+#: ../../../ui/general.slint:14
+msgctxt "GeneralState"
+msgid "System default"
+msgstr "Predeterminado del sistema"
+
+#: ../../../ui/general.slint:32
+msgctxt "GeneralPage"
+msgid "Language"
+msgstr "Idioma"
+
+#: ../../../ui/general.slint:41
+msgctxt "GeneralPage"
+msgid "Display language"
+msgstr "Idioma de visualización"
+
+#: ../../../ui/general.slint:59
+msgctxt "GeneralPage"
+msgid ""
+"Changes take effect immediately or on next restart depending on your "
+"translation backend."
+msgstr ""
+"Los cambios surten efecto de inmediato o en el próximo reinicio según el "
+"backend de traducción."
+
+#: ../../../ui/general.slint:65
+msgctxt "GeneralPage"
+msgid "Startup & Tray"
+msgstr "Inicio y bandeja"
+
+#: ../../../ui/general.slint:71
+msgctxt "GeneralPage"
+msgid "Start minimized to system tray"
+msgstr "Iniciar minimizado en la bandeja del sistema"
+
+#: ../../../ui/general.slint:77
+msgctxt "GeneralPage"
+msgid "Show system tray icon"
+msgstr "Mostrar icono en la bandeja del sistema"
+
+#: ../../../ui/main.slint:60
+msgctxt "MainWindow"
+msgid "General"
+msgstr "General"
+
+#: ../../../ui/main.slint:66
+msgctxt "MainWindow"
+msgid "Providers"
+msgstr "Proveedores"
+
+#: ../../../ui/main.slint:72
+msgctxt "MainWindow"
+msgid "Changer"
+msgstr "Cambiador"
+
+#: ../../../ui/main.slint:95
+msgctxt "MainWindow"
+msgid "Directories"
+msgstr "Directorios"
+
+#: ../../../ui/main.slint:101
+msgctxt "MainWindow"
+msgid "Wallpapers"
+msgstr "Fondos de pantalla"
+
+#: ../../../ui/main.slint:107
+msgctxt "MainWindow"
+msgid "About"
+msgstr "Acerca de"
+
+#: ../../../ui/main.slint:113
+msgctxt "MainWindow"
+msgid "Help"
+msgstr "Ayuda"
+
+#: ../../../ui/main.slint:139
+msgctxt "AppTray"
+msgid "Change Wallpaper Now"
+msgstr "Cambiar fondo de pantalla ahora"
+
+#: ../../../ui/main.slint:144
+msgctxt "AppTray"
+msgid "Download Wallpapers Now"
+msgstr "Descargar fondos de pantalla ahora"
+
+#: ../../../ui/main.slint:149
+msgctxt "AppTray"
+msgid "Settings…"
+msgstr "Configuración…"
+
+#: ../../../ui/main.slint:157
+msgctxt "AppTray"
+msgid "Quit"
+msgstr "Salir"
+
+#: ../../../ui/providers.slint:77
+msgctxt "ProviderCardView"
+msgid "Enabled"
+msgstr "Activado"
+
+#: ../../../ui/providers.slint:83
+msgctxt "ProviderCardView"
+msgid "Own interval"
+msgstr "Intervalo propio"
+
+#: ../../../ui/providers.slint:99
+msgctxt "ProviderCardView"
+msgid "Sort"
+msgstr "Ordenar"
+
+#: ../../../ui/providers.slint:115 ../../../ui/providers.slint:127
+msgctxt "ProviderCardView"
+msgid "Required"
+msgstr "Obligatorio"
+
+#: ../../../ui/providers.slint:115
+msgctxt "ProviderCardView"
+msgid "Optional"
+msgstr "Opcional"
+
+#: ../../../ui/providers.slint:134
+msgctxt "ProviderCardView"
+msgid "Market"
+msgstr "Mercado"
+
+#: ../../../ui/providers.slint:139
+msgctxt "ProviderCardView"
+msgid "System locale, e.g. en-US"
+msgstr "Configuración regional del sistema, p. ej. es-ES"
+
+#: ../../../ui/providers.slint:146
+msgctxt "ProviderCardView"
+msgid "Include sketchy"
+msgstr "Incluir contenido sugerente"
+
+#: ../../../ui/providers.slint:151
+msgctxt "ProviderCardView"
+msgid "Include NSFW (needs an API key)"
+msgstr "Incluir contenido NSFW (requiere una clave de API)"
+
+#: ../../../ui/providers.slint:172
+msgctxt "ProvidersPage"
+msgid "Schedule"
+msgstr "Programación"
+
+#: ../../../ui/providers.slint:176
+msgctxt "ProvidersPage"
+msgid "Check providers automatically"
+msgstr "Comprobar proveedores automáticamente"
+
+#: ../../../ui/providers.slint:181
+msgctxt "ProvidersPage"
+msgid "Every"
+msgstr "Cada"
+
+#: ../../../ui/providers.slint:189
+msgctxt "ProvidersPage"
+msgid "Each provider also has a minimum gap that this can't go below."
+msgstr "Cada proveedor también tiene un intervalo mínimo por debajo del cual no puede bajar."
+
+#: ../../../ui/providers.slint:194
+msgctxt "ProvidersPage"
+msgid "Checking…"
+msgstr "Comprobando…"
+
+#: ../../../ui/providers.slint:194
+msgctxt "ProvidersPage"
+msgid "Download now"
+msgstr "Descargar ahora"
+
+#: ../../../ui/providers.slint:207
+msgctxt "ProvidersPage"
+msgid "Keywords"
+msgstr "Palabras clave"
+
+#: ../../../ui/providers.slint:212
+msgctxt "ProvidersPage"
+msgid "Add a keyword"
+msgstr "Añadir una palabra clave"
+
+#: ../../../ui/providers.slint:217
+msgctxt "ProvidersPage"
+msgid ""
+"One is picked at random for each check. With none, everything is searched."
+msgstr ""
+"Se elige una al azar en cada comprobación. Si no hay ninguna, se busca todo."
+
+#: ../../../ui/providers.slint:223
+msgctxt "ProvidersPage"
+msgid "Forbidden tags"
+msgstr "Etiquetas prohibidas"
+
+#: ../../../ui/providers.slint:228
+msgctxt "ProvidersPage"
+msgid "Add a tag to avoid"
+msgstr "Añadir una etiqueta para evitar"
+
+#: ../../../ui/providers.slint:233
+msgctxt "ProvidersPage"
+msgid "Images with a tag containing any of these are skipped."
+msgstr "Se omiten las imágenes con una etiqueta que contenga cualquiera de estas."
+
+#: ../../../ui/providers.slint:239
+msgctxt "ProvidersPage"
+msgid "Image Sizes"
+msgstr "Tamaños de imagen"
+
+#: ../../../ui/providers.slint:244
+msgctxt "ProvidersPage"
+msgid "Accept"
+msgstr "Aceptar"
+
+#: ../../../ui/providers.slint:248
+msgctxt "ProvidersPage"
+msgid "Any size"
+msgstr "Cualquier tamaño"
+
+#: ../../../ui/providers.slint:248
+msgctxt "ProvidersPage"
+msgid "At least a target size"
+msgstr "Al menos un tamaño objetivo"
+
+#: ../../../ui/providers.slint:248
+msgctxt "ProvidersPage"
+msgid "Exactly a target size"
+msgstr "Exactamente un tamaño objetivo"
+
+#: ../../../ui/providers.slint:272
+msgctxt "ProvidersPage"
+msgid "Remove"
+msgstr "Eliminar"
+
+#: ../../../ui/providers.slint:280
+msgctxt "ProvidersPage"
+msgid "Add size"
+msgstr "Añadir tamaño"
+
+#: ../../../ui/providers.slint:285
+msgctxt "ProvidersPage"
+msgid "Rescan monitors"
+msgstr "Volver a detectar monitores"
+
+#: ../../../ui/providers.slint:295
+msgctxt "ProvidersPage"
+msgid "Providers"
+msgstr "Proveedores"
+
+#: ../../../ui/wallpapers.slint:147
+msgctxt "ItemActions"
+msgid "Set on all screens"
+msgstr "Establecer en todas las pantallas"
+
+#: ../../../ui/wallpapers.slint:152
+msgctxt "ItemActions"
+msgid "Set on primary screen"
+msgstr "Establecer en la pantalla principal"
+
+#: ../../../ui/wallpapers.slint:156
+msgctxt "ItemActions"
+msgid "★ Remove from favorites"
+msgstr "★ Quitar de favoritos"
+
+#: ../../../ui/wallpapers.slint:156
+msgctxt "ItemActions"
+msgid "☆ Add to favorites"
+msgstr "☆ Añadir a favoritos"
+
+#: ../../../ui/wallpapers.slint:160
+msgctxt "ItemActions"
+msgid "Open its web page"
+msgstr "Abrir su página web"
+
+#: ../../../ui/wallpapers.slint:164
+msgctxt "ItemActions"
+msgid "Open the author's page"
+msgstr "Abrir la página del autor"
+
+#: ../../../ui/wallpapers.slint:168
+msgctxt "ItemActions"
+msgid "Delete…"
+msgstr "Eliminar…"
+
+#: ../../../ui/wallpapers.slint:175
+msgctxt "ItemActions"
+msgid "Delete this file? It won't be downloaded again."
+msgstr "¿Eliminar este archivo? No volverá a descargarse."
+
+#: ../../../ui/wallpapers.slint:176
+msgctxt "ItemActions"
+msgid "Delete this file?"
+msgstr "¿Eliminar este archivo?"
+
+#: ../../../ui/wallpapers.slint:181
+msgctxt "ItemActions"
+msgid "Delete"
+msgstr "Eliminar"
+
+#: ../../../ui/wallpapers.slint:188
+msgctxt "ItemActions"
+msgid "Cancel"
+msgstr "Cancelar"
+
+#: ../../../ui/wallpapers.slint:204
+msgctxt "PageBar"
+msgid "Page"
+msgstr "Página"
+
+#: ../../../ui/wallpapers.slint:214
+msgctxt "PageBar"
+msgid "of "
+msgstr "de "
+
+#: ../../../ui/wallpapers.slint:226
+msgctxt "PageBar"
+msgid "Per page"
+msgstr "Por página"
+
+#: ../../../ui/wallpapers.slint:243
+msgctxt "GalleryView"
+msgid "Search title, author or tag"
+msgstr "Buscar título, autor o etiqueta"
+
+#: ../../../ui/wallpapers.slint:249
+msgctxt "GalleryView"
+msgid "Refresh"
+msgstr "Actualizar"
+
+#: ../../../ui/wallpapers.slint:253
+msgctxt "GalleryView"
+msgid "Open folder"
+msgstr "Abrir carpeta"
+
+#: ../../../ui/wallpapers.slint:259
+msgctxt "GalleryView"
+msgid "Source"
+msgstr "Origen"
+
+#: ../../../ui/wallpapers.slint:268
+msgctxt "GalleryView"
+msgid "Sort by date"
+msgstr "Ordenar por fecha"
+
+#: ../../../ui/wallpapers.slint:272
+msgctxt "GalleryView"
+msgid "Newest first"
+msgstr "Más recientes primero"
+
+#: ../../../ui/wallpapers.slint:272
+msgctxt "GalleryView"
+msgid "Oldest first"
+msgstr "Más antiguos primero"
+
+#: ../../../ui/wallpapers.slint:277
+msgctxt "GalleryView"
+msgid "Favorites only"
+msgstr "Solo favoritos"
+
+#: ../../../ui/wallpapers.slint:307
+msgctxt "GalleryView"
+msgid "No wallpapers to show yet."
+msgstr "Aún no hay fondos de pantalla para mostrar."
+
+#: ../../../ui/wallpapers.slint:366
+msgctxt "PreviewView"
+msgid "Loading preview…"
+msgstr "Cargando vista previa…"
+
+#: ../../../ui/wallpapers.slint:375
+msgctxt "PreviewView"
+msgid "◀ Previous"
+msgstr "◀ Anterior"
+
+#: ../../../ui/wallpapers.slint:397
+msgctxt "PreviewView"
+msgid "Next ▶"
+msgstr "Siguiente ▶"
+
+#: ../../../ui/wallpapers.slint:409
+msgctxt "PreviewView"
+msgid "Close"
+msgstr "Cerrar"
+
+#: ../../../ui/wallpapers.slint:458
+msgctxt "PreviewWindow"
+msgid "Wallpaper Preview"
+msgstr "Vista previa del fondo de pantalla"
