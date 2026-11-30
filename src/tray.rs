@@ -33,12 +33,13 @@ fn show_window(weak: &Weak<MainWindow>, tab: i32) {
 /// session bus for the same watcher Slint's tray needs.
 #[cfg(all(unix, not(target_vendor = "apple"), not(target_os = "android")))]
 pub fn host_available() -> bool {
-    use zbus::blocking::{Connection, fdo::DBusProxy};
-
-    let Ok(bus) = Connection::session() else { return false };
-    let Ok(dbus) = DBusProxy::new(&bus) else { return false };
-    dbus.name_has_owner("org.kde.StatusNotifierWatcher".try_into().unwrap())
-        .unwrap_or(false)
+    zbus::block_on(async {
+        let Ok(bus) = zbus::Connection::session().await else { return false };
+        let Ok(dbus) = zbus::fdo::DBusProxy::new(&bus).await else { return false };
+        dbus.name_has_owner("org.kde.StatusNotifierWatcher".try_into().unwrap())
+            .await
+            .unwrap_or(false)
+    })
 }
 
 /// Windows and macOS always have a tray; a failure to show the icon is

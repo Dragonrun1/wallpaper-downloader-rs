@@ -1,3 +1,4 @@
+use po_bundle::tr;
 use std::sync::{Arc, Mutex};
 
 mod background;
@@ -22,6 +23,7 @@ mod wallpapers_tab;
 
 use crate::{config::Config, library::Library, saver::Saver};
 
+po_bundle::include_translations!();
 slint::include_modules!();
 
 fn main() -> Result<(), slint::PlatformError> {
