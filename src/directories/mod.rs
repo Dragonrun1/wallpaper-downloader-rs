@@ -89,23 +89,40 @@ pub struct MoveReport {
     pub failed: Vec<String>,
 }
 
-/// Move the files named in `names` (the favorites) into the favorites folder,
+/// Which way `move_favorites` moves the files.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MoveTo {
+    /// Into the favorites folder (which must be switched on).
+    Favorites,
+    /// Back into the download folder, e.g. after turning the favorites folder off.
+    Downloads,
+}
+
+/// Move the files named in `names` (the favorites) into the folder `to` says,
 /// from wherever they are now. Never replaces a file, and a problem with one
 /// file doesn't stop the rest.
-pub fn move_favorites(names: &[String], cfg: &DirectoriesConfig) -> MoveReport {
+pub fn move_favorites(names: &[String], cfg: &DirectoriesConfig, to: MoveTo) -> MoveReport {
     let mut report = MoveReport::default();
-    let Some(favorites_dir) = active_favorites_dir(cfg) else {
-        report.failed.push("The separate favorites folder is not switched on.".into());
+    let target_dir = match to {
+        MoveTo::Favorites => active_favorites_dir(cfg),
+        MoveTo::Downloads => Some(PathBuf::from(cfg.download_dir.trim())).filter(|d| !d.as_os_str().is_empty()),
+    };
+    let Some(target_dir) = target_dir else {
+        let why = match to {
+            MoveTo::Favorites => "The separate favorites folder is not switched on.",
+            MoveTo::Downloads => "There is no download folder set.",
+        };
+        report.failed.push(why.into());
         return report;
     };
-    if !folder_is_reachable(&favorites_dir) {
-        report.failed.push(format!("{} can't be reached. Is the drive connected?", favorites_dir.display()));
+    if !folder_is_reachable(&target_dir) {
+        report.failed.push(format!("{} can't be reached. Is the drive connected?", target_dir.display()));
         return report;
     }
 
     let dirs = image_dirs(cfg);
     for name in names {
-        let target = favorites_dir.join(name);
+        let target = target_dir.join(name);
         if target.is_file() {
             report.already += 1;
             continue;
@@ -199,7 +216,7 @@ mod tests {
         std::fs::write(favorites.join("dup.jpg"), b"favorites copy").unwrap();
         std::fs::write(favorites.join("there.jpg"), b"x").unwrap();
 
-        let report = move_favorites(&names(&["a.jpg", "dup.jpg", "there.jpg", "gone.jpg"]), &cfg);
+        let report = move_favorites(&names(&["a.jpg", "dup.jpg", "there.jpg", "gone.jpg"]), &cfg, MoveTo::Favorites);
         assert_eq!((report.moved, report.already, report.missing), (1, 2, 1), "{report:?}");
         assert!(report.failed.is_empty());
         assert!(favorites.join("a.jpg").is_file() && !downloads.join("a.jpg").exists());
@@ -214,11 +231,33 @@ mod tests {
         std::fs::write(downloads.join("odd.jpg"), b"x").unwrap();
         std::fs::write(downloads.join("fine.jpg"), b"x").unwrap();
 
-        let report = move_favorites(&names(&["odd.jpg", "fine.jpg"]), &cfg);
+        let report = move_favorites(&names(&["odd.jpg", "fine.jpg"]), &cfg, MoveTo::Favorites);
         assert_eq!(report.moved, 1);
         assert_eq!(report.failed.len(), 1, "{report:?}");
         assert!(report.failed[0].starts_with("odd.jpg"));
         assert!(downloads.join("odd.jpg").is_file());
+    }
+
+    #[test]
+    fn favorites_can_be_moved_back_even_after_the_setting_is_turned_off() {
+        let (cfg, downloads, favorites) = folders("back");
+        std::fs::create_dir_all(&favorites).unwrap();
+        std::fs::write(favorites.join("a.jpg"), b"a").unwrap();
+        std::fs::write(favorites.join("dup.jpg"), b"favorites copy").unwrap();
+        std::fs::write(downloads.join("dup.jpg"), b"downloads copy").unwrap();
+        let off = DirectoriesConfig { separate_favorites_dir: false, ..cfg };
+
+        let report = move_favorites(&names(&["a.jpg", "dup.jpg", "gone.jpg"]), &off, MoveTo::Downloads);
+        assert_eq!((report.moved, report.already, report.missing), (1, 1, 1), "{report:?}");
+        assert!(downloads.join("a.jpg").is_file() && !favorites.join("a.jpg").exists());
+        assert!(favorites.join("dup.jpg").is_file(), "a duplicate is left alone");
+    }
+
+    #[test]
+    fn moving_back_needs_a_download_folder() {
+        let (cfg, _, _) = folders("no-downloads");
+        let none = DirectoriesConfig { download_dir: "  ".into(), ..cfg };
+        assert_eq!(move_favorites(&names(&["a.jpg"]), &none, MoveTo::Downloads).failed.len(), 1);
     }
 
     #[test]
@@ -227,10 +266,10 @@ mod tests {
         std::fs::write(downloads.join("a.jpg"), b"x").unwrap();
 
         let off = DirectoriesConfig { separate_favorites_dir: false, ..cfg.clone() };
-        assert_eq!(move_favorites(&names(&["a.jpg"]), &off).failed.len(), 1);
+        assert_eq!(move_favorites(&names(&["a.jpg"]), &off, MoveTo::Favorites).failed.len(), 1);
 
         let unplugged = DirectoriesConfig { favorites_dir: "/definitely/not/here/favorites".into(), ..cfg };
-        let report = move_favorites(&names(&["a.jpg"]), &unplugged);
+        let report = move_favorites(&names(&["a.jpg"]), &unplugged, MoveTo::Favorites);
         assert_eq!((report.moved, report.failed.len()), (0, 1));
         assert!(downloads.join("a.jpg").is_file());
         assert!(!Path::new("/definitely").exists());

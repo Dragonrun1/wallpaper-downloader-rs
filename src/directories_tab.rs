@@ -13,7 +13,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 use crate::{
     DirectoriesState, FavoritesMoveResult, MainWindow,
     config::{DirectoriesConfig},
-    directories::move_favorites,
+    directories::{MoveTo, move_favorites},
     library::Library,
     saver::Saver,
     wallpapers_tab,
@@ -96,42 +96,49 @@ pub fn setup(window: &MainWindow, saver: &Rc<Saver>, initial: &DirectoriesConfig
     wire_extra_dirs(window, &extra_dirs, &notify);
 }
 
-/// "Move my favorites now": moves the files on a background thread (a drive
-/// to drive move can take a while), then shows what happened and refreshes the gallery.
+/// The two "move my favorites" buttons.
 pub fn wire_move_favorites(window: &MainWindow, library: &Arc<Mutex<Library>>) {
-    let weak = window.as_weak();
-    let library = library.clone();
-    window.global::<DirectoriesState>().on_move_favorites(move || {
-        let Some(w) = weak.upgrade() else { return };
-        let state = w.global::<DirectoriesState>();
-        if state.get_moving_favorites() {
-            return;
-        }
-        state.set_moving_favorites(true);
-        state.set_has_favorites_result(false);
+    let state = window.global::<DirectoriesState>();
 
-        // What the tab shows now, which may not be saved yet.
-        let cfg = read_config(&w);
-        let names: Vec<String> =
-            library.lock().unwrap().visible().filter(|e| e.favorite).map(|e| e.file.clone()).collect();
+    let (weak, lib) = (window.as_weak(), library.clone());
+    state.on_move_favorites(move || start_move(&weak, &lib, MoveTo::Favorites));
 
-        let weak = weak.clone();
-        thread::spawn(move || {
-            let report = move_favorites(&names, &cfg);
-            let _ = slint::invoke_from_event_loop(move || {
-                let Some(w) = weak.upgrade() else { return };
-                let state = w.global::<DirectoriesState>();
-                state.set_favorites_result(FavoritesMoveResult {
-                    moved: report.moved as i32,
-                    already: report.already as i32,
-                    missing: report.missing as i32,
-                    failed: report.failed.len() as i32,
-                    error: report.failed.first().cloned().unwrap_or_default().into(),
-                });
-                state.set_has_favorites_result(true);
-                state.set_moving_favorites(false);
-                wallpapers_tab::refresh_gallery();
+    let (weak, lib) = (window.as_weak(), library.clone());
+    state.on_move_favorites_back(move || start_move(&weak, &lib, MoveTo::Downloads));
+}
+
+/// Moves the files on a background thread (a drive to drive move can take a
+/// while), then shows what happened and refreshes the gallery.
+fn start_move(weak: &slint::Weak<MainWindow>, library: &Arc<Mutex<Library>>, to: MoveTo) {
+    let Some(w) = weak.upgrade() else { return };
+    let state = w.global::<DirectoriesState>();
+    if state.get_moving_favorites() {
+        return;
+    }
+    state.set_moving_favorites(true);
+    state.set_has_favorites_result(false);
+
+    // What the tab shows now, which may not be saved yet.
+    let cfg = read_config(&w);
+    let names: Vec<String> =
+        library.lock().unwrap().visible().filter(|e| e.favorite).map(|e| e.file.clone()).collect();
+
+    let weak = weak.clone();
+    thread::spawn(move || {
+        let report = move_favorites(&names, &cfg, to);
+        let _ = slint::invoke_from_event_loop(move || {
+            let Some(w) = weak.upgrade() else { return };
+            let state = w.global::<DirectoriesState>();
+            state.set_favorites_result(FavoritesMoveResult {
+                moved: report.moved as i32,
+                already: report.already as i32,
+                missing: report.missing as i32,
+                failed: report.failed.len() as i32,
+                error: report.failed.first().cloned().unwrap_or_default().into(),
             });
+            state.set_has_favorites_result(true);
+            state.set_moving_favorites(false);
+            wallpapers_tab::refresh_gallery();
         });
     });
 }

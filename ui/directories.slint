@@ -35,6 +35,7 @@ export global DirectoriesState {
     in property <FavoritesMoveResult> favorites-result;
 
     callback move-favorites();
+    callback move-favorites-back();
     callback add-extra-changer-dir();
     callback browse-download-dir();
     callback browse-changer-dir();
@@ -146,7 +147,7 @@ export component DirectoriesPage inherits Rectangle {
                     }
 
                     Hint {
-                        text: @tr("With a separate folder, favoriting a picture moves it there and un-favoriting moves it back. This moves the favorites you already have.");
+                        text: @tr("With a separate folder, favoriting a picture moves it there and un-favoriting moves it back. The buttons below move all the favorites you already have, either way.");
                     }
 
                     HorizontalBox {
@@ -158,6 +159,14 @@ export component DirectoriesPage inherits Rectangle {
                                 && DirectoriesState.favorites-dir != ""
                                 && !DirectoriesState.moving-favorites;
                             clicked => { DirectoriesState.move-favorites(); }
+                        }
+
+                        Button {
+                            text: @tr("Move favorites back to the download folder");
+                            enabled: DirectoriesState.favorites-dir != ""
+                                && DirectoriesState.download-dir != ""
+                                && !DirectoriesState.moving-favorites;
+                            clicked => { DirectoriesState.move-favorites-back(); }
                         }
                     }
 
