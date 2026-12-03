@@ -100,6 +100,16 @@ pub fn setup(window: &MainWindow, saver: &Rc<Saver>, initial: &DirectoriesConfig
 pub fn wire_move_favorites(window: &MainWindow, library: &Arc<Mutex<Library>>) {
     let state = window.global::<DirectoriesState>();
 
+    // The result line is text Rust set, so it keeps its language; just hide it.
+    crate::i18n::on_language_change({
+        let weak = window.as_weak();
+        move || {
+            if let Some(w) = weak.upgrade() {
+                w.global::<DirectoriesState>().set_has_favorites_result(false);
+            }
+        }
+    });
+
     let (weak, lib) = (window.as_weak(), library.clone());
     state.on_move_favorites(move || start_move(&weak, &lib, MoveTo::Favorites));
 
@@ -107,8 +117,8 @@ pub fn wire_move_favorites(window: &MainWindow, library: &Arc<Mutex<Library>>) {
     state.on_move_favorites_back(move || start_move(&weak, &lib, MoveTo::Downloads));
 }
 
-/// Moves the files on a background thread (a drive to drive move can take a
-/// while), then shows what happened and refreshes the gallery.
+/// Moves the files on a background thread (a drive to drive move can take some time),
+/// then shows what happened and refreshes the gallery.
 fn start_move(weak: &slint::Weak<MainWindow>, library: &Arc<Mutex<Library>>, to: MoveTo) {
     let Some(w) = weak.upgrade() else { return };
     let state = w.global::<DirectoriesState>();

@@ -1,3 +1,4 @@
+use po_bundle::tr;
 use std::time::Duration;
 
 use anyhow::{anyhow, Result};
@@ -95,7 +96,7 @@ impl Source for WallpaperFusion {
             secret_label: None,
             market: false,
             purity: false,
-            help: "Sorting only applies when there is a keyword.",
+            help: tr!("Sorting only applies when there is a keyword."),
         }
     }
 

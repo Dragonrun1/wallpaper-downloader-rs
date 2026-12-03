@@ -1,6 +1,7 @@
 // changer_tab/mod.rs
 mod screen_map;
 
+use po_bundle::tr;
 use std::{rc::Rc, time::Duration};
 
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
@@ -62,6 +63,16 @@ pub fn setup(
     apply_config(window, initial);
     wire_schedule(window, saver, &changer);
     wire_change_now(window, tray, saver, &changer);
+
+    // The status line is text Rust set, so it keeps its language; just clear it.
+    crate::i18n::on_language_change({
+        let weak = window.as_weak();
+        move || {
+            if let Some(w) = weak.upgrade() {
+                w.global::<ChangerState>().set_status("".into());
+            }
+        }
+    });
 
     if initial.restore_on_start {
         schedule_restore(&changer);
@@ -161,6 +172,6 @@ fn change_wallpaper(w: &MainWindow, saver: &Saver, changer: &Changer) {
     let state = w.global::<ChangerState>();
     match changer.change(&saver.changer(), &changer_dirs(saver)) {
         Ok(()) => state.set_status("".into()),
-        Err(e) => state.set_status(format!("Error: {e}").into()),
+        Err(e) => state.set_status(tr!("Error: {error}", error = e).into_owned().into()),
     }
 }

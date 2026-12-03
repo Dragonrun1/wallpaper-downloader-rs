@@ -1,3 +1,4 @@
+use po_bundle::tr;
 use std::time::Duration;
 
 use anyhow::{anyhow, Result};
@@ -76,7 +77,7 @@ fn credentials(settings: &ProviderSettings) -> Result<(String, String)> {
     match (clean(&settings.api_key), clean(&settings.api_secret)) {
         (Some(id), Some(secret)) => Ok((id, secret)),
         _ => Err(anyhow!(
-            "DeviantArt needs a client ID and secret: register an app at deviantart.com/developers"
+            tr!("DeviantArt needs a client ID and secret: register an app at deviantart.com/developers")
         )),
     }
 }
@@ -112,11 +113,11 @@ impl Source for DeviantArt {
             sorts: &[Sort::Top, Sort::Newest],
             keywords: true,
             api_key: KeyUse::Required,
-            key_label: "Client ID",
-            secret_label: Some("Client secret"),
+            key_label: tr!("Client ID"),
+            secret_label: Some(tr!("Client secret")),
             market: false,
             purity: false,
-            help: "Needs a free app from deviantart.com/developers. Browses a tag: your keyword with spaces removed, or \"wallpaper\".",
+            help: tr!("Needs a free app from deviantart.com/developers. Browses a tag: your keyword with spaces removed, or \"wallpaper\"."),
         }
     }
 
@@ -220,6 +221,7 @@ mod tests {
 
     #[tokio::test]
     async fn without_credentials_it_says_what_to_do() {
+        crate::i18n::english();
         let error = DeviantArt.list(&crate::providers::test_ctx()).await.unwrap_err();
         assert!(error.to_string().contains("client ID and secret"));
     }

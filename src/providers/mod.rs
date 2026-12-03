@@ -13,6 +13,7 @@ pub mod storage;
 pub mod wallhaven;
 pub mod wallpaper_fusion;
 
+use po_bundle::tr;
 use anyhow::Result;
 use async_trait::async_trait;
 use schedule::Interval;
@@ -96,12 +97,12 @@ pub enum Sort {
 impl Sort {
     pub fn label(self) -> &'static str {
         match self {
-            Self::Relevance => "Relevance",
-            Self::Newest => "Newest",
-            Self::Top => "Top rated",
-            Self::Views => "Most viewed",
-            Self::Favorites => "Most favorite",
-            Self::Random => "Random",
+            Self::Relevance => tr!("sort order" => "Relevance"),
+            Self::Newest => tr!("sort order" => "Newest"),
+            Self::Top => tr!("sort order" => "Top rated"),
+            Self::Views => tr!("sort order" => "Most viewed"),
+            Self::Favorites => tr!("sort order" => "Most favorite"),
+            Self::Random => tr!("sort order" => "Random"),
         }
     }
 }

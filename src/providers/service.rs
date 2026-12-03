@@ -1,6 +1,7 @@
 //! Runs provider checks on a background thread. Knows nothing about the UI:
 //! callers hand in a callback and get a `RunReport` back.
 
+use po_bundle::tr;
 use std::{
     path::PathBuf,
     sync::{
@@ -175,48 +176,67 @@ impl RunReport {
     pub fn lines(&self) -> Vec<String> {
         let report = match &self.outcome {
             Ok(report) => report,
-            Err(e) => return vec![format!("the run failed: {e}")],
+            Err(e) => return vec![tr!("the run failed: {error}", error = e).into_owned()],
         };
 
         let mut lines: Vec<String> = report
             .results
             .iter()
             .map(|(id, result)| match result {
-                Ok(Some(e)) => format!(
-                    "{}: downloaded {} ({}×{})",
-                    id.label(),
-                    e.file,
-                    e.wallpaper.width.unwrap_or(0),
-                    e.wallpaper.height.unwrap_or(0)
-                ),
-                Ok(None) => format!("{}: nothing new", id.label()),
-                Err(err) => format!("{}: failed: {err:#}", id.label()),
+                Ok(Some(e)) => tr!(
+                    "{provider}: downloaded {file} ({width}×{height})",
+                    provider = id.label(),
+                    file = e.file,
+                    width = e.wallpaper.width.unwrap_or(0),
+                    height = e.wallpaper.height.unwrap_or(0)
+                )
+                    .into_owned(),
+                Ok(None) => tr!("{provider}: nothing new", provider = id.label()).into_owned(),
+                Err(err) => tr!("{provider}: failed: {error}", provider = id.label(), error = format!("{err:#}")).into_owned(),
             })
             .collect();
 
         let c = &report.cleanup;
-        if !c.deleted.is_empty() {
-            lines.push(format!(
-                "Storage: deleted {} old file(s), freed {}; downloads now use {} of {}",
-                c.deleted.len(),
-                fmt_size(c.freed_bytes),
-                fmt_size(c.total_bytes),
-                fmt_size(self.limit_bytes),
-            ));
+        let (freed, used, limit) =
+            (fmt_size(c.freed_bytes), fmt_size(c.total_bytes), fmt_size(self.limit_bytes));
+        match c.deleted.len() {
+            0 => {}
+            1 => lines.push(
+                tr!(
+                    "Storage: deleted 1 old file, freed {freed}; downloads now use {used} of {limit}",
+                    freed = freed,
+                    used = used,
+                    limit = limit
+                )
+                    .into_owned(),
+            ),
+            count => lines.push(
+                tr!(
+                    "Storage: deleted {count} old files, freed {freed}; downloads now use {used} of {limit}",
+                    count = count,
+                    freed = freed,
+                    used = used,
+                    limit = limit
+                )
+                    .into_owned(),
+            ),
         }
         if c.over_limit {
-            lines.push(format!(
-                "Storage: still over the limit ({} of {}); favorites and new downloads are kept",
-                fmt_size(c.total_bytes),
-                fmt_size(self.limit_bytes),
-            ));
+            lines.push(
+                tr!(
+                    "Storage: still over the limit ({used} of {limit}); favorites and new downloads are kept",
+                    used = used,
+                    limit = limit
+                )
+                    .into_owned(),
+            );
         }
         lines
     }
 }
 
 pub fn fmt_size(bytes: u64) -> String {
-    format!("{:.1} MB", bytes as f64 / MB as f64)
+    tr!("size" => "{value} MB", value = format!("{:.1}", bytes as f64 / MB as f64)).into_owned()
 }
 
 #[cfg(test)]
@@ -273,6 +293,7 @@ mod tests {
 
     #[test]
     fn status_lines_describe_the_schedule() {
+        crate::i18n::english();
         let service = service();
         let cfg = ProvidersConfig::default();
         let lines = service.status_lines(&cfg);
@@ -283,6 +304,7 @@ mod tests {
 
     #[test]
     fn report_lines() {
+        crate::i18n::english();
         let mut w = Wallpaper::new(ProviderId::Wallhaven, "abc", "https://example.invalid/x.jpg");
         w.width = Some(2560);
         w.height = Some(1440);
@@ -311,6 +333,6 @@ mod tests {
         let lines = report.lines();
         assert_eq!(lines[0], "Wallhaven: downloaded wallhaven_abc.jpg (2560×1440)");
         assert_eq!(lines[1], "Bing Photo of the Day: failed: offline");
-        assert_eq!(lines[2], "Storage: deleted 1 old file(s), freed 3.0 MB; downloads now use 250.0 MB of 256.0 MB");
+        assert_eq!(lines[2], "Storage: deleted 1 old file, freed 3.0 MB; downloads now use 250.0 MB of 256.0 MB");
     }
 }

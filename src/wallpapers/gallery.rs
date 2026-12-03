@@ -2,6 +2,7 @@
 //! The folder is the truth: files the library has never heard of (older
 //! downloads, pictures you added yourself) are listed too, just without metadata.
 
+use po_bundle::tr;
 use std::{
     collections::{HashMap, HashSet},
     fs,
@@ -113,9 +114,9 @@ pub enum Source {
 impl Source {
     pub fn label(self) -> &'static str {
         match self {
-            Self::All => "All sources",
+            Self::All => tr!("All sources"),
             Self::Provider(id) => id.label(),
-            Self::Other => "Other files",
+            Self::Other => tr!("Other files"),
         }
     }
 }
@@ -240,24 +241,24 @@ fn push_some(lines: &mut Vec<(&'static str, String)>, label: &'static str, value
 /// Everything known about a picture, as label and value pairs for the preview.
 /// Nothing is listed that we don't know.
 pub fn detail_lines(item: &Item) -> Vec<(&'static str, String)> {
-    let mut lines = vec![("Title", item.title())];
+    let mut lines = vec![(tr!("Title"), item.title())];
     let wallpaper = item.entry.as_ref().map(|e| &e.wallpaper);
 
-    push_some(&mut lines, "Description", wallpaper.and_then(|w| w.description.clone()));
-    lines.push(("Source", item.provider().map_or("Other file", ProviderId::label).to_owned()));
-    push_some(&mut lines, "Author", wallpaper.and_then(|w| w.author.clone()));
-    push_some(&mut lines, "Size", item.size.map(|(w, h)| format!("{w}×{h}")));
-    lines.push(("Added", format_date(item.added)));
-    push_some(&mut lines, "Favorites", wallpaper.and_then(|w| w.favorites).map(|n| n.to_string()));
-    push_some(&mut lines, "Rating", wallpaper.and_then(|w| w.rating).map(|r| format!("{r:.1}")));
-    push_some(&mut lines, "Tags", wallpaper.filter(|w| !w.tags.is_empty()).map(|w| w.tags.join(", ")));
-    push_some(&mut lines, "Page", wallpaper.and_then(|w| w.page_url.clone()));
-    push_some(&mut lines, "Author page", wallpaper.and_then(|w| w.author_url.clone()));
-    push_some(&mut lines, "Image URL", wallpaper.map(|w| w.image_url.clone()));
-    push_some(&mut lines, "ID", wallpaper.map(|w| w.id.clone()));
-    lines.push(("File", item.file.clone()));
+    push_some(&mut lines, tr!("Description"), wallpaper.and_then(|w| w.description.clone()));
+    lines.push((tr!("Source"), item.provider().map_or(tr!("Other file"), ProviderId::label).to_owned()));
+    push_some(&mut lines, tr!("Author"), wallpaper.and_then(|w| w.author.clone()));
+    push_some(&mut lines, tr!("Size"), item.size.map(|(w, h)| format!("{w}×{h}")));
+    lines.push((tr!("Added"), format_date(item.added)));
+    push_some(&mut lines, tr!("Favorites"), wallpaper.and_then(|w| w.favorites).map(|n| n.to_string()));
+    push_some(&mut lines, tr!("Rating"), wallpaper.and_then(|w| w.rating).map(|r| format!("{r:.1}")));
+    push_some(&mut lines, tr!("Tags"), wallpaper.filter(|w| !w.tags.is_empty()).map(|w| w.tags.join(", ")));
+    push_some(&mut lines, tr!("Page"), wallpaper.and_then(|w| w.page_url.clone()));
+    push_some(&mut lines, tr!("Author page"), wallpaper.and_then(|w| w.author_url.clone()));
+    push_some(&mut lines, tr!("Image URL"), wallpaper.map(|w| w.image_url.clone()));
+    push_some(&mut lines, tr!("ID"), wallpaper.map(|w| w.id.clone()));
+    lines.push((tr!("File"), item.file.clone()));
     if item.favorite() {
-        lines.push(("Favorite", "Yes".to_owned()));
+        lines.push((tr!("Favorite"), tr!("Yes").to_owned()));
     }
     lines
 }
@@ -423,6 +424,7 @@ mod tests {
 
     #[test]
     fn the_details_list_what_is_known_and_nothing_else() {
+        crate::i18n::english();
         let dir = folder("wd-gallery-details", &["wallhaven_a.jpg", "mine.png"]);
         let mut lib = library();
         lib.set_favorite(ProviderId::Wallhaven, "a", true);

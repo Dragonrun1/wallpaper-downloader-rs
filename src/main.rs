@@ -1,4 +1,3 @@
-use po_bundle::tr;
 use std::sync::{Arc, Mutex};
 
 mod background;
@@ -9,6 +8,7 @@ mod directories;
 mod directories_tab;
 mod files;
 mod general_tab;
+mod i18n;
 mod interval;
 mod library;
 mod lifecycle;
@@ -51,6 +51,7 @@ fn main() -> Result<(), slint::PlatformError> {
     directories_tab::wire_move_favorites(&window, &library);
     let _minimize_watcher = lifecycle::install(&window, &saver);
 
+    i18n::install();
     general_tab::show_initial(&window, &tray, &saver, &general_cfg)?;
     let result = slint::run_event_loop();
     saver.flush(); // Covers quitting from the tray menu

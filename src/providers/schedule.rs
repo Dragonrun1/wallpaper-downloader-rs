@@ -1,6 +1,7 @@
 //! When each provider may be checked. Pure rules plus a small persisted log,
 //! so limits hold across restarts and none of this needs a UI or a network.
 
+use po_bundle::tr;
 use std::{
     collections::BTreeMap,
     io,
@@ -37,14 +38,15 @@ pub fn now_secs() -> u64 {
 pub fn fmt_duration(d: Duration) -> String {
     let secs = d.as_secs();
     let (days, hours, mins) = (secs / 86_400, secs % 86_400 / 3600, secs % 3600 / 60);
-    match (days, hours, mins) {
-        (0, 0, 0) => format!("{secs}s"),
-        (0, 0, m) => format!("{m}m"),
-        (0, h, 0) => format!("{h}h"),
-        (0, h, m) => format!("{h}h {m}m"),
-        (d, 0, _) => format!("{d}d"),
-        (d, h, _) => format!("{d}d {h}h"),
-    }
+    let text = match (days, hours, mins) {
+        (0, 0, 0) => tr!("duration" => "{secs}s", secs = secs),
+        (0, 0, m) => tr!("duration" => "{mins}m", mins = m),
+        (0, h, 0) => tr!("duration" => "{hours}h", hours = h),
+        (0, h, m) => tr!("duration" => "{hours}h {mins}m", hours = h, mins = m),
+        (d, 0, _) => tr!("duration" => "{days}d", days = d),
+        (d, h, _) => tr!("duration" => "{days}d {hours}h", days = d, hours = h),
+    };
+    text.into_owned()
 }
 
 // ─── Settings ───────────────────────────────────────────────────────────────
@@ -191,36 +193,34 @@ impl Runs {
     /// A one-line status for the UI, e.g. "Next check in 3h 12m · last check 2h ago".
     pub fn describe(&self, cfg: &ProvidersConfig, id: ProviderId, now: u64) -> String {
         if !cfg.settings_for(id).enabled {
-            return "Disabled".to_owned();
+            return tr!("Disabled").to_owned();
         }
         let limited = self.get(id).is_some_and(|run| run.not_before > now);
         let next = match self.check(cfg, id, Trigger::Scheduled, now) {
-            Check::Run => "Due now".to_owned(),
-            Check::Wait(d) if limited => format!(
-                "Rate limited by the service · next check in {}",
-                fmt_duration(d)
-            ),
-            Check::Wait(d) => format!("Next check in {}", fmt_duration(d)),
-            Check::Off => "Automatic checks are off".to_owned(),
+            Check::Run => tr!("Due now").to_owned(),
+            Check::Wait(d) if limited => {
+                tr!("Rate limited by the service · next check in {wait}", wait = fmt_duration(d))
+                    .into_owned()
+            }
+            Check::Wait(d) => tr!("Next check in {wait}", wait = fmt_duration(d)).into_owned(),
+            Check::Off => tr!("Automatic checks are off").to_owned(),
         };
-        let last = match self.get(id) {
+        match self.get(id) {
             Some(run) if run.last_error.is_some() => {
                 let error = run.last_error.as_deref().unwrap_or_default();
                 let short: String = error.chars().take(140).collect();
-                let dots = if error.chars().count() > 140 {
-                    "…"
-                } else {
-                    ""
-                };
-                format!(" · last check failed: {short}{dots}")
+                let dots = if error.chars().count() > 140 { "…" } else { "" };
+                tr!("{status} · last check failed: {error}", status = next, error = format!("{short}{dots}"))
+                    .into_owned()
             }
-            Some(run) if run.last_success > 0 => format!(
-                " · last check {} ago",
-                fmt_duration(Duration::from_secs(now.saturating_sub(run.last_success)))
-            ),
-            _ => String::new(),
-        };
-        format!("{next}{last}")
+            Some(run) if run.last_success > 0 => tr!(
+                "{status} · last check {ago} ago",
+                status = next,
+                ago = fmt_duration(Duration::from_secs(now.saturating_sub(run.last_success)))
+            )
+                .into_owned(),
+            _ => next,
+        }
     }
 
     /// What a check may do right now: which providers to run, and which have
@@ -565,6 +565,7 @@ mod tests {
 
     #[test]
     fn durations_read_naturally() {
+        crate::i18n::english();
         let secs = Duration::from_secs;
         assert_eq!(fmt_duration(secs(45)), "45s");
         assert_eq!(fmt_duration(secs(600)), "10m");
@@ -576,6 +577,7 @@ mod tests {
 
     #[test]
     fn status_text() {
+        crate::i18n::english();
         let mut cfg = cfg();
         let mut runs = Runs::default();
         assert_eq!(runs.describe(&cfg, ProviderId::Wallhaven, 1000), "Due now");

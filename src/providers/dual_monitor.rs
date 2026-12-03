@@ -1,3 +1,4 @@
+use po_bundle::tr;
 use std::time::Duration;
 
 use anyhow::{anyhow, Result};
@@ -80,7 +81,7 @@ impl Source for DualMonitor {
             secret_label: None,
             market: false,
             purity: false,
-            help: "Images made for two monitors side by side.",
+            help: tr!("Images made for two monitors side by side."),
         }
     }
 

@@ -2,6 +2,7 @@
 //! the library's details alongside, a large preview of one picture, and the
 //! actions on it.
 
+use po_bundle::tr;
 use std::{
     cell::{Cell, RefCell},
     collections::HashMap,
@@ -30,7 +31,7 @@ use crate::{
 const THUMB_WORKERS: usize = 2;
 
 thread_local! {
-    /// Lets work finished on other threads find the gallery again on the UI thread.
+    /// Lets the work finished on other threads find the gallery again on the UI thread.
     static GALLERY: RefCell<Option<Rc<Gallery>>> = const { RefCell::new(None) };
 }
 
@@ -154,6 +155,16 @@ pub fn setup(
 
     GALLERY.with(|cell| *cell.borrow_mut() = Some(gallery.clone()));
     gallery.refresh();
+    crate::i18n::on_language_change(refresh_texts);
+}
+
+/// Set the gallery's text again after a language change: the source names,
+/// the summary, and the open preview's details are all made in Rust.
+fn refresh_texts() {
+    with_gallery(|g| {
+        g.say("");
+        g.refresh();
+    });
 }
 
 /// Look at the folder again. Safe to call from the UI thread whenever something may have changed.
@@ -266,7 +277,7 @@ impl Gallery {
             thumb: thumbs.get(&item.file).cloned().unwrap_or_default(),
             has_thumb: thumbs.contains_key(&item.file),
             title: item.title().into(),
-            source: item.provider().map_or("Other file", |id| id.label()).into(),
+            source: item.provider().map_or(tr!("Other file"), |id| id.label()).into(),
             size: size_text(item).into(),
             author: wallpaper.and_then(|w| w.author.clone()).unwrap_or_default().into(),
             tags: wallpaper.map(|w| w.tags.join(", ")).unwrap_or_default().into(),
@@ -365,9 +376,9 @@ impl Gallery {
         let range = gallery::page_range(page, total, size);
         let favorites = self.items.borrow().iter().filter(|i| i.favorite()).count();
         let summary = if total == 0 {
-            "No wallpapers".to_owned()
+            tr!("No wallpapers").to_owned()
         } else {
-            format!("{}–{} of {total}  ·  {favorites} favorites", range.start + 1, range.end)
+            tr!("{first}–{last} of {total}  ·  {favorites} favorites", first = range.start + 1, last = range.end, total = total, favorites = favorites).into_owned()
         };
         self.with_state(|state| {
             state.set_page_number(page as i32 + 1);
@@ -453,7 +464,7 @@ impl Gallery {
         let count = self.filtered.borrow().len();
         let ready = self.preview.borrow().as_ref().filter(|(f, _)| f == file).map(|(_, image)| image.clone());
         let lines_model = ModelRc::new(VecModel::from(lines));
-        let pos_text: SharedString = format!("{} of {count}", position + 1).into();
+        let pos_text: SharedString = tr!("{position} of {count}", position = position + 1, count = count).into_owned().into();
         let has_prev = position > 0;
         let has_next = position + 1 < count;
         let has_prev_img = ready.is_some();
@@ -588,11 +599,11 @@ impl Gallery {
             let target = target_dir.join(&item.file);
             if target != item.path {
                 if !folder_is_reachable(&target_dir) {
-                    self.say(format!("{} can't be reached. Is the drive connected?", target_dir.display()));
+                    self.say(tr!("{folder} can't be reached. Is the drive connected?", folder = target_dir.display()).into_owned());
                     return;
                 }
                 if let Err(e) = files::move_file(&item.path, &target) {
-                    self.say(format!("Could not move {} to {}: {e}", item.title(), target_dir.display()));
+                    self.say(tr!("Could not move {title} to {folder}: {error}", title = item.title(), folder = target_dir.display(), error = e).into_owned());
                     return;
                 }
                 new_path = Some(target);
@@ -623,15 +634,19 @@ impl Gallery {
     fn set_wallpaper(&self, index: i32, primary_only: bool) {
         let Some(item) = self.item_at(index) else { return };
         let Some(path) = item.path.to_str() else {
-            self.say("That file's path can't be used.");
+            self.say(tr!("That file's path can't be used."));
             return;
         };
         match self.changer.set_image(path, primary_only) {
             Ok(()) => {
-                let scope = if primary_only { "the primary screen" } else { "all screens" };
-                self.say(format!("Set {} on {scope}.", item.title()));
+                let message = if primary_only {
+                    tr!("Set {title} on the primary screen.", title = item.title())
+                } else {
+                    tr!("Set {title} on all screens.", title = item.title())
+                };
+                self.say(message.into_owned());
             }
-            Err(e) => self.say(format!("Could not set the wallpaper: {e}")),
+            Err(e) => self.say(tr!("Could not set the wallpaper: {error}", error = e).into_owned()),
         }
     }
 
@@ -644,7 +659,7 @@ impl Gallery {
             thumbs::remove_cached(&item.path, &cache);
         }
         if let Err(e) = fs::remove_file(&item.path) {
-            self.say(format!("Could not delete {}: {e}", item.file));
+            self.say(tr!("Could not delete {file}: {error}", file = item.file, error = e).into_owned());
             return;
         }
         if let Some(entry) = &item.entry {
@@ -665,7 +680,7 @@ impl Gallery {
         if was_previewing {
             self.preview_neighbour_of(position);
         }
-        self.say(format!("Deleted {}.", item.title()));
+        self.say(tr!("Deleted {title}.", title = item.title()).into_owned());
     }
 
     /// After deleting in the preview, show the picture that took its place (or the one before).
@@ -694,14 +709,14 @@ impl Gallery {
     fn open_link(&self, index: i32, link: impl Fn(&Item) -> Option<String>) {
         let Some(url) = self.item_at(index).and_then(|item| link(&item)) else { return };
         if let Err(e) = open::that(&url) {
-            self.say(format!("Could not open {url}: {e}"));
+            self.say(tr!("Could not open {target}: {error}", target = url, error = e).into_owned());
         }
     }
 
     fn open_folder(&self) {
         let dir = self.download_dir();
         if let Err(e) = open::that(&dir) {
-            self.say(format!("Could not open {}: {e}", dir.display()));
+            self.say(tr!("Could not open {target}: {error}", target = dir.display(), error = e).into_owned());
         }
     }
 }

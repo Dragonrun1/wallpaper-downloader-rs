@@ -1,3 +1,4 @@
+use po_bundle::tr;
 use std::{cell::RefCell, collections::HashMap, path::Path};
 
 use super::{
@@ -68,7 +69,7 @@ impl Engine {
             .map(|(k, v)| (k.clone(), v.clone()))
             .collect();
         let Some(fallback) = usable.values().next().cloned() else {
-            return Err("No saved wallpapers to restore".into());
+            return Err(tr!("No saved wallpapers to restore").into());
         };
 
         WallpaperBuilder::new()
@@ -90,7 +91,7 @@ impl Engine {
     pub fn change(&self, cfg: &ChangerConfig, dirs: &[String]) -> Result<Outcome, String> {
         let images = images::scan(dirs);
         if images.is_empty() {
-            return Err("No images found in the selected directories".into());
+            return Err(tr!("No images found in the selected directories").into());
         }
 
         let monitor_mode = if self.per_screen { cfg.monitor_mode } else { MonitorMode::SameOnAll };
@@ -105,7 +106,7 @@ impl Engine {
     /// Use one specific image, on every screen or just the primary one.
     pub fn set_image(&self, path: &str, primary_only: bool) -> Result<Outcome, String> {
         if !Path::new(path).is_file() {
-            return Err(format!("{path} no longer exists"));
+            return Err(tr!("{path} no longer exists", path = path).into_owned());
         }
         let builder = WallpaperBuilder::new().map_err(|e| e.to_string())?;
         let mode = if primary_only && self.per_screen { MonitorMode::PrimaryOnly } else { MonitorMode::SameOnAll };
@@ -173,7 +174,7 @@ impl Engine {
 fn target_screens(builder: &WallpaperBuilder, mode: MonitorMode) -> Result<Vec<usize>, String> {
     let screens = builder.screens();
     if screens.is_empty() {
-        return Err("No screens detected".into());
+        return Err(tr!("No screens detected").into());
     }
 
     let active: Vec<usize> = (0..screens.len()).filter(|&i| screens[i].active).collect();

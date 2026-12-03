@@ -83,11 +83,9 @@ pub fn show_initial(
     Ok(())
 }
 
-/// Switch every `@tr` string in the UI to `language`, right away.
+/// Switch every translated text in the app to `language`, right away.
 fn apply_language(language: Translations) {
-    if let Err(e) = slint::select_bundled_translation(language.locale()) {
-        eprintln!("Could not switch the display language to \"{}\": {e}", language.locale());
-    }
+    crate::i18n::set_language(language);
 }
 
 /// Show the tray icon. If that can't be done, record why for the General tab

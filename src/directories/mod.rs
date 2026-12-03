@@ -1,4 +1,5 @@
 // src/directories/mod.rs
+use po_bundle::tr;
 use std::path::{Path, PathBuf};
 use crate::{config::DirectoriesConfig, files};
 
@@ -109,14 +110,14 @@ pub fn move_favorites(names: &[String], cfg: &DirectoriesConfig, to: MoveTo) -> 
     };
     let Some(target_dir) = target_dir else {
         let why = match to {
-            MoveTo::Favorites => "The separate favorites folder is not switched on.",
-            MoveTo::Downloads => "There is no download folder set.",
+            MoveTo::Favorites => tr!("The separate favorites folder is not switched on."),
+            MoveTo::Downloads => tr!("There is no download folder set."),
         };
         report.failed.push(why.into());
         return report;
     };
     if !folder_is_reachable(&target_dir) {
-        report.failed.push(format!("{} can't be reached. Is the drive connected?", target_dir.display()));
+        report.failed.push(tr!("{folder} can't be reached. Is the drive connected?", folder = target_dir.display()).into_owned());
         return report;
     }
 

@@ -1,3 +1,4 @@
+use po_bundle::tr;
 use std::time::Duration;
 
 use anyhow::Result;
@@ -120,11 +121,11 @@ impl Source for Wallhaven {
             ],
             keywords: true,
             api_key: KeyUse::Optional,
-            key_label: "API key",
+            key_label: tr!("API key"),
             secret_label: None,
             market: false,
             purity: true,
-            help: "An API key is optional; NSFW content needs one.",
+            help: tr!("An API key is optional; NSFW content needs one."),
         }
     }
 

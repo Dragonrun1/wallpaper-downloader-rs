@@ -2,6 +2,7 @@
 //! The Providers tab: fills it from the config, applies edits back, and
 //! reads the whole config out of the UI.
 
+use po_bundle::tr;
 use std::rc::Rc;
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
@@ -38,7 +39,7 @@ fn non_empty(s: &str) -> Option<String> {
 }
 
 fn min_interval_text(cfg: &ProvidersConfig, id: ProviderId) -> SharedString {
-    format!("minimum {}", fmt_duration(floor(cfg, id))).into()
+    tr!("minimum {interval}", interval = fmt_duration(floor(cfg, id))).into_owned().into()
 }
 
 /// The provider's setup help, plus a note when it ignores keywords.
@@ -48,9 +49,37 @@ fn note_for(caps: &crate::providers::Capabilities) -> String {
         parts.push(caps.help);
     }
     if !caps.keywords {
-        parts.push("Doesn't use keywords.");
+        parts.push(tr!("Doesn't use keywords."));
     }
     parts.join(" ")
+}
+
+/// The sort drop-down's entries: "Default", then one per way the provider can sort.
+fn sort_labels(caps: &crate::providers::Capabilities) -> Vec<SharedString> {
+    if caps.sorts.is_empty() {
+        return Vec::new();
+    }
+    std::iter::once(tr!("sort order" => "Default"))
+        .chain(caps.sorts.iter().map(|s| s.label()))
+        .map(SharedString::from)
+        .collect()
+}
+
+/// Set the text of every card that Rust made (names, labels, notes, sort
+/// choices) again, after a language change. Everything else on a card is left as it is.
+pub fn refresh_texts(window: &MainWindow) {
+    let model = window.global::<ProvidersState>().get_providers();
+    for i in 0..model.row_count() {
+        let Some(mut row) = model.row_data(i) else { continue };
+        let Some(id) = ProviderId::ALL.into_iter().find(|id| id.key() == row.key.as_str()) else { continue };
+        let caps = id.source().capabilities();
+        row.name = id.label().into();
+        row.sort_options = ModelRc::new(VecModel::from(sort_labels(&caps)));
+        row.key_label = caps.key_label.into();
+        row.secret_label = caps.secret_label.unwrap_or_default().into();
+        row.note = note_for(&caps).into();
+        model.set_row_data(i, row);
+    }
 }
 
 fn card_from(cfg: &ProvidersConfig, id: ProviderId, status: String) -> ProviderCard {
@@ -58,14 +87,7 @@ fn card_from(cfg: &ProvidersConfig, id: ProviderId, status: String) -> ProviderC
     let caps = id.source().capabilities();
     let interval = settings.interval.as_ref().unwrap_or(&cfg.schedule.interval).clamped();
 
-    let sort_options: Vec<SharedString> = if caps.sorts.is_empty() {
-        Vec::new()
-    } else {
-        std::iter::once("Default")
-            .chain(caps.sorts.iter().map(|s| s.label()))
-            .map(SharedString::from)
-            .collect()
-    };
+    let sort_options = sort_labels(&caps);
     let sort_index = settings
         .sort
         .and_then(|s| caps.sorts.iter().position(|&c| c == s))

@@ -1,4 +1,5 @@
 //
+use po_bundle::tr;
 use std::{
     rc::Rc,
     sync::{Arc, Mutex},
@@ -13,7 +14,7 @@ use crate::{
         service::{Service, Start},
     },
     library::Library,
-    providers_tab::refresh_status,
+    providers_tab::{refresh_status, refresh_texts},
     wallpapers_tab::refresh_gallery,
     saver::Saver,
     AppTray, MainWindow, ProvidersState,
@@ -68,6 +69,18 @@ pub fn setup(window: &MainWindow, tray: &AppTray, saver: &Rc<Saver>) -> Option<B
     run(&weak, &service, saver, Trigger::Scheduled);
     refresh(&weak, &service, saver);
 
+    // Cards and statuses are text Rust set, so they are set again in the new language.
+    crate::i18n::on_language_change({
+        let (weak, service, saver) = (weak.clone(), service.clone(), saver.clone());
+        move || {
+            if let Some(window) = weak.upgrade() {
+                refresh_texts(&window);
+                window.global::<ProvidersState>().set_run_status("".into());
+            }
+            refresh(&weak, &service, &saver);
+        }
+    });
+
     Some(Background { _timer: timer, library: service.library() })
 }
 
@@ -103,7 +116,7 @@ fn run(weak: &Weak<MainWindow>, service: &Service, saver: &Saver, trigger: Trigg
     match started {
         Start::Started(ids) => {
             let names: Vec<_> = ids.iter().map(|id| id.label()).collect();
-            let text = format!("Checking {}…", names.join(", "));
+            let text = tr!("Checking {providers}…", providers = names.join(", ")).into_owned();
             eprintln!("Providers: {text}");
             if let Some(window) = weak.upgrade() {
                 let state = window.global::<ProvidersState>();
@@ -116,14 +129,10 @@ fn run(weak: &Weak<MainWindow>, service: &Service, saver: &Saver, trigger: Trigg
         Start::Nothing { waiting } if manual => {
             let mut lines = Vec::new();
             if waiting.is_empty() {
-                lines.push("Nothing to check: no provider is enabled.".to_owned());
+                lines.push(tr!("Nothing to check: no provider is enabled.").to_owned());
             }
             for (id, wait) in waiting {
-                lines.push(format!(
-                    "{}: can't check yet, next check allowed in {}",
-                    id.label(),
-                    fmt_duration(wait)
-                ));
+                lines.push(tr!("{provider}: can't check yet, next check allowed in {wait}", provider = id.label(), wait = fmt_duration(wait)).into_owned());
             }
             for line in &lines {
                 eprintln!("Providers: {line}");
