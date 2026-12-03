@@ -626,6 +626,11 @@ msgctxt "GeneralPage"
 msgid "Start minimized to system tray"
 msgstr "Iniciar minimizado en la bandeja del sistema"
 
+#: ui/main.slint:28
+msgctxt "MainWindow"
+msgid "Wallpaper Download Manager"
+msgstr "Gestor de descargas de fondos de pantalla"
+
 #: ui/main.slint:45
 msgctxt "MainWindow"
 msgid "General"
