@@ -1,6 +1,6 @@
 // src/directories/mod.rs
 use std::path::{Path, PathBuf};
-use crate::config::DirectoriesConfig;
+use crate::{config::DirectoriesConfig, files};
 
 /// Resolves the active primary changer directory, falling back to the
 /// download directory when `is_download_primary` is enabled.
@@ -70,6 +70,58 @@ pub fn image_dirs(cfg: &DirectoriesConfig) -> Vec<PathBuf> {
 
 /// Returns the favorites directory only when separate favorites storage is
 /// enabled and a nonempty path is configured.
+/// Whether files can safely be moved into `dir`: it exists, or at least its
+/// parent does. If neither does, the drive it lives on is probably not
+/// connected, and making the folders would put the files on the wrong disk.
+pub fn folder_is_reachable(dir: &Path) -> bool {
+    dir.is_dir() || dir.parent().is_some_and(Path::is_dir)
+}
+
+/// What `move_favorites` did.
+#[derive(Debug, Default, PartialEq, Eq)]
+pub struct MoveReport {
+    pub moved: usize,
+    /// Already in the favorites folder.
+    pub already: usize,
+    /// The file isn't in any of the folders (the user deleted it).
+    pub missing: usize,
+    /// What went wrong, one message each.
+    pub failed: Vec<String>,
+}
+
+/// Move the files named in `names` (the favorites) into the favorites folder,
+/// from wherever they are now. Never replaces a file, and a problem with one
+/// file doesn't stop the rest.
+pub fn move_favorites(names: &[String], cfg: &DirectoriesConfig) -> MoveReport {
+    let mut report = MoveReport::default();
+    let Some(favorites_dir) = active_favorites_dir(cfg) else {
+        report.failed.push("The separate favorites folder is not switched on.".into());
+        return report;
+    };
+    if !folder_is_reachable(&favorites_dir) {
+        report.failed.push(format!("{} can't be reached. Is the drive connected?", favorites_dir.display()));
+        return report;
+    }
+
+    let dirs = image_dirs(cfg);
+    for name in names {
+        let target = favorites_dir.join(name);
+        if target.is_file() {
+            report.already += 1;
+            continue;
+        }
+        let Some(source) = dirs.iter().map(|dir| dir.join(name)).find(|path| path.is_file()) else {
+            report.missing += 1;
+            continue;
+        };
+        match files::move_file(&source, &target) {
+            Ok(()) => report.moved += 1,
+            Err(e) => report.failed.push(format!("{name}: {e}")),
+        }
+    }
+    report
+}
+
 pub fn active_favorites_dir(cfg: &DirectoriesConfig) -> Option<PathBuf> {
     if !cfg.separate_favorites_dir {
         return None;
@@ -118,6 +170,78 @@ mod tests {
             all_changer_dirs(&cfg()),
             vec![PathBuf::from("/pics/downloads"), PathBuf::from("/pics/favorites")]
         );
+    }
+
+    fn folders(name: &str) -> (DirectoriesConfig, PathBuf, PathBuf) {
+        let root = std::env::temp_dir().join(format!("wd-dirs-{name}"));
+        let _ = std::fs::remove_dir_all(&root);
+        let (downloads, favorites) = (root.join("downloads"), root.join("favorites"));
+        std::fs::create_dir_all(&downloads).unwrap();
+        let cfg = DirectoriesConfig {
+            download_dir: downloads.to_string_lossy().into_owned(),
+            favorites_dir: favorites.to_string_lossy().into_owned(),
+            separate_favorites_dir: true,
+            ..DirectoriesConfig::default()
+        };
+        (cfg, downloads, favorites)
+    }
+
+    fn names(list: &[&str]) -> Vec<String> {
+        list.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn favorites_are_moved_counted_and_never_replaced() {
+        let (cfg, downloads, favorites) = folders("move");
+        std::fs::create_dir_all(&favorites).unwrap();
+        std::fs::write(downloads.join("a.jpg"), b"a").unwrap();
+        std::fs::write(downloads.join("dup.jpg"), b"downloads copy").unwrap();
+        std::fs::write(favorites.join("dup.jpg"), b"favorites copy").unwrap();
+        std::fs::write(favorites.join("there.jpg"), b"x").unwrap();
+
+        let report = move_favorites(&names(&["a.jpg", "dup.jpg", "there.jpg", "gone.jpg"]), &cfg);
+        assert_eq!((report.moved, report.already, report.missing), (1, 2, 1), "{report:?}");
+        assert!(report.failed.is_empty());
+        assert!(favorites.join("a.jpg").is_file() && !downloads.join("a.jpg").exists());
+        assert_eq!(std::fs::read(favorites.join("dup.jpg")).unwrap(), b"favorites copy");
+        assert!(downloads.join("dup.jpg").is_file(), "a duplicate is left alone");
+    }
+
+    #[test]
+    fn one_file_failing_does_not_stop_the_others() {
+        let (cfg, downloads, favorites) = folders("partial");
+        std::fs::create_dir_all(favorites.join("odd.jpg")).unwrap(); // a folder is in the way
+        std::fs::write(downloads.join("odd.jpg"), b"x").unwrap();
+        std::fs::write(downloads.join("fine.jpg"), b"x").unwrap();
+
+        let report = move_favorites(&names(&["odd.jpg", "fine.jpg"]), &cfg);
+        assert_eq!(report.moved, 1);
+        assert_eq!(report.failed.len(), 1, "{report:?}");
+        assert!(report.failed[0].starts_with("odd.jpg"));
+        assert!(downloads.join("odd.jpg").is_file());
+    }
+
+    #[test]
+    fn nothing_moves_when_the_setting_is_off_or_the_drive_is_missing() {
+        let (cfg, downloads, _) = folders("refuse");
+        std::fs::write(downloads.join("a.jpg"), b"x").unwrap();
+
+        let off = DirectoriesConfig { separate_favorites_dir: false, ..cfg.clone() };
+        assert_eq!(move_favorites(&names(&["a.jpg"]), &off).failed.len(), 1);
+
+        let unplugged = DirectoriesConfig { favorites_dir: "/definitely/not/here/favorites".into(), ..cfg };
+        let report = move_favorites(&names(&["a.jpg"]), &unplugged);
+        assert_eq!((report.moved, report.failed.len()), (0, 1));
+        assert!(downloads.join("a.jpg").is_file());
+        assert!(!Path::new("/definitely").exists());
+    }
+
+    #[test]
+    fn a_folder_is_reachable_if_it_or_its_parent_exists() {
+        let (_, downloads, favorites) = folders("reach");
+        assert!(folder_is_reachable(&downloads));
+        assert!(folder_is_reachable(&favorites), "the parent exists");
+        assert!(!folder_is_reachable(&favorites.join("deeper").join("still")));
     }
 
     #[test]

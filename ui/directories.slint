@@ -1,4 +1,5 @@
 import {
+    Button,
     CheckBox,
     GroupBox,
     HorizontalBox,
@@ -11,6 +12,16 @@ import { FolderListEditor } from "components/folder_list_editor.slint";
 import { FolderPickerField } from "components/folder_picker_field.slint";
 import { Hint } from "components/hint.slint";
 
+// What "Move my favorites now" did.
+export struct FavoritesMoveResult {
+    moved: int,
+    already: int,
+    missing: int,
+    failed: int,
+    // The first problem, if any.
+    error: string,
+}
+
 export global DirectoriesState {
     in-out property <int> max-size-mb: 256;
     in-out property <string> download-dir;
@@ -19,7 +30,11 @@ export global DirectoriesState {
     in-out property <[string]> extra-changer-dirs;
     in-out property <bool> separate-favorites-dir: false;
     in-out property <string> favorites-dir;
+    in property <bool> moving-favorites: false;
+    in property <bool> has-favorites-result: false;
+    in property <FavoritesMoveResult> favorites-result;
 
+    callback move-favorites();
     callback add-extra-changer-dir();
     callback browse-download-dir();
     callback browse-changer-dir();
@@ -128,6 +143,41 @@ export component DirectoriesPage inherits Rectangle {
 
                     Hint {
                         text: @tr("Favorites are always tracked in wallpaper metadata; enabling a separate folder lets you organize favorite files on disk too.");
+                    }
+
+                    Hint {
+                        text: @tr("With a separate folder, favoriting a picture moves it there and un-favoriting moves it back. This moves the favorites you already have.");
+                    }
+
+                    HorizontalBox {
+                        alignment: start;
+
+                        Button {
+                            text: @tr("Move my favorites now");
+                            enabled: DirectoriesState.separate-favorites-dir
+                                && DirectoriesState.favorites-dir != ""
+                                && !DirectoriesState.moving-favorites;
+                            clicked => { DirectoriesState.move-favorites(); }
+                        }
+                    }
+
+                    if DirectoriesState.moving-favorites : Text {
+                        text: @tr("Moving favorites…");
+                    }
+
+                    if DirectoriesState.has-favorites-result : Text {
+                        wrap: word-wrap;
+                        text: @tr("Moved {}, already there {}, not found {}, failed {}.",
+                            DirectoriesState.favorites-result.moved,
+                            DirectoriesState.favorites-result.already,
+                            DirectoriesState.favorites-result.missing,
+                            DirectoriesState.favorites-result.failed);
+                    }
+
+                    if DirectoriesState.has-favorites-result && DirectoriesState.favorites-result.error != "" : Text {
+                        wrap: word-wrap;
+                        text: DirectoriesState.favorites-result.error;
+                        color: Colors.orange;
                     }
                 }
             }

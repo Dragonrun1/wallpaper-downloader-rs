@@ -47,7 +47,8 @@ fn main() -> Result<(), slint::PlatformError> {
         || Arc::new(Mutex::new(Library::load())),
         |b| b.library.clone(),
     );
-    wallpapers_tab::setup(&window, &saver, library, changer);
+    wallpapers_tab::setup(&window, &saver, library.clone(), changer);
+    directories_tab::wire_move_favorites(&window, &library);
     let _minimize_watcher = lifecycle::install(&window, &saver);
 
     general_tab::show_initial(&window, &tray, &saver, &general_cfg)?;

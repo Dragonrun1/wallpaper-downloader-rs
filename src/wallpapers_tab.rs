@@ -15,7 +15,7 @@ use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffe
 
 use crate::{
     changer_tab::Changer,
-    directories::{active_favorites_dir, image_dirs},
+    directories::{active_favorites_dir, folder_is_reachable, image_dirs},
     files,
     library::Library,
     saver::Saver,
@@ -587,6 +587,10 @@ impl Gallery {
             let target_dir = if favorite { favorites_dir } else { PathBuf::from(dirs.download_dir.trim()) };
             let target = target_dir.join(&item.file);
             if target != item.path {
+                if !folder_is_reachable(&target_dir) {
+                    self.say(format!("{} can't be reached. Is the drive connected?", target_dir.display()));
+                    return;
+                }
                 if let Err(e) = files::move_file(&item.path, &target) {
                     self.say(format!("Could not move {} to {}: {e}", item.title(), target_dir.display()));
                     return;

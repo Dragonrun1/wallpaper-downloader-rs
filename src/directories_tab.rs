@@ -2,14 +2,21 @@
 //! The Directories tab: fills it from the config, applies edits back, and
 //! reads the current directory/storage config out of the UI.
 
-use std::rc::Rc;
+use std::{
+    rc::Rc,
+    sync::{Arc, Mutex},
+    thread,
+};
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
-    DirectoriesState, MainWindow,
+    DirectoriesState, FavoritesMoveResult, MainWindow,
     config::{DirectoriesConfig},
+    directories::move_favorites,
+    library::Library,
     saver::Saver,
+    wallpapers_tab,
 };
 use crate::config::default_wallpaper_dir;
 
@@ -87,6 +94,46 @@ pub fn setup(window: &MainWindow, saver: &Rc<Saver>, initial: &DirectoriesConfig
 
     wire_pickers(window, &notify);
     wire_extra_dirs(window, &extra_dirs, &notify);
+}
+
+/// "Move my favorites now": moves the files on a background thread (a drive
+/// to drive move can take a while), then shows what happened and refreshes the gallery.
+pub fn wire_move_favorites(window: &MainWindow, library: &Arc<Mutex<Library>>) {
+    let weak = window.as_weak();
+    let library = library.clone();
+    window.global::<DirectoriesState>().on_move_favorites(move || {
+        let Some(w) = weak.upgrade() else { return };
+        let state = w.global::<DirectoriesState>();
+        if state.get_moving_favorites() {
+            return;
+        }
+        state.set_moving_favorites(true);
+        state.set_has_favorites_result(false);
+
+        // What the tab shows now, which may not be saved yet.
+        let cfg = read_config(&w);
+        let names: Vec<String> =
+            library.lock().unwrap().visible().filter(|e| e.favorite).map(|e| e.file.clone()).collect();
+
+        let weak = weak.clone();
+        thread::spawn(move || {
+            let report = move_favorites(&names, &cfg);
+            let _ = slint::invoke_from_event_loop(move || {
+                let Some(w) = weak.upgrade() else { return };
+                let state = w.global::<DirectoriesState>();
+                state.set_favorites_result(FavoritesMoveResult {
+                    moved: report.moved as i32,
+                    already: report.already as i32,
+                    missing: report.missing as i32,
+                    failed: report.failed.len() as i32,
+                    error: report.failed.first().cloned().unwrap_or_default().into(),
+                });
+                state.set_has_favorites_result(true);
+                state.set_moving_favorites(false);
+                wallpapers_tab::refresh_gallery();
+            });
+        });
+    });
 }
 
 fn wire_pickers(window: &MainWindow, notify: &Rc<dyn Fn()>) {
