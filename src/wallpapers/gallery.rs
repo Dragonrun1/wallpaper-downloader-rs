@@ -196,8 +196,19 @@ impl SortOrder {
 
 // ─── Paging ─────────────────────────────────────────────────────────────────
 
-/// How many pictures one page can show.
+/// How many pictures one page can show. These are the choices in the
+/// "Per page" drop-down, which gets its entries from this list.
 pub const PAGE_SIZES: [usize; 3] = [10, 25, 50];
+
+/// Which of `PAGE_SIZES` is used until the person picks another.
+pub const DEFAULT_PAGE_SIZE_INDEX: usize = 1;
+
+/// The page size for a drop-down index. An index that isn't in the list
+/// gives the default (below zero) or the largest size (past the end).
+pub fn page_size_at(index: i32) -> usize {
+    let last = PAGE_SIZES.len() - 1;
+    PAGE_SIZES[usize::try_from(index).map_or(DEFAULT_PAGE_SIZE_INDEX, |i| i.min(last))]
+}
 
 /// At least one page, even when there is nothing to show.
 pub fn page_count(total: usize, size: usize) -> usize {
@@ -459,5 +470,13 @@ mod tests {
         let dir = folder("wd-gallery-sources2", &["mine.png"]);
         let labels: Vec<_> = sources_present(&scan(&dir, &library())).iter().map(|s| s.label()).collect();
         assert_eq!(labels, vec!["All sources", "Other files"]);
+    }
+
+    #[test]
+    fn the_page_size_follows_the_drop_down_and_stays_inside_the_list() {
+        assert_eq!([page_size_at(0), page_size_at(1), page_size_at(2)], PAGE_SIZES);
+        assert_eq!(page_size_at(99), 50, "past the end gives the largest");
+        assert_eq!(page_size_at(-1), PAGE_SIZES[DEFAULT_PAGE_SIZE_INDEX], "below zero gives the default");
+        assert!(DEFAULT_PAGE_SIZE_INDEX < PAGE_SIZES.len());
     }
 }

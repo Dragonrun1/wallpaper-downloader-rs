@@ -21,7 +21,7 @@ use crate::{
     library::Library,
     saver::Saver,
     wallpapers::{
-        gallery::{self, Filter, Item, SortOrder, Source, PAGE_SIZES},
+        gallery::{self, DEFAULT_PAGE_SIZE_INDEX, Filter, Item, PAGE_SIZES, SortOrder, Source, page_size_at},
         thumbs::{self, Kind},
     },
     DetailLine, GalleryItem, MainWindow, PreviewWindow, WallpapersState,
@@ -138,7 +138,7 @@ pub fn setup(
         filtered: RefCell::default(),
         visible: RefCell::default(),
         page: Cell::new(0),
-        page_size: Cell::new(PAGE_SIZES[1]),
+        page_size: Cell::new(PAGE_SIZES[DEFAULT_PAGE_SIZE_INDEX]),
         sources: RefCell::default(),
         model: Rc::default(),
         source_options: Rc::default(),
@@ -151,6 +151,9 @@ pub fn setup(
     let state = window.global::<WallpapersState>();
     state.set_items(ModelRc::from(gallery.model.clone()));
     state.set_source_options(ModelRc::from(gallery.source_options.clone()));
+    let sizes: Vec<SharedString> = PAGE_SIZES.iter().map(|n| n.to_string().into()).collect();
+    state.set_page_size_options(ModelRc::new(VecModel::from(sizes)));
+    state.set_page_size_index(DEFAULT_PAGE_SIZE_INDEX as i32);
     wire(&state, &gallery);
 
     GALLERY.with(|cell| *cell.borrow_mut() = Some(gallery.clone()));
@@ -325,8 +328,8 @@ impl Gallery {
     }
 
     fn requested_page_size(&self) -> usize {
-        let index = self.window.upgrade().map_or(1, |w| self.state(&w).get_page_size_index());
-        PAGE_SIZES[usize::try_from(index).unwrap_or(1).min(PAGE_SIZES.len() - 1)]
+        let index = self.window.upgrade().map_or(-1, |w| self.state(&w).get_page_size_index());
+        page_size_at(index)
     }
 
     fn filters_changed(&self) {

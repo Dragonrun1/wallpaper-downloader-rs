@@ -44,7 +44,8 @@ export global WallpapersState {
     // paging
     in-out property <int> page-number: 1;           // counting from 1
     in property <int> page-count: 1;
-    in-out property <int> page-size-index: 1;       // 0, 1, 2 = 10, 25, 50
+    in property <[string]> page-size-options;       // from the list in Rust
+    in-out property <int> page-size-index: 1;       // which of page-size-options
 
     // preview of the selected picture
     in-out property <bool> previewing: false;
@@ -233,7 +234,7 @@ component PageBar inherits HorizontalLayout {
         vertical-alignment: center;
     }
     ComboBox {
-        model: ["10", "25", "50"];
+        model: WallpapersState.page-size-options;
         current-index <=> WallpapersState.page-size-index;
         selected(v) => { WallpapersState.page-size-changed(); }
     }

@@ -75,10 +75,16 @@ export global ProvidersState {
     callback add-forbidden(string);
     callback add-keyword(string);
     callback add-target();
-    callback card-bool(int, string, bool);
-    callback card-int(int, string, int);
+    // One callback per thing a card can change, so the Slint and Rust sides can't disagree about a name.
+    callback card-allow-nsfw(int, bool);
+    callback card-allow-sketchy(int, bool);
+    callback card-api-key(int, string);
+    callback card-api-secret(int, string);
+    callback card-enabled(int, bool);
     callback card-interval(int, Interval);
-    callback card-text(int, string, string);
+    callback card-market(int, string);
+    callback card-own-interval(int, bool);
+    callback card-sort(int, int);
     callback changed();
     callback download-now();
     callback edit-target(int, int, int);
@@ -99,14 +105,14 @@ component ProviderCardView inherits VerticalLayout {
             Switch {
                 text: @tr("Enabled");
                 checked: root.card.enabled;
-                toggled => { ProvidersState.card-bool(root.index, "enabled", self.checked); }
+                toggled => { ProvidersState.card-enabled(root.index, self.checked); }
             }
 
             HorizontalBox {
                 CheckBox {
                     text: @tr("Own interval");
                     checked: root.card.own-interval;
-                    toggled => { ProvidersState.card-bool(root.index, "own-interval", self.checked); }
+                    toggled => { ProvidersState.card-own-interval(root.index, self.checked); }
                 }
 
                 IntervalPicker {
@@ -127,7 +133,7 @@ component ProviderCardView inherits VerticalLayout {
                 ComboBox {
                     model: root.card.sort-options;
                     current-index: root.card.sort-index;
-                    selected(v) => { ProvidersState.card-int(root.index, "sort", self.current-index); }
+                    selected(v) => { ProvidersState.card-sort(root.index, self.current-index); }
                 }
             }
             if root.card.has-key: HorizontalBox {
@@ -140,7 +146,7 @@ component ProviderCardView inherits VerticalLayout {
                     text: root.card.api-key;
                     placeholder-text: root.card.key-required ? @tr("Required") : @tr("Optional");
                     horizontal-stretch: 1;
-                    edited(t) => { ProvidersState.card-text(root.index, "api-key", t); }
+                    edited(t) => { ProvidersState.card-api-key(root.index, t); }
                 }
             }
             if root.card.has-secret: HorizontalBox {
@@ -153,7 +159,7 @@ component ProviderCardView inherits VerticalLayout {
                     text: root.card.api-secret;
                     placeholder-text: @tr("Required");
                     horizontal-stretch: 1;
-                    edited(t) => { ProvidersState.card-text(root.index, "api-secret", t); }
+                    edited(t) => { ProvidersState.card-api-secret(root.index, t); }
                 }
             }
             if root.card.has-market: HorizontalBox {
@@ -166,20 +172,20 @@ component ProviderCardView inherits VerticalLayout {
                     text: root.card.market;
                     placeholder-text: @tr("System locale, e.g. en-US");
                     horizontal-stretch: 1;
-                    edited(t) => { ProvidersState.card-text(root.index, "market", t); }
+                    edited(t) => { ProvidersState.card-market(root.index, t); }
                 }
             }
             if root.card.has-purity: HorizontalBox {
                 CheckBox {
                     text: @tr("Include sketchy");
                     checked: root.card.allow-sketchy;
-                    toggled => { ProvidersState.card-bool(root.index, "allow-sketchy", self.checked); }
+                    toggled => { ProvidersState.card-allow-sketchy(root.index, self.checked); }
                 }
 
                 CheckBox {
                     text: @tr("Include NSFW (needs an API key)");
                     checked: root.card.allow-nsfw;
-                    toggled => { ProvidersState.card-bool(root.index, "allow-nsfw", self.checked); }
+                    toggled => { ProvidersState.card-allow-nsfw(root.index, self.checked); }
                 }
             }
             if root.card.note != "": Hint {

@@ -9,7 +9,7 @@ use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
     config::{ProvidersConfig},
-    MainWindow, ProviderCard, ProvidersState, TargetSize,
+    Interval, MainWindow, ProviderCard, ProvidersState, TargetSize,
     providers::{
         KeyUse, ProviderId, ProviderSettings, Resolution, ResolutionFilter,
         detect_screens,
@@ -316,13 +316,11 @@ fn wire_targets(window: &MainWindow, targets: &Rc<VecModel<TargetSize>>, notify:
     });
 }
 
-/// Change one card in place. The closure says whether it understood the edit.
-fn edit_card(model: &VecModel<ProviderCard>, index: i32, edit: impl FnOnce(&mut ProviderCard) -> bool) -> bool {
+/// Change one card in place. Says whether there was a card at `index`.
+fn edit_card(model: &VecModel<ProviderCard>, index: i32, change: impl FnOnce(&mut ProviderCard)) -> bool {
     let Ok(i) = usize::try_from(index) else { return false };
     let Some(mut card) = model.row_data(i) else { return false };
-    if !edit(&mut card) {
-        return false;
-    }
+    change(&mut card);
     model.set_row_data(i, card);
     true
 }
@@ -330,54 +328,27 @@ fn edit_card(model: &VecModel<ProviderCard>, index: i32, edit: impl FnOnce(&mut 
 fn wire_cards(window: &MainWindow, cards: &Rc<VecModel<ProviderCard>>, notify: &Rc<dyn Fn()>) {
     let s = window.global::<ProvidersState>();
 
-    s.on_card_bool(wire_field(cards, notify, |c, field, value| {
-        match field.as_str() {
-            "enabled"       => { c.enabled = value; true }
-            "own-interval"  => { c.own_interval = value; true }
-            "allow-sketchy" => { c.allow_sketchy = value; true }
-            "allow-nsfw"    => { c.allow_nsfw = value; true }
-            _ => false,
-        }
-    }));
-
-    s.on_card_int(wire_field(cards, notify, |c: &mut ProviderCard, field: &SharedString, value: i32| {
-        match field.as_str() {
-            "sort"  => { c.sort_index = value.max(0); true }
-            _ => false,
-        }
-    }));
-
-    s.on_card_text(wire_field(cards, notify, |c: &mut ProviderCard, field: &SharedString, value: SharedString| {
-        match field.as_str() {
-            "api-key"    => { c.api_key = value.clone(); true }
-            "api-secret" => { c.api_secret = value.clone(); true }
-            "market"     => { c.market = value.clone(); true }
-            _ => false,
-        }
-    }));
-
-    s.on_card_interval({
-        let (model, notify) = (cards.clone(), notify.clone());
-        move |i, interval| {
-            if edit_card(&model, i, |c| {
-                c.interval = interval.clamped();
-                true
-            }) {
-                notify();
-            }
-        }
-    });
+    s.on_card_enabled(edit(cards, notify, |c, on: bool| c.enabled = on));
+    s.on_card_own_interval(edit(cards, notify, |c, on: bool| c.own_interval = on));
+    s.on_card_allow_sketchy(edit(cards, notify, |c, on: bool| c.allow_sketchy = on));
+    s.on_card_allow_nsfw(edit(cards, notify, |c, on: bool| c.allow_nsfw = on));
+    s.on_card_sort(edit(cards, notify, |c, index: i32| c.sort_index = index.max(0)));
+    s.on_card_api_key(edit(cards, notify, |c, text: SharedString| c.api_key = text));
+    s.on_card_api_secret(edit(cards, notify, |c, text: SharedString| c.api_secret = text));
+    s.on_card_market(edit(cards, notify, |c, text: SharedString| c.market = text));
+    s.on_card_interval(edit(cards, notify, |c, interval: Interval| c.interval = interval.clamped()));
 }
 
-fn wire_field<T: Clone + 'static>(
+/// A handler for one kind of edit: `change` puts the new value on the card,
+/// and the settings are then marked as changed.
+fn edit<T: 'static>(
     cards: &Rc<VecModel<ProviderCard>>,
     notify: &Rc<dyn Fn()>,
-    mut handler: impl FnMut(&mut ProviderCard, &SharedString, T) -> bool + 'static,
-) -> impl FnMut(i32, SharedString, T) + 'static {
+    change: impl Fn(&mut ProviderCard, T) + 'static,
+) -> impl Fn(i32, T) + 'static {
     let (model, notify) = (cards.clone(), notify.clone());
-    move |i, field, value| {
-        let done = edit_card(&model, i, |c| handler(c, &field, value));
-        if done {
+    move |i, value| {
+        if edit_card(&model, i, |c| change(c, value)) {
             notify();
         }
     }
@@ -386,7 +357,7 @@ fn wire_field<T: Clone + 'static>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{Interval, IntervalUnit};
+    use crate::IntervalUnit;
     use crate::providers::Sort;
 
     #[test]
