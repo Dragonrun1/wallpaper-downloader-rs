@@ -151,8 +151,9 @@ impl Runs {
         FILE.load_toml_or_default()
     }
 
+    /// Serializes now and writes in the background (see `files::save_toml_later`).
     pub fn save(&self) -> io::Result<()> {
-        FILE.save_toml(self)
+        FILE.save_toml_later(self)
     }
 
     pub fn get(&self, id: ProviderId) -> Option<&ProviderRun> {

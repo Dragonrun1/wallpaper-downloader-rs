@@ -93,8 +93,10 @@ impl Library {
         Ok((library, skipped))
     }
 
+    /// Serializes now and writes in the background (see `files::save_json_later`),
+    /// so this is quick even while the lock on the library is held.
     pub fn save(&self) -> io::Result<()> {
-        FILE.save_json(self)
+        FILE.save_json_later(self)
     }
 
     pub fn contains(&self, provider: ProviderId, id: &str) -> bool {

@@ -6,8 +6,11 @@
 //! and the downloaded images.
 
 use std::{
+    collections::HashMap,
     fs, io,
     path::{Path, PathBuf},
+    sync::{Arc, Condvar, Mutex, OnceLock},
+    thread::{self, JoinHandle},
 };
 
 use directories::ProjectDirs;
@@ -79,8 +82,14 @@ impl AppFile {
         save_toml(&self.require_path()?, value)
     }
 
-    pub fn save_json<T: Serialize>(&self, value: &T) -> io::Result<()> {
-        save_json(&self.require_path()?, value)
+    /// Like `save_toml`, but the writing happens in the background. See `save_toml_later`.
+    pub fn save_toml_later<T: Serialize>(&self, value: &T) -> io::Result<()> {
+        save_toml_later(&self.require_path()?, value)
+    }
+
+    /// Like `save_toml_later`, as JSON.
+    pub fn save_json_later<T: Serialize>(&self, value: &T) -> io::Result<()> {
+        save_json_later(&self.require_path()?, value)
     }
 }
 
@@ -162,14 +171,139 @@ pub fn move_file(from: &Path, to: &Path) -> io::Result<()> {
     fs::remove_file(from)
 }
 
-pub fn save_toml<T: Serialize>(path: &Path, value: &T) -> io::Result<()> {
-    let text = toml::to_string_pretty(value).map_err(io::Error::other)?;
-    write_atomic(path, text.as_bytes())
+fn toml_bytes<T: Serialize>(value: &T) -> io::Result<Vec<u8>> {
+    toml::to_string_pretty(value).map(String::into_bytes).map_err(io::Error::other)
 }
 
-pub fn save_json<T: Serialize>(path: &Path, value: &T) -> io::Result<()> {
-    let bytes = serde_json::to_vec_pretty(value).map_err(io::Error::other)?;
-    write_atomic(path, &bytes)
+fn json_bytes<T: Serialize>(value: &T) -> io::Result<Vec<u8>> {
+    serde_json::to_vec_pretty(value).map_err(io::Error::other)
+}
+
+pub fn save_toml<T: Serialize>(path: &Path, value: &T) -> io::Result<()> {
+    write_atomic(path, &toml_bytes(value)?)
+}
+
+/// Turns `value` into TOML now and has it written in the background, so the
+/// caller never waits for the disk (or holds a lock while the disk is busy).
+/// Only a problem with `value` itself is returned; a failed write is reported
+/// on stderr. Call `flush_all` before the app exits.
+pub fn save_toml_later<T: Serialize>(path: &Path, value: &T) -> io::Result<()> {
+    writer_for(path).put(toml_bytes(value)?);
+    Ok(())
+}
+
+/// `save_toml_later`, as JSON.
+pub fn save_json_later<T: Serialize>(path: &Path, value: &T) -> io::Result<()> {
+    writer_for(path).put(json_bytes(value)?);
+    Ok(())
+}
+
+/// Waits until everything handed to `save_*_later` has reached the disk.
+pub fn flush_all() {
+    let writers: Vec<_> = writers().lock().unwrap().values().cloned().collect();
+    for writer in writers {
+        writer.flush();
+    }
+}
+
+fn writers() -> &'static Mutex<HashMap<PathBuf, Arc<WriteBehind>>> {
+    static WRITERS: OnceLock<Mutex<HashMap<PathBuf, Arc<WriteBehind>>>> = OnceLock::new();
+    WRITERS.get_or_init(Mutex::default)
+}
+
+/// One background writer per file, so writes to a file never overlap.
+fn writer_for(path: &Path) -> Arc<WriteBehind> {
+    let mut writers = writers().lock().unwrap();
+    writers
+        .entry(path.to_path_buf())
+        .or_insert_with(|| Arc::new(WriteBehind::new(path.to_path_buf())))
+        .clone()
+}
+
+/// Writes one file on a background thread. `put` hands over the newest
+/// contents and returns at once. If more arrive while a write is under way,
+/// only the latest of them is written next, so a burst of saves costs a write
+/// or two and an old snapshot can never land after a newer one.
+struct WriteBehind {
+    path: PathBuf,
+    shared: Arc<Shared>,
+    thread: Option<JoinHandle<()>>,
+}
+
+#[derive(Default)]
+struct Shared {
+    state: Mutex<Pending>,
+    changed: Condvar,
+}
+
+#[derive(Default)]
+struct Pending {
+    next: Option<Vec<u8>>,
+    writing: bool,
+    closed: bool,
+}
+
+impl WriteBehind {
+    fn new(path: PathBuf) -> Self {
+        let shared = Arc::new(Shared::default());
+        let thread = {
+            let (shared, path) = (shared.clone(), path.clone());
+            thread::Builder::new().name("file-writer".into()).spawn(move || write_loop(&shared, &path)).ok()
+        };
+        Self { path, shared, thread }
+    }
+
+    fn put(&self, bytes: Vec<u8>) {
+        if self.thread.is_none() {
+            // No thread to be had: write here rather than lose the data.
+            report(&self.path, write_atomic(&self.path, &bytes));
+            return;
+        }
+        self.shared.state.lock().unwrap().next = Some(bytes);
+        self.shared.changed.notify_all();
+    }
+
+    /// Wait until everything handed over so far has been written.
+    fn flush(&self) {
+        let mut state = self.shared.state.lock().unwrap();
+        while state.next.is_some() || state.writing {
+            state = self.shared.changed.wait(state).unwrap();
+        }
+    }
+}
+
+impl Drop for WriteBehind {
+    fn drop(&mut self) {
+        self.shared.state.lock().unwrap().closed = true;
+        self.shared.changed.notify_all();
+        if let Some(thread) = self.thread.take() {
+            let _ = thread.join(); // writes what is still waiting first
+        }
+    }
+}
+
+fn write_loop(shared: &Shared, path: &Path) {
+    let mut state = shared.state.lock().unwrap();
+    loop {
+        if let Some(bytes) = state.next.take() {
+            state.writing = true;
+            drop(state);
+            report(path, write_atomic(path, &bytes));
+            state = shared.state.lock().unwrap();
+            state.writing = false;
+            shared.changed.notify_all();
+        } else if state.closed {
+            return;
+        } else {
+            state = shared.changed.wait(state).unwrap();
+        }
+    }
+}
+
+fn report(path: &Path, result: io::Result<()>) {
+    if let Err(e) = result {
+        eprintln!("Could not save {}: {e}", path.display());
+    }
 }
 
 /// Never fails. A missing file is normal; an unreadable or invalid one is
@@ -303,11 +437,61 @@ mod tests {
     }
 
     #[test]
-    fn json_files_are_written_the_same_way() {
+    fn json_files_are_written_in_the_background_the_same_way() {
         let dir = fresh("json");
         let file = dir.join("s.json");
-        save_json(&file, &Sample { count: 1, name: "y".into() }).unwrap();
+        save_json_later(&file, &Sample { count: 1, name: "y".into() }).unwrap();
+        flush_all();
         let back: Sample = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
         assert_eq!(back, Sample { count: 1, name: "y".into() });
+    }
+
+    #[test]
+    fn toml_saved_later_is_there_after_a_flush() {
+        let dir = fresh("later");
+        let file = dir.join("s.toml");
+        save_toml_later(&file, &Sample { count: 4, name: "z".into() }).unwrap();
+        flush_all();
+        assert_eq!(load_toml_or_default::<Sample>(&file), Sample { count: 4, name: "z".into() });
+    }
+
+    #[test]
+    fn a_burst_of_saves_ends_with_the_newest_and_dropping_waits_for_the_write() {
+        let dir = fresh("burst");
+        let file = dir.join("f.txt");
+        let writer = WriteBehind::new(file.clone());
+        for i in 0..200 {
+            writer.put(format!("version {i}").into_bytes());
+        }
+        drop(writer);
+        assert_eq!(fs::read_to_string(&file).unwrap(), "version 199");
+        assert!(!appended(&file, PART).exists());
+    }
+
+    #[test]
+    fn flush_waits_until_the_contents_are_on_disk() {
+        let dir = fresh("flush");
+        let file = dir.join("f.txt");
+        let writer = WriteBehind::new(file.clone());
+        writer.put(b"hello".to_vec());
+        writer.flush();
+        assert_eq!(fs::read(&file).unwrap(), b"hello");
+    }
+
+    #[test]
+    fn a_failed_write_does_not_stop_the_next_one() {
+        let dir = fresh("recover");
+        let blocker = dir.join("blocker");
+        fs::write(&blocker, b"a file where a folder is needed").unwrap();
+        let file = blocker.join("f.txt");
+
+        let writer = WriteBehind::new(file.clone());
+        writer.put(b"lost".to_vec());
+        writer.flush(); // fails, and says so on stderr
+
+        fs::remove_file(&blocker).unwrap();
+        writer.put(b"kept".to_vec());
+        writer.flush();
+        assert_eq!(fs::read(&file).unwrap(), b"kept");
     }
 }

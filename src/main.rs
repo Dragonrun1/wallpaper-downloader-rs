@@ -55,5 +55,6 @@ fn main() -> Result<(), slint::PlatformError> {
     general_tab::show_initial(&window, &tray, &saver, &general_cfg)?;
     let result = slint::run_event_loop();
     saver.flush(); // Covers quitting from the tray menu
+    files::flush_all(); // The library and the run log are written in the background
     result
 }
