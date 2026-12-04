@@ -34,11 +34,16 @@ export component MainWindow inherits Window {
 
     in-out property <int> current-tab: 0;
 
+    // Slint doesn't measure a widget again when its text changes language, so
+    // a button keeps the width of its old text. For a moment after a language
+    // change Rust sets this, which throws the pages away and builds them again.
+    in property <bool> rebuilding: false;
+
     callback tab-changed();
 
     changed current-tab => { root.tab-changed(); }
 
-    TabWidget {
+    if !root.rebuilding : TabWidget {
         current-index <=> root.current-tab;
 
         Tab {

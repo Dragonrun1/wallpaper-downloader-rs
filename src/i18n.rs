@@ -5,14 +5,20 @@
 //! (a status line, a card's labels, a gallery row)
 //! keeps the language it was made in, so each tab registers a
 //! function here that sets its text again when the language changes.
+//!
+//! Widgets are not measured again either, so after the refreshes the pages
+//! are rebuilt (see `MainWindow.rebuilding`) to fit the new wording.
 
-use std::cell::RefCell;
+use std::{cell::RefCell, time::Duration};
 
-use crate::Translations;
+use slint::{ComponentHandle, Timer, Weak};
+
+use crate::{MainWindow, Translations};
 
 thread_local! {
     // Only the UI thread registers and runs these, so they need not be `Send`.
     static REFRESHERS: RefCell<Vec<Box<dyn Fn()>>> = const { RefCell::new(Vec::new()) };
+    static WINDOW: RefCell<Option<Weak<MainWindow>>> = const { RefCell::new(None) };
 }
 
 /// Switch every translated text, in `.slint` files and in Rust, to `language`.
@@ -26,9 +32,31 @@ pub fn on_language_change(refresh: impl Fn() + 'static) {
 }
 
 /// Call once, after every tab has been set up.
-pub fn install() {
+pub fn install(window: &MainWindow) {
+    WINDOW.with(|w| *w.borrow_mut() = Some(window.as_weak()));
     po_bundle::on_change(|_| {
-        let _ = slint::invoke_from_event_loop(run_refreshers);
+        let _ = slint::invoke_from_event_loop(language_changed);
+    });
+}
+
+fn language_changed() {
+    run_refreshers();
+    rebuild_pages();
+}
+
+/// Slint doesn't measure widgets again when their text changes, so a button
+/// would keep the width of its old wording. Taking the pages away for a moment
+/// and building them again measures everything afresh. All of their data lives
+/// in the globals, so nothing is lost but scroll positions and unsent typing.
+fn rebuild_pages() {
+    let Some(window) = WINDOW.with(|w| w.borrow().as_ref().and_then(Weak::upgrade)) else { return };
+    window.set_rebuilding(true);
+    // Long enough for a frame to be drawn without the pages.
+    let weak = window.as_weak();
+    Timer::single_shot(Duration::from_millis(50), move || {
+        if let Some(window) = weak.upgrade() {
+            window.set_rebuilding(false);
+        }
     });
 }
 

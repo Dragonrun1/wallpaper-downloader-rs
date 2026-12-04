@@ -51,7 +51,7 @@ fn main() -> Result<(), slint::PlatformError> {
     directories_tab::wire_move_favorites(&window, &library);
     let _minimize_watcher = lifecycle::install(&window, &saver);
 
-    i18n::install();
+    i18n::install(&window);
     general_tab::show_initial(&window, &tray, &saver, &general_cfg)?;
     let result = slint::run_event_loop();
     saver.flush(); // Covers quitting from the tray menu
