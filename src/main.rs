@@ -17,9 +17,11 @@ mod providers;
 mod providers_tab;
 mod saver;
 mod screens;
+mod state_file;
 mod tray;
 mod wallpapers;
 mod wallpapers_tab;
+mod window_state;
 
 use crate::{config::Config, library::Library, saver::Saver};
 
@@ -32,8 +34,10 @@ fn main() -> Result<(), slint::PlatformError> {
     let changer_cfg = cfg.changer.clone();
     let dirs_cfg = cfg.directories.clone();
     let providers_cfg = cfg.providers.clone();
+    let view = window_state::ViewState::load();
 
     let window = MainWindow::new()?;
+    window_state::restore(&window, &view);
     let tray = AppTray::new()?;
     let saver = Saver::new(&window, cfg);
 
@@ -47,13 +51,15 @@ fn main() -> Result<(), slint::PlatformError> {
         || Arc::new(Mutex::new(Library::load())),
         |b| b.library.clone(),
     );
-    wallpapers_tab::setup(&window, &saver, library.clone(), changer);
+    wallpapers_tab::setup(&window, &saver, library.clone(), changer, &view.gallery);
     directories_tab::wire_move_favorites(&window, &library);
     let _minimize_watcher = lifecycle::install(&window, &saver);
+    let remember = window_state::install(&window, view);
 
     i18n::install(&window);
     general_tab::show_initial(&window, &tray, &saver, &general_cfg)?;
     let result = slint::run_event_loop();
+    remember.save_now();
     saver.flush(); // Covers quitting from the tray menu
     files::flush_all(); // The library and the run log are written in the background
     result

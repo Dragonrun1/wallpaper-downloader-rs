@@ -82,6 +82,11 @@ impl AppFile {
         save_toml(&self.require_path()?, value)
     }
 
+    /// Changes some keys of the file and leaves the rest alone. See `update_toml`.
+    pub fn update_toml(&self, change: impl FnOnce(&mut toml::Table)) -> io::Result<()> {
+        update_toml(&self.require_path()?, change)
+    }
+
     /// Like `save_toml`, but the writing happens in the background. See `save_toml_later`.
     pub fn save_toml_later<T: Serialize>(&self, value: &T) -> io::Result<()> {
         save_toml_later(&self.require_path()?, value)
@@ -181,6 +186,21 @@ fn json_bytes<T: Serialize>(value: &T) -> io::Result<Vec<u8>> {
 
 pub fn save_toml<T: Serialize>(path: &Path, value: &T) -> io::Result<()> {
     write_atomic(path, &toml_bytes(value)?)
+}
+
+/// Changes some of the keys in a TOML file and leaves the rest alone, so that
+/// several parts of the app can share one file. `change` is given the file's
+/// current contents, which are empty if it is missing or invalid.
+pub fn update_toml(path: &Path, change: impl FnOnce(&mut toml::Table)) -> io::Result<()> {
+    let mut table = match read_text(path)? {
+        Some(text) => toml::from_str(&text).unwrap_or_else(|e| {
+            eprintln!("Replacing invalid file {}: {e}", path.display());
+            toml::Table::new()
+        }),
+        None => toml::Table::new(),
+    };
+    change(&mut table);
+    save_toml(path, &table)
 }
 
 /// Turns `value` into TOML now and has it written in the background, so the
@@ -434,6 +454,40 @@ mod tests {
 
         fs::write(&file, "count = \"many\"").unwrap();
         assert_eq!(load_toml_or_default::<Sample>(&file), Sample::default(), "invalid");
+    }
+
+    #[test]
+    fn updating_a_toml_file_changes_only_the_keys_asked_for() {
+        let dir = fresh("update");
+        let file = dir.join("s.toml");
+        fs::write(&file, "keep = 1\nchange = 1\n\n[table]\nx = 1\n").unwrap();
+
+        update_toml(&file, |t| {
+            t.insert("change".into(), toml::Value::Integer(2));
+            t.insert("new".into(), toml::Value::Boolean(true));
+        })
+            .unwrap();
+
+        let back: toml::Table = toml::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
+        assert_eq!(back, "keep = 1\nchange = 2\nnew = true\n[table]\nx = 1\n".parse::<toml::Table>().unwrap());
+    }
+
+    #[test]
+    fn updating_makes_a_missing_or_invalid_file() {
+        let dir = fresh("update-new");
+        let file = dir.join("deeper").join("s.toml");
+        update_toml(&file, |t| {
+            t.insert("a".into(), toml::Value::Integer(1));
+        })
+            .unwrap();
+        assert_eq!(fs::read_to_string(&file).unwrap().trim(), "a = 1");
+
+        fs::write(&file, "this is [not toml").unwrap();
+        update_toml(&file, |t| {
+            t.insert("b".into(), toml::Value::Integer(2));
+        })
+            .unwrap();
+        assert_eq!(fs::read_to_string(&file).unwrap().trim(), "b = 2");
     }
 
     #[test]

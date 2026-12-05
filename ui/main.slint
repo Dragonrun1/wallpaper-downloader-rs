@@ -33,6 +33,8 @@ export component MainWindow inherits Window {
     preferred-width: 800px;
 
     in-out property <int> current-tab: 0;
+    // How many tabs there are below, so a remembered tab can be checked. Keep in step with them.
+    out property <int> tab-count: 7;
 
     // Slint doesn't measure a widget again when its text changes language, so
     // a button keeps the width of its old text. For a moment after a language

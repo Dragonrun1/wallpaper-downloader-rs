@@ -22,6 +22,8 @@ export struct DetailLine {
 }
 
 // Which end of the gallery comes first, by the date a picture arrived.
+@rust-attr(derive(Eq, serde::Serialize, serde::Deserialize))
+@rust-attr(serde(rename_all = "snake_case"))
 export enum SortOrder {
     newest-first,
     oldest-first,

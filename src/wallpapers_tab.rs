@@ -20,6 +20,7 @@ use crate::{
     files,
     library::Library,
     saver::Saver,
+    window_state::GalleryView,
     wallpapers::{
         gallery::{self, DEFAULT_PAGE_SIZE_INDEX, Filter, Item, PAGE_SIZES, SortOrder, Source, page_size_at},
         thumbs::{self, Kind},
@@ -127,6 +128,7 @@ pub fn setup(
     saver: &Rc<Saver>,
     library: Arc<Mutex<Library>>,
     changer: Rc<Changer>,
+    view: &GalleryView,
 ) {
     let gallery = Rc::new(Gallery {
         window: window.as_weak(),
@@ -153,7 +155,9 @@ pub fn setup(
     state.set_source_options(ModelRc::from(gallery.source_options.clone()));
     let sizes: Vec<SharedString> = PAGE_SIZES.iter().map(|n| n.to_string().into()).collect();
     state.set_page_size_options(ModelRc::new(VecModel::from(sizes)));
-    state.set_page_size_index(DEFAULT_PAGE_SIZE_INDEX as i32);
+    state.set_page_size_index(view.page_size_index.clamp(0, PAGE_SIZES.len() as i32 - 1));
+    state.set_sort_order(view.sort_order);
+    state.set_favorites_only(view.favorites_only);
     wire(&state, &gallery);
 
     GALLERY.with(|cell| *cell.borrow_mut() = Some(gallery.clone()));
