@@ -179,9 +179,9 @@ pub fn filtered<'a>(items: &'a [Item], filter: &Filter) -> Vec<&'a Item> {
 
 // Defined in the UI file, so the drop-down and the code share one list. It sorts
 // by the date a picture arrived (the library's date, else the file's).
-pub use crate::SortOrder;
+pub use crate::GalleryOrder;
 
-impl SortOrder {
+impl GalleryOrder {
     /// Ties are broken by file name, so the order never jumps around.
     pub fn sort(self, items: &mut [Item]) {
         items.sort_by(|a, b| {
@@ -398,11 +398,11 @@ mod tests {
         };
         let mut items = vec![item("b", 10), item("a", 30), item("c", 20), item("d", 20)];
 
-        SortOrder::NewestFirst.sort(&mut items);
+        GalleryOrder::NewestFirst.sort(&mut items);
         let files: Vec<&str> = items.iter().map(|i| i.file.as_str()).collect();
         assert_eq!(files, vec!["a", "c", "d", "b"]); // c before d: same date, so by name
 
-        SortOrder::OldestFirst.sort(&mut items);
+        GalleryOrder::OldestFirst.sort(&mut items);
         let files: Vec<&str> = items.iter().map(|i| i.file.as_str()).collect();
         assert_eq!(files, vec!["b", "c", "d", "a"]);
     }

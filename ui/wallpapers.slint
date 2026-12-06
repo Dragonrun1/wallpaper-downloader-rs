@@ -24,7 +24,7 @@ export struct DetailLine {
 // Which end of the gallery comes first, by the date a picture arrived.
 @rust-attr(derive(Eq, serde::Serialize, serde::Deserialize))
 @rust-attr(serde(rename_all = "snake_case"))
-export enum SortOrder {
+export enum GalleryOrder {
     newest-first,
     oldest-first,
 }
@@ -36,7 +36,7 @@ export global WallpapersState {
     in property <[GalleryItem]> items;
     in property <[string]> source-options;
     in-out property <int> source-index: 0;
-    in-out property <SortOrder> sort-order: SortOrder.newest-first;
+    in-out property <GalleryOrder> sort-order: GalleryOrder.newest-first;
     in-out property <string> search;
     in-out property <bool> favorites-only: false;
     in-out property <int> selected: -1;
@@ -279,9 +279,9 @@ component GalleryView inherits VerticalBox {
         }
         ComboBox {
             model: [@tr("Newest first"), @tr("Oldest first")];
-            current-index: WallpapersState.sort-order == SortOrder.newest-first ? 0 : 1;
+            current-index: WallpapersState.sort-order == GalleryOrder.newest-first ? 0 : 1;
             selected(v) => {
-                WallpapersState.sort-order = self.current-index == 0 ? SortOrder.newest-first : SortOrder.oldest-first;
+                WallpapersState.sort-order = self.current-index == 0 ? GalleryOrder.newest-first : GalleryOrder.oldest-first;
                 WallpapersState.filters-changed();
             }
         }

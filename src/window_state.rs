@@ -1,5 +1,5 @@
 //! How the app was left, so it comes back the same: the main window's place,
-//! size and tab, and how the gallery was set up.
+//! size, and tab, and how the gallery was set up.
 //!
 //! This is remembered, not chosen, so it is kept with the rest of what the app
 //! remembers, in the `[view]` table of `state.toml`, and not in the settings.
@@ -18,7 +18,7 @@ use crate::{
     state_file,
     wallpapers::gallery::DEFAULT_PAGE_SIZE_INDEX,
     MainWindow,
-    SortOrder,
+    GalleryOrder,
     WallpapersState
 };
 
@@ -60,7 +60,7 @@ pub struct Bounds {
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct GalleryView {
-    pub sort_order: SortOrder,
+    pub sort_order: GalleryOrder,
     pub favorites_only: bool,
     pub page_size_index: i32,
 }
@@ -68,7 +68,7 @@ pub struct GalleryView {
 impl Default for GalleryView {
     fn default() -> Self {
         Self {
-            sort_order: SortOrder::NewestFirst,
+            sort_order: GalleryOrder::NewestFirst,
             favorites_only: false,
             page_size_index: DEFAULT_PAGE_SIZE_INDEX as i32,
         }
@@ -215,7 +215,7 @@ mod tests {
         let state = ViewState {
             window: WindowPlacement { bounds: Some(bounds(10, 20, 800, 600)), maximized: true },
             tab: 4,
-            gallery: GalleryView { sort_order: SortOrder::OldestFirst, favorites_only: true, page_size_index: 2 },
+            gallery: GalleryView { sort_order: GalleryOrder::OldestFirst, favorites_only: true, page_size_index: 2 },
         };
         let text = toml::to_string_pretty(&state).unwrap();
         assert_eq!(toml::from_str::<ViewState>(&text).unwrap(), state);

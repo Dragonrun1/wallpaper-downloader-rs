@@ -22,7 +22,7 @@ use crate::{
     saver::Saver,
     window_state::GalleryView,
     wallpapers::{
-        gallery::{self, DEFAULT_PAGE_SIZE_INDEX, Filter, Item, PAGE_SIZES, SortOrder, Source, page_size_at},
+        gallery::{self, DEFAULT_PAGE_SIZE_INDEX, Filter, Item, PAGE_SIZES, GalleryOrder, Source, page_size_at},
         thumbs::{self, Kind},
     },
     DetailLine, GalleryItem, MainWindow, PreviewWindow, WallpapersState,
@@ -350,8 +350,8 @@ impl Gallery {
         self.show_page();
     }
 
-    fn current_sort(&self) -> SortOrder {
-        self.window.upgrade().map_or(SortOrder::NewestFirst, |w| self.state(&w).get_sort_order())
+    fn current_sort(&self) -> GalleryOrder {
+        self.window.upgrade().map_or(GalleryOrder::NewestFirst, |w| self.state(&w).get_sort_order())
     }
 
     /// Put the current page on screen and start any thumbnails it is missing.
