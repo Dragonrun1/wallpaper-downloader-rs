@@ -2,11 +2,13 @@ export { Interval, IntervalUnit } from "components/interval.slint";
 export { DirectoriesState, FavoritesMoveResult } from "directories.slint";
 export { GalleryItem, GalleryOrder, WallpapersState, PreviewWindow } from "wallpapers.slint";
 export { GeneralState } from "general.slint";
+export { HelpState } from "help.slint";
 export { ProvidersState, ProviderCard, ResolutionPolicy, TargetSize } from "providers.slint";
 export { ChangeOrder, ChangerState, MonitorMode, ScreenMapData, ScreenTile } from "changer.slint";
 import { ChangerPage } from "changer.slint";
 import { DirectoriesPage } from "directories.slint";
 import { GeneralPage } from "general.slint";
+import { HelpPage } from "help.slint";
 import { ProvidersPage } from "providers.slint";
 import { TabWidget } from "std-widgets.slint";
 import { WallpapersPage } from "wallpapers.slint";
@@ -15,12 +17,6 @@ import { WallpapersPage } from "wallpapers.slint";
 component AboutPage inherits Rectangle {
     Text {
         text: "About";
-    }
-}
-
-component HelpPage inherits Rectangle {
-    Text {
-        text: "Help";
     }
 }
 
@@ -35,6 +31,8 @@ export component MainWindow inherits Window {
     in-out property <int> current-tab: 0;
     // How many tabs there are below, so a remembered tab can be checked. Keep in step with them.
     out property <int> tab-count: 7;
+    // Which tab is Help, which opens by itself the first time the app runs. Keep in step with the tabs.
+    out property <int> help-tab: 6;
 
     // Slint doesn't measure a widget again when its text changes language, so
     // a button keeps the width of its old text. For a moment after a language

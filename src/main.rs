@@ -8,6 +8,7 @@ mod directories;
 mod directories_tab;
 mod files;
 mod general_tab;
+mod help_tab;
 mod i18n;
 mod interval;
 mod library;
@@ -29,6 +30,7 @@ po_bundle::include_translations!();
 slint::include_modules!();
 
 fn main() -> Result<(), slint::PlatformError> {
+    let first_run = !Config::file_exists();
     let cfg = Config::load();
     let general_cfg = cfg.general.clone();
     let changer_cfg = cfg.changer.clone();
@@ -40,6 +42,14 @@ fn main() -> Result<(), slint::PlatformError> {
     window_state::restore(&window, &view);
     let tray = AppTray::new()?;
     let saver = Saver::new(&window, cfg, view.clone());
+
+    help_tab::setup(&window, first_run);
+    if first_run {
+        // Start on the Help tab, and have the config file made soon so the
+        // next start is not a first run again.
+        window.set_current_tab(window.get_help_tab());
+        saver.mark_dirty();
+    }
 
     tray::setup(&tray, &window);
     general_tab::setup(&window, &tray, &saver, &general_cfg);

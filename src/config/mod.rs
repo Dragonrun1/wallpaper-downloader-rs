@@ -43,6 +43,12 @@ impl Default for Config {
 }
 
 impl Config {
+    /// Whether a config file has been saved yet. If not, this is the first
+    /// run (or the settings were deleted).
+    pub fn file_exists() -> bool {
+        FILE.path().is_some_and(|path| path.exists())
+    }
+
     /// Never fails: a missing file gives defaults, and an unreadable or
     /// corrupt file is moved aside to `config.toml.bak` and replaced by defaults.
     /// A file from an older version is upgraded (a copy of the original is kept
