@@ -39,7 +39,7 @@ fn main() -> Result<(), slint::PlatformError> {
     let window = MainWindow::new()?;
     window_state::restore(&window, &view);
     let tray = AppTray::new()?;
-    let saver = Saver::new(&window, cfg);
+    let saver = Saver::new(&window, cfg, view.clone());
 
     tray::setup(&tray, &window);
     general_tab::setup(&window, &tray, &saver, &general_cfg);
@@ -54,12 +54,10 @@ fn main() -> Result<(), slint::PlatformError> {
     wallpapers_tab::setup(&window, &saver, library.clone(), changer, &view.gallery);
     directories_tab::wire_move_favorites(&window, &library);
     let _minimize_watcher = lifecycle::install(&window, &saver);
-    let remember = window_state::install(&window, view);
 
     i18n::install(&window);
     general_tab::show_initial(&window, &tray, &saver, &general_cfg)?;
     let result = slint::run_event_loop();
-    remember.save_now();
     saver.flush(); // Covers quitting from the tray menu
     files::flush_all(); // The library and the run log are written in the background
     result

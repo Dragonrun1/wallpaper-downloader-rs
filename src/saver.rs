@@ -11,25 +11,30 @@ use crate::{
     MainWindow, changer_tab,
     config::{ChangerConfig, Config, DirectoriesConfig, ProvidersConfig},
     directories_tab, general_tab, providers_tab,
+    window_state::{self, ViewState},
 };
 
 const SAVE_DELAY: Duration = Duration::from_secs(10);
 
 /// Owns the in-memory config and writes it to disk after `SAVE_DELAY`
-/// of quiet, or immediately on `flush()`.
+/// of quiet, or immediately on `flush()`. A flush also saves how the window
+/// and the gallery are set up, if that has changed.
 pub struct Saver {
     window: Weak<MainWindow>,
     cfg: RefCell<Config>,
+    /// What was last written to `state.toml`.
+    view: RefCell<ViewState>,
     dirty: Cell<bool>,
     timer: Timer,
     this: RcWeak<Saver>,
 }
 
 impl Saver {
-    pub fn new(window: &MainWindow, cfg: Config) -> Rc<Self> {
+    pub fn new(window: &MainWindow, cfg: Config, view: ViewState) -> Rc<Self> {
         Rc::new_cyclic(|this| Self {
             window: window.as_weak(),
             cfg: RefCell::new(cfg),
+            view: RefCell::new(view),
             dirty: Cell::new(false),
             timer: Timer::default(),
             this: this.clone(),
@@ -74,6 +79,29 @@ impl Saver {
 
     /// Save now if anything is pending.
     pub fn flush(&self) {
+        self.flush_view();
+        self.flush_config();
+    }
+
+    /// Nothing tells us when the window moves or is resized, so look at it
+    /// now, while it is still there, and write what we see if it is new.
+    fn flush_view(&self) {
+        let Some(window) = self.window.upgrade() else { return };
+        let mut saved = self.view.borrow_mut();
+        let current = window_state::capture(&window, &saved);
+        if current == *saved {
+            return;
+        }
+        match current.save() {
+            Ok(()) => {
+                *saved = current;
+                eprintln!("Window state saved");
+            }
+            Err(e) => eprintln!("Could not save the window state: {e}"), // tried again on the next flush
+        }
+    }
+
+    fn flush_config(&self) {
         if !self.dirty.replace(false) {
             return;
         }

@@ -3,24 +3,27 @@
 //!
 //! This is remembered, not chosen, so it is kept with the rest of what the app
 //! remembers, in the `[view]` table of `state.toml`, and not in the settings.
+//!
+//! Nothing watches the window. The `Saver` takes a snapshot (`capture`) each
+//! time it flushes (when the window closes, the tab changes, the window is
+//! minimized, or the app ends) and writes it if it differs from the last one.
 
-use std::{cell::RefCell, rc::Rc, time::Duration};
+use std::io;
 
 use serde::{Deserialize, Serialize};
-use slint::{ComponentHandle, LogicalSize, PhysicalPosition, Timer, TimerMode, Weak};
+use slint::{ComponentHandle, LogicalSize, PhysicalPosition};
 
 use crate::{
-    MainWindow, SortOrder, WallpapersState,
     screens::{self, Screen},
     state_file,
     wallpapers::gallery::DEFAULT_PAGE_SIZE_INDEX,
+    MainWindow,
+    SortOrder,
+    WallpapersState
 };
 
 /// Where this lives in `state.toml`.
 const SECTION: &str = "view";
-
-/// How often the window is looked at.
-const POLL: Duration = Duration::from_secs(1);
 
 /// The smallest window the layout is made for (see `MainWindow`).
 const MIN_SIZE: (u32, u32) = (640, 480);
@@ -78,10 +81,8 @@ impl ViewState {
         state_file::load(SECTION)
     }
 
-    fn save(&self) {
-        if let Err(e) = state_file::save(SECTION, self) {
-            eprintln!("Could not save the window state: {e}");
-        }
+    pub fn save(&self) -> io::Result<()> {
+        state_file::save(SECTION, self)
     }
 }
 
@@ -133,7 +134,7 @@ fn fit_to_screens(bounds: &Bounds, screens: &[Screen]) -> Fitted {
 
 /// What to remember about the window right now. While it is hidden, minimized
 /// or maximized, the last normal place is kept.
-fn capture(window: &MainWindow, before: &ViewState) -> ViewState {
+pub fn capture(window: &MainWindow, before: &ViewState) -> ViewState {
     let mut state = before.clone();
     state.tab = window.get_current_tab();
 
@@ -160,60 +161,6 @@ fn capture(window: &MainWindow, before: &ViewState) -> ViewState {
         }
     }
     state
-}
-
-/// Decides when a change is worth writing: once it has stayed the same for a
-/// whole poll, so dragging the window doesn't write at every step.
-struct Tracked {
-    saved: ViewState,
-    seen: ViewState,
-}
-
-impl Tracked {
-    fn observe(&mut self, current: ViewState, now: bool) -> Option<ViewState> {
-        let settled = current == self.seen;
-        self.seen = current;
-        if self.seen != self.saved && (settled || now) {
-            self.saved = self.seen.clone();
-            return Some(self.saved.clone());
-        }
-        None
-    }
-}
-
-/// Keeps watching the window. Keep it alive for as long as the app runs.
-pub struct Remember {
-    window: Weak<MainWindow>,
-    tracked: Rc<RefCell<Tracked>>,
-    _timer: Timer,
-}
-
-/// Start remembering the window, the tab and the gallery set-up, starting
-/// from what was loaded.
-pub fn install(window: &MainWindow, initial: ViewState) -> Remember {
-    let tracked = Rc::new(RefCell::new(Tracked { saved: initial.clone(), seen: initial }));
-    let timer = Timer::default();
-    timer.start(TimerMode::Repeated, POLL, {
-        let (weak, tracked) = (window.as_weak(), tracked.clone());
-        move || check(&weak, &tracked, false)
-    });
-    Remember { window: window.as_weak(), tracked, _timer: timer }
-}
-
-impl Remember {
-    /// Save now if anything changed since the last save. Call when the app ends.
-    pub fn save_now(&self) {
-        check(&self.window, &self.tracked, true);
-    }
-}
-
-fn check(window: &Weak<MainWindow>, tracked: &Rc<RefCell<Tracked>>, now: bool) {
-    let Some(window) = window.upgrade() else { return };
-    let mut tracked = tracked.borrow_mut();
-    let current = capture(&window, &tracked.seen);
-    if let Some(state) = tracked.observe(current, now) {
-        state.save();
-    }
 }
 
 #[cfg(test)]
@@ -276,27 +223,5 @@ mod tests {
 
         let partial: ViewState = toml::from_str("tab = 2\nsomething_new = 1\n").unwrap();
         assert_eq!(partial, ViewState { tab: 2, ..ViewState::default() });
-    }
-
-    #[test]
-    fn a_change_is_saved_once_it_has_settled_and_not_before() {
-        let start = ViewState::default();
-        let mut tracked = Tracked { saved: start.clone(), seen: start.clone() };
-        let moved = ViewState { tab: 3, ..start.clone() };
-        let moved_again = ViewState { tab: 4, ..start.clone() };
-
-        assert_eq!(tracked.observe(start.clone(), false), None, "nothing changed");
-        assert_eq!(tracked.observe(moved.clone(), false), None, "still changing");
-        assert_eq!(tracked.observe(moved_again.clone(), false), None, "still changing");
-        assert_eq!(tracked.observe(moved_again.clone(), false), Some(moved_again.clone()), "settled");
-        assert_eq!(tracked.observe(moved_again, false), None, "already saved");
-    }
-
-    #[test]
-    fn quitting_saves_a_change_that_has_not_settled() {
-        let start = ViewState::default();
-        let mut tracked = Tracked { saved: start.clone(), seen: start.clone() };
-        let changed = ViewState { tab: 5, ..start };
-        assert_eq!(tracked.observe(changed.clone(), true), Some(changed));
     }
 }
