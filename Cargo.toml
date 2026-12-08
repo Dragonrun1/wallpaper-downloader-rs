@@ -4,6 +4,7 @@ version = "0.1.3"
 edition = "2024"
 description = "A tray app that downloads wallpapers from several online sources and changes your desktop background on a schedule. Built with Rust and Slint."
 authors = ["Micahel Cummings <mgcummings@yahoo.com>"]
+license = "GPL-3.0-or-later"
 repository = "https://github.com/Dragonrun1/wallpaper-downloader-rs"
 
 [dependencies]
