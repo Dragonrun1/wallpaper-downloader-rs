@@ -1,0 +1,1297 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: zh-hans\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: po-bundle\n"
+
+#: src/background.rs:119
+msgid "Checking {providers}…"
+msgstr "正在检查 {providers}…"
+
+#: src/background.rs:132
+msgid "Nothing to check: no provider is enabled."
+msgstr "无需检查：未启用任何提供程序。"
+
+#: src/background.rs:135
+msgid "{provider}: can't check yet, next check allowed in {wait}"
+msgstr "{provider}：暂无法检查，{wait} 后允许下次检查"
+
+#: src/changer/engine.rs:72
+msgid "No saved wallpapers to restore"
+msgstr "没有可恢复的已保存壁纸"
+
+#: src/changer/engine.rs:94
+msgid "No images found in the selected directories"
+msgstr "所选文件夹中未找到图像"
+
+#: src/changer/engine.rs:109
+msgid "{path} no longer exists"
+msgstr "{path} 已不存在"
+
+#: src/changer/engine.rs:177
+msgid "No screens detected"
+msgstr "未检测到屏幕"
+
+#: src/changer_tab/mod.rs:175
+msgid "Error: {error}"
+msgstr "错误：{error}"
+
+#: src/directories/mod.rs:113
+msgid "The separate favorites folder is not switched on."
+msgstr "独立的收藏夹文件夹未开启。"
+
+#: src/directories/mod.rs:114
+msgid "There is no download folder set."
+msgstr "未设置下载文件夹。"
+
+#: src/directories/mod.rs:120 src/wallpapers_tab.rs:609
+msgid "{folder} can't be reached. Is the drive connected?"
+msgstr "无法访问 {folder}。驱动器是否已连接？"
+
+#: src/providers/deviantart.rs:80
+msgid "DeviantArt needs a client ID and secret: register an app at deviantart.com/developers"
+msgstr "DeviantArt 需要客户端 ID 和密钥：请在 deviantart.com/developers 注册应用"
+
+#: src/providers/deviantart.rs:116
+msgid "Client ID"
+msgstr "客户端 ID"
+
+#: src/providers/deviantart.rs:117
+msgid "Client secret"
+msgstr "客户端密钥"
+
+#: src/providers/deviantart.rs:120
+msgid "Needs a free app from deviantart.com/developers. Browses a tag: your keyword with spaces removed, or \"wallpaper\"."
+msgstr "需要从 deviantart.com/developers 获取免费应用。将浏览标签：去掉空格的关键词，或 \"wallpaper\"。"
+
+#: src/providers/dual_monitor.rs:84
+msgid "Images made for two monitors side by side."
+msgstr "专为双显示器并排显示制作的图像。"
+
+#: src/providers/mod.rs:100
+msgctxt "sort order"
+msgid "Relevance"
+msgstr "相关度"
+
+#: src/providers/mod.rs:101
+msgctxt "sort order"
+msgid "Newest"
+msgstr "最新"
+
+#: src/providers/mod.rs:102
+msgctxt "sort order"
+msgid "Top rated"
+msgstr "评分最高"
+
+#: src/providers/mod.rs:103
+msgctxt "sort order"
+msgid "Most viewed"
+msgstr "浏览最多"
+
+#: src/providers/mod.rs:104
+msgctxt "sort order"
+msgid "Most favorite"
+msgstr "收藏最多"
+
+#: src/providers/mod.rs:105
+msgctxt "sort order"
+msgid "Random"
+msgstr "随机"
+
+#: src/providers/schedule.rs:42
+msgctxt "duration"
+msgid "{secs}s"
+msgstr "{secs}秒"
+
+#: src/providers/schedule.rs:43
+msgctxt "duration"
+msgid "{mins}m"
+msgstr "{mins}分"
+
+#: src/providers/schedule.rs:44
+msgctxt "duration"
+msgid "{hours}h"
+msgstr "{hours}小时"
+
+#: src/providers/schedule.rs:45
+msgctxt "duration"
+msgid "{hours}h {mins}m"
+msgstr "{hours}小时{mins}分"
+
+#: src/providers/schedule.rs:46
+msgctxt "duration"
+msgid "{days}d"
+msgstr "{days}天"
+
+#: src/providers/schedule.rs:47
+msgctxt "duration"
+msgid "{days}d {hours}h"
+msgstr "{days}天{hours}小时"
+
+#: src/providers/schedule.rs:197
+msgid "Disabled"
+msgstr "已禁用"
+
+#: src/providers/schedule.rs:201
+msgid "Due now"
+msgstr "现已到期"
+
+#: src/providers/schedule.rs:203
+msgid "Rate limited by the service · next check in {wait}"
+msgstr "已达到服务速率限制 · {wait} 后进行下次检查"
+
+#: src/providers/schedule.rs:206
+msgid "Next check in {wait}"
+msgstr "{wait} 后进行下次检查"
+
+#: src/providers/schedule.rs:207
+msgid "Automatic checks are off"
+msgstr "自动检查已关闭"
+
+#: src/providers/schedule.rs:214
+msgid "{status} · last check failed: {error}"
+msgstr "{status} · 上次检查失败：{error}"
+
+#: src/providers/schedule.rs:217
+msgid "{status} · last check {ago} ago"
+msgstr "{status} · 上次检查于 {ago} 前"
+
+#: src/providers/service.rs:179
+msgid "the run failed: {error}"
+msgstr "运行失败：{error}"
+
+#: src/providers/service.rs:186
+msgid "{provider}: downloaded {file} ({width}×{height})"
+msgstr "{provider}：已下载 {file}（{width}×{height}）"
+
+#: src/providers/service.rs:194
+msgid "{provider}: nothing new"
+msgstr "{provider}：无新内容"
+
+#: src/providers/service.rs:195
+msgid "{provider}: failed: {error}"
+msgstr "{provider}：失败：{error}"
+
+#: src/providers/service.rs:205
+msgid "Storage: deleted 1 old file, freed {freed}; downloads now use {used} of {limit}"
+msgstr "存储：已删除 1 个旧文件，释放 {freed}；当前下载占用 {used} / {limit}"
+
+#: src/providers/service.rs:214
+msgid "Storage: deleted {count} old files, freed {freed}; downloads now use {used} of {limit}"
+msgstr "存储：已删除 {count} 个旧文件，释放 {freed}；当前下载占用 {used} / {limit}"
+
+#: src/providers/service.rs:226
+msgid "Storage: still over the limit ({used} of {limit}); favorites and new downloads are kept"
+msgstr "存储：仍超出限制（{used} / {limit}）；收藏夹和新下载内容将予以保留"
+
+#: src/providers/service.rs:239
+msgctxt "size"
+msgid "{value} MB"
+msgstr "{value} MB"
+
+#: src/providers/wallhaven.rs:124
+msgid "API key"
+msgstr "API 密钥"
+
+#: src/providers/wallhaven.rs:128
+msgid "An API key is optional; NSFW content needs one."
+msgstr "API 密钥为可选项；NSFW 内容需要提供密钥。"
+
+#: src/providers/wallpaper_fusion.rs:99
+msgid "Sorting only applies when there is a keyword."
+msgstr "仅在设置了关键词时排序才会生效。"
+
+#: src/providers_tab.rs:42
+msgid "minimum {interval}"
+msgstr "最短 {interval}"
+
+#: src/providers_tab.rs:52
+msgid "Doesn't use keywords."
+msgstr "不使用关键词。"
+
+#: src/providers_tab.rs:62
+msgctxt "sort order"
+msgid "Default"
+msgstr "默认"
+
+#: src/wallpapers/gallery.rs:117
+msgid "All sources"
+msgstr "所有来源"
+
+#: src/wallpapers/gallery.rs:119
+msgid "Other files"
+msgstr "其他文件"
+
+#: src/wallpapers/gallery.rs:255
+msgid "Title"
+msgstr "标题"
+
+#: src/wallpapers/gallery.rs:258
+msgid "Description"
+msgstr "描述"
+
+#: src/wallpapers/gallery.rs:259
+msgid "Source"
+msgstr "来源"
+
+#: src/wallpapers/gallery.rs:259 src/wallpapers_tab.rs:287
+msgid "Other file"
+msgstr "其他文件"
+
+#: src/wallpapers/gallery.rs:260
+msgid "Author"
+msgstr "作者"
+
+#: src/wallpapers/gallery.rs:261
+msgid "Size"
+msgstr "大小"
+
+#: src/wallpapers/gallery.rs:262
+msgid "Added"
+msgstr "添加时间"
+
+#: src/wallpapers/gallery.rs:263
+msgid "Favorites"
+msgstr "收藏"
+
+#: src/wallpapers/gallery.rs:264
+msgid "Rating"
+msgstr "评分"
+
+#: src/wallpapers/gallery.rs:265
+msgid "Tags"
+msgstr "标签"
+
+#: src/wallpapers/gallery.rs:266
+msgid "Page"
+msgstr "页面"
+
+#: src/wallpapers/gallery.rs:267
+msgid "Author page"
+msgstr "作者主页"
+
+#: src/wallpapers/gallery.rs:268
+msgid "Image URL"
+msgstr "图像 URL"
+
+#: src/wallpapers/gallery.rs:269
+msgid "ID"
+msgstr "ID"
+
+#: src/wallpapers/gallery.rs:270
+msgid "File"
+msgstr "文件"
+
+#: src/wallpapers/gallery.rs:272
+msgid "Favorite"
+msgstr "收藏"
+
+#: src/wallpapers/gallery.rs:272
+msgid "Yes"
+msgstr "是"
+
+#: src/wallpapers_tab.rs:386
+msgid "No wallpapers"
+msgstr "没有壁纸"
+
+#: src/wallpapers_tab.rs:388
+msgid "{first}–{last} of {total}  ·  {favorites} favorites"
+msgstr "{first}–{last} / 共 {total}  ·  {favorites} 个收藏"
+
+#: src/wallpapers_tab.rs:474
+msgid "{position} of {count}"
+msgstr "{position} / {count}"
+
+#: src/wallpapers_tab.rs:613
+msgid "Could not move {title} to {folder}: {error}"
+msgstr "无法将 {title} 移动到 {folder}：{error}"
+
+#: src/wallpapers_tab.rs:644
+msgid "That file's path can't be used."
+msgstr "无法使用该文件的路径。"
+
+#: src/wallpapers_tab.rs:650
+msgid "Set {title} on the primary screen."
+msgstr "已在主屏幕上设置 {title}。"
+
+#: src/wallpapers_tab.rs:652
+msgid "Set {title} on all screens."
+msgstr "已在所有屏幕上设置 {title}。"
+
+#: src/wallpapers_tab.rs:656
+msgid "Could not set the wallpaper: {error}"
+msgstr "无法设置壁纸：{error}"
+
+#: src/wallpapers_tab.rs:669
+msgid "Could not delete {file}: {error}"
+msgstr "无法删除 {file}：{error}"
+
+#: src/wallpapers_tab.rs:690
+msgid "Deleted {title}."
+msgstr "已删除 {title}。"
+
+#: src/wallpapers_tab.rs:719 src/wallpapers_tab.rs:726
+msgid "Could not open {target}: {error}"
+msgstr "无法打开 {target}：{error}"
+
+#: ui/changer.slint:114
+msgctxt "ChangerPage"
+msgid "Schedule"
+msgstr "计划"
+
+#: ui/changer.slint:118
+msgctxt "ChangerPage"
+msgid "Change wallpaper automatically"
+msgstr "自动更换壁纸"
+
+#: ui/changer.slint:124
+msgctxt "ChangerPage"
+msgid "Every"
+msgstr "每"
+
+#: ui/changer.slint:132
+msgctxt "ChangerPage"
+msgid "Order"
+msgstr "顺序"
+
+#: ui/changer.slint:137
+msgctxt "ChangerPage"
+msgid "Randomly"
+msgstr "随机"
+
+#: ui/changer.slint:137
+msgctxt "ChangerPage"
+msgid "Oldest to newest"
+msgstr "从旧到新"
+
+#: ui/changer.slint:137
+msgctxt "ChangerPage"
+msgid "Newest to oldest"
+msgstr "从新到旧"
+
+#: ui/changer.slint:150
+msgctxt "ChangerPage"
+msgid "Monitors"
+msgstr "显示器"
+
+#: ui/changer.slint:156
+msgctxt "ChangerPage"
+msgid "Primary monitor only"
+msgstr "仅主显示器"
+
+#: ui/changer.slint:157
+msgctxt "ChangerPage"
+msgid "Different image on each monitor"
+msgstr "每个显示器使用不同图像"
+
+#: ui/changer.slint:158
+msgctxt "ChangerPage"
+msgid "Same image on all monitors"
+msgstr "所有显示器使用相同图像"
+
+#: ui/changer.slint:172
+msgctxt "ChangerPage"
+msgid "Restore the last wallpaper when the app starts"
+msgstr "启动应用时恢复上次使用的壁纸"
+
+#: ui/changer.slint:178
+msgctxt "ChangerPage"
+msgid "This desktop can only set one wallpaper for all screens."
+msgstr "当前桌面环境只能为所有屏幕设置同一张壁纸。"
+
+#: ui/changer.slint:185
+msgctxt "ChangerPage"
+msgid "Sources"
+msgstr "来源"
+
+#: ui/changer.slint:189
+msgctxt "ChangerPage"
+msgid "Primary folder: "
+msgstr "主文件夹："
+
+#: ui/changer.slint:191 ui/changer.slint:192
+msgctxt "ChangerPage"
+msgid "Not set"
+msgstr "未设置"
+
+#: ui/changer.slint:198
+msgctxt "ChangerPage"
+msgid "Additional folders: "
+msgstr "附加文件夹："
+
+#: ui/changer.slint:205
+msgctxt "ChangerPage"
+msgid "Screens"
+msgstr "屏幕"
+
+#: ui/changer.slint:221
+msgctxt "ChangerPage"
+msgid "Change Now"
+msgstr "立即更换"
+
+#: ui/changer.slint:226
+msgctxt "ChangerPage"
+msgid "Refresh"
+msgstr "刷新"
+
+#: ui/components/folder_list_editor.slint:7
+msgctxt "FolderListEditor"
+msgid "No additional directories added yet"
+msgstr "尚未添加附加文件夹"
+
+#: ui/components/folder_list_editor.slint:8
+msgctxt "FolderListEditor"
+msgid "Add directory…"
+msgstr "添加文件夹…"
+
+#: ui/components/folder_list_editor.slint:31
+msgctxt "FolderListEditor"
+msgid "Remove"
+msgstr "移除"
+
+#: ui/components/folder_picker_field.slint:6
+msgctxt "FolderPickerField"
+msgid "Download folder"
+msgstr "下载文件夹"
+
+#: ui/components/folder_picker_field.slint:27
+msgctxt "FolderPickerField"
+msgid "Browse…"
+msgstr "浏览…"
+
+#: ui/components/interval_picker.slint:6
+msgctxt "IntervalPicker"
+msgid "Every"
+msgstr "每"
+
+#: ui/components/interval_picker.slint:7
+msgctxt "IntervalPicker"
+msgid "Seconds"
+msgstr "秒"
+
+#: ui/components/interval_picker.slint:7
+msgctxt "IntervalPicker"
+msgid "Minutes"
+msgstr "分钟"
+
+#: ui/components/interval_picker.slint:7
+msgctxt "IntervalPicker"
+msgid "Hours"
+msgstr "小时"
+
+#: ui/components/string_list_editor.slint:23
+msgctxt "StringListEditor"
+msgid "Remove"
+msgstr "移除"
+
+#: ui/components/string_list_editor.slint:39
+msgctxt "StringListEditor"
+msgid "Add"
+msgstr "添加"
+
+#: ui/directories.slint:54
+msgctxt "DirectoriesPage"
+msgid "Providers & Storage"
+msgstr "提供程序与存储"
+
+#: ui/directories.slint:60
+msgctxt "DirectoriesPage"
+msgid "Download folder"
+msgstr "下载文件夹"
+
+#: ui/directories.slint:69
+msgctxt "DirectoriesPage"
+msgid "Keep downloads under"
+msgstr "将下载内容控制在"
+
+#: ui/directories.slint:81
+msgctxt "DirectoriesPage"
+msgid "MB (0 = no limit)"
+msgstr "MB（0 = 无限制）"
+
+#: ui/directories.slint:87
+msgctxt "DirectoriesPage"
+msgid "Past the limit, the oldest downloads are deleted. Favorites and files you added yourself are never touched."
+msgstr "超出限制后，将删除最旧的下载文件。收藏内容和您自行添加的文件绝不会被触及。"
+
+#: ui/directories.slint:93
+msgctxt "DirectoriesPage"
+msgid "Changer Directories"
+msgstr "更换器文件夹"
+
+#: ui/directories.slint:99
+msgctxt "DirectoriesPage"
+msgid "Use download folder as primary changer directory"
+msgstr "将下载文件夹用作主更换器文件夹"
+
+#: ui/directories.slint:105
+msgctxt "DirectoriesPage"
+msgid "Primary folder"
+msgstr "主文件夹"
+
+#: ui/directories.slint:114
+msgctxt "DirectoriesPage"
+msgid "Additional directories (such as family photos) are included alongside your primary changer folder."
+msgstr "附加文件夹（如家庭照片）将与主更换器文件夹一同纳入使用。"
+
+#: ui/directories.slint:127
+msgctxt "DirectoriesPage"
+msgid "Favorites"
+msgstr "收藏夹"
+
+#: ui/directories.slint:133
+msgctxt "DirectoriesPage"
+msgid "Store favorites in a separate directory"
+msgstr "将收藏夹保存在独立文件夹中"
+
+#: ui/directories.slint:139
+msgctxt "DirectoriesPage"
+msgid "Favorites folder"
+msgstr "收藏夹文件夹"
+
+#: ui/directories.slint:146
+msgctxt "DirectoriesPage"
+msgid "Favorites are always tracked in wallpaper metadata; enabling a separate folder lets you organize favorite files on disk too."
+msgstr "收藏状态始终记录在壁纸元数据中；启用独立文件夹后，您还可以在磁盘上整理收藏文件。"
+
+#: ui/directories.slint:150
+msgctxt "DirectoriesPage"
+msgid "With a separate folder, favoriting a picture moves it there and un-favoriting moves it back. The buttons below move all the favorites you already have, either way."
+msgstr "启用独立文件夹后，收藏图片会将其移动到该文件夹，取消收藏则会移回。下方按钮可按任一方向移动您已有的全部收藏。"
+
+#: ui/directories.slint:157
+msgctxt "DirectoriesPage"
+msgid "Move my favorites now"
+msgstr "立即移动我的收藏"
+
+#: ui/directories.slint:165
+msgctxt "DirectoriesPage"
+msgid "Move favorites back to the download folder"
+msgstr "将收藏移回下载文件夹"
+
+#: ui/directories.slint:174
+msgctxt "DirectoriesPage"
+msgid "Moving favorites…"
+msgstr "正在移动收藏…"
+
+#: ui/directories.slint:179
+msgctxt "DirectoriesPage"
+msgid "Moved {}, already there {}, not found {}, failed {}."
+msgstr "已移动 {}，已在目标位置 {}，未找到 {}，失败 {}。"
+
+#: ui/general.slint:67
+msgctxt "GeneralPage"
+msgid "Language"
+msgstr "语言"
+
+#: ui/general.slint:76
+msgctxt "GeneralPage"
+msgid "Display language"
+msgstr "显示语言"
+
+#: ui/general.slint:92
+msgctxt "GeneralPage"
+msgid "Changes take effect immediately or on next restart depending on your translation backend."
+msgstr "更改将立即生效或在下次重启后生效，具体取决于您的翻译后端。"
+
+#: ui/general.slint:98
+msgctxt "GeneralPage"
+msgid "Startup & Tray"
+msgstr "启动与托盘"
+
+#: ui/general.slint:114
+msgctxt "GeneralPage"
+msgid "No system tray was found on this desktop, so the tray icon can't be shown."
+msgstr "此桌面上未找到系统托盘，因此无法显示托盘图标。"
+
+#: ui/general.slint:115
+msgctxt "GeneralPage"
+msgid "The tray icon couldn't be shown: {}"
+msgstr "无法显示托盘图标：{}"
+
+#: ui/general.slint:120
+msgctxt "GeneralPage"
+msgid "\"Start minimized\" was turned off so the window stays reachable."
+msgstr "已关闭“最小化启动”，以确保窗口仍可访问。"
+
+#: ui/general.slint:126
+msgctxt "GeneralPage"
+msgid "Show system tray icon"
+msgstr "显示系统托盘图标"
+
+#: ui/general.slint:133
+msgctxt "GeneralPage"
+msgid "Start minimized to system tray"
+msgstr "最小化启动到系统托盘"
+
+#: ui/help.slint:55
+msgctxt "HelpPage"
+msgid "Welcome! Here is how to get started. You can come back to this page at any time from the Help tab."
+msgstr "欢迎使用！以下是入门指南。您可以随时从“帮助”标签页返回此页面。"
+
+#: ui/help.slint:62
+msgctxt "HelpPage"
+msgid "Getting started"
+msgstr "入门指南"
+
+#: ui/help.slint:69
+msgctxt "HelpPage"
+msgid "1. Choose where pictures go"
+msgstr "1. 选择图片存放位置"
+
+#: ui/help.slint:70
+msgctxt "HelpPage"
+msgid "On the Directories tab, check the download folder. Everything the app downloads goes there, and the size limit only ever removes pictures the app downloaded itself."
+msgstr "在“文件夹”标签页中检查下载文件夹。应用下载的所有内容都会存放在那里，且大小限制仅会清理应用自身下载的图片。"
+
+#: ui/help.slint:74
+msgctxt "HelpPage"
+msgid "2. Pick your sources"
+msgstr "2. 选择图片来源"
+
+#: ui/help.slint:75
+msgctxt "HelpPage"
+msgid "On the Providers tab, switch on the sources you want. Wallhaven works without a key, and DeviantArt needs a free client ID and secret. Add keywords to search for, or forbidden tags to skip pictures that mention them."
+msgstr "在“提供程序”标签页中开启您需要的来源。Wallhaven 无需密钥即可使用，DeviantArt 则需要免费的客户端 ID 和密钥。您可以添加搜索关键词，或添加禁用标签以跳过包含这些标签的图片。"
+
+#: ui/help.slint:79
+msgctxt "HelpPage"
+msgid "3. Look at what arrived"
+msgstr "3. 查看已下载的图片"
+
+#: ui/help.slint:80
+msgctxt "HelpPage"
+msgid "The Wallpapers tab shows your pictures. Click one to preview it, set it as your wallpaper, mark it as a favorite, or delete it. A deleted picture is never downloaded again."
+msgstr "“壁纸”标签页会显示您的图片。点击图片可预览、设为壁纸、标记为收藏或删除。已删除的图片不会再次下载。"
+
+#: ui/help.slint:84
+msgctxt "HelpPage"
+msgid "4. Let it change your wallpaper"
+msgstr "4. 自动更换壁纸"
+
+#: ui/help.slint:85
+msgctxt "HelpPage"
+msgid "On the Changer tab, turn on automatic changing and choose how often and in what order. You can also change it right away from that tab or from the tray icon's menu."
+msgstr "在“更换器”标签页中开启自动更换，并选择更换频率和顺序。您也可以从该标签页或托盘图标菜单中立即更换。"
+
+#: ui/help.slint:89
+msgctxt "HelpPage"
+msgid "5. Keep it in the tray"
+msgstr "5. 驻留在系统托盘"
+
+#: ui/help.slint:90
+msgctxt "HelpPage"
+msgid "Closing the window leaves the app running in the system tray, so downloads and wallpaper changes keep happening. Use the tray icon's menu to open the window again or to quit. The General tab lets you turn the tray icon off, or start minimized."
+msgstr "关闭窗口后，应用仍会在系统托盘中运行，因此下载和壁纸更换会继续进行。可通过托盘图标菜单重新打开窗口或退出应用。在“常规”标签页中可关闭托盘图标或设置最小化启动。"
+
+#: ui/help.slint:96
+msgctxt "HelpPage"
+msgid "Good to know"
+msgstr "实用提示"
+
+#: ui/help.slint:103
+msgctxt "HelpPage"
+msgid "Your settings are saved automatically. Where the window was and which tab was open are remembered too."
+msgstr "您的设置会自动保存，窗口位置和上次打开的标签页也会被记住。"
+
+#: ui/help.slint:108
+msgctxt "HelpPage"
+msgid "Each source checks on its own schedule and waits between checks so it doesn't overload the website. A provider's status line shows when it will run next."
+msgstr "每个来源都按各自的计划检查，并在检查之间等待以免给网站造成过大负载。提供程序的状态行会显示下次运行的时间。"
+
+#: ui/help.slint:113
+msgctxt "HelpPage"
+msgid "Favorites can be kept in a folder of their own. Turn that on in the Directories tab."
+msgstr "收藏内容可以保存在独立文件夹中。请在“文件夹”标签页中开启此功能。"
+
+#: ui/help.slint:120
+msgctxt "HelpPage"
+msgid "More help"
+msgstr "更多帮助"
+
+#: ui/help.slint:126
+msgctxt "HelpPage"
+msgid "Open the README"
+msgstr "打开 README"
+
+#: ui/help.slint:131
+msgctxt "HelpPage"
+msgid "Report a problem or ask for a feature"
+msgstr "报告问题或提出功能建议"
+
+#: ui/help.slint:136
+msgctxt "HelpPage"
+msgid "Get a Wallhaven API key"
+msgstr "获取 Wallhaven API 密钥"
+
+#: ui/help.slint:141
+msgctxt "HelpPage"
+msgid "Register a DeviantArt app"
+msgstr "注册 DeviantArt 应用"
+
+#: ui/main.slint:24
+msgctxt "MainWindow"
+msgid "Wallpaper Download Manager"
+msgstr "壁纸下载管理器"
+
+#: ui/main.slint:50
+msgctxt "MainWindow"
+msgid "General"
+msgstr "常规"
+
+#: ui/main.slint:56
+msgctxt "MainWindow"
+msgid "Providers"
+msgstr "提供程序"
+
+#: ui/main.slint:62
+msgctxt "MainWindow"
+msgid "Changer"
+msgstr "更换器"
+
+#: ui/main.slint:68
+msgctxt "MainWindow"
+msgid "Directories"
+msgstr "文件夹"
+
+#: ui/main.slint:74
+msgctxt "MainWindow"
+msgid "Wallpapers"
+msgstr "壁纸"
+
+#: ui/main.slint:80
+msgctxt "MainWindow"
+msgid "About"
+msgstr "关于"
+
+#: ui/main.slint:86
+msgctxt "MainWindow"
+msgid "Help"
+msgstr "帮助"
+
+#: ui/main.slint:112
+msgctxt "AppTray"
+msgid "Change Wallpaper Now"
+msgstr "立即更换壁纸"
+
+#: ui/main.slint:117
+msgctxt "AppTray"
+msgid "Download Wallpapers Now"
+msgstr "立即下载壁纸"
+
+#: ui/main.slint:122
+msgctxt "AppTray"
+msgid "Settings…"
+msgstr "设置…"
+
+#: ui/main.slint:130
+msgctxt "AppTray"
+msgid "Quit"
+msgstr "退出"
+
+#: ui/providers.slint:106
+msgctxt "ProviderCardView"
+msgid "Enabled"
+msgstr "已启用"
+
+#: ui/providers.slint:113
+msgctxt "ProviderCardView"
+msgid "Own interval"
+msgstr "独立间隔"
+
+#: ui/providers.slint:129
+msgctxt "ProviderCardView"
+msgid "Sort"
+msgstr "排序"
+
+#: ui/providers.slint:147 ui/providers.slint:160
+msgctxt "ProviderCardView"
+msgid "Required"
+msgstr "必填"
+
+#: ui/providers.slint:147
+msgctxt "ProviderCardView"
+msgid "Optional"
+msgstr "可选"
+
+#: ui/providers.slint:167
+msgctxt "ProviderCardView"
+msgid "Market"
+msgstr "市场"
+
+#: ui/providers.slint:173
+msgctxt "ProviderCardView"
+msgid "System locale, e.g. en-US"
+msgstr "系统区域设置，例如 zh-CN"
+
+#: ui/providers.slint:180
+msgctxt "ProviderCardView"
+msgid "Include sketchy"
+msgstr "包含尺度偏大内容"
+
+#: ui/providers.slint:186
+msgctxt "ProviderCardView"
+msgid "Include NSFW (needs an API key)"
+msgstr "包含 NSFW 内容（需要 API 密钥）"
+
+#: ui/providers.slint:207
+msgctxt "ProvidersPage"
+msgid "Schedule"
+msgstr "计划"
+
+#: ui/providers.slint:211
+msgctxt "ProvidersPage"
+msgid "Check providers automatically"
+msgstr "自动检查提供程序"
+
+#: ui/providers.slint:217
+msgctxt "ProvidersPage"
+msgid "Every"
+msgstr "每"
+
+#: ui/providers.slint:224
+msgctxt "ProvidersPage"
+msgid "Each provider also has a minimum gap that this can't go below."
+msgstr "每个提供程序还有最小间隔限制，此设置不能低于该值。"
+
+#: ui/providers.slint:231
+msgctxt "ProvidersPage"
+msgid "Checking…"
+msgstr "正在检查…"
+
+#: ui/providers.slint:231
+msgctxt "ProvidersPage"
+msgid "Download now"
+msgstr "立即下载"
+
+#: ui/providers.slint:245
+msgctxt "ProvidersPage"
+msgid "Keywords"
+msgstr "关键词"
+
+#: ui/providers.slint:250
+msgctxt "ProvidersPage"
+msgid "Add a keyword"
+msgstr "添加关键词"
+
+#: ui/providers.slint:256
+msgctxt "ProvidersPage"
+msgid "One is picked at random for each check. With none, everything is searched."
+msgstr "每次检查时会随机选择一个。未添加时将搜索所有内容。"
+
+#: ui/providers.slint:262
+msgctxt "ProvidersPage"
+msgid "Forbidden tags"
+msgstr "禁用标签"
+
+#: ui/providers.slint:267
+msgctxt "ProvidersPage"
+msgid "Add a tag to avoid"
+msgstr "添加要规避的标签"
+
+#: ui/providers.slint:273
+msgctxt "ProvidersPage"
+msgid "Images with a tag containing any of these are skipped."
+msgstr "包含任一此类标签的图像将被跳过。"
+
+#: ui/providers.slint:279
+msgctxt "ProvidersPage"
+msgid "Image Sizes"
+msgstr "图像尺寸"
+
+#: ui/providers.slint:284
+msgctxt "ProvidersPage"
+msgid "Accept"
+msgstr "接受"
+
+#: ui/providers.slint:289
+msgctxt "ProvidersPage"
+msgid "Any size"
+msgstr "任意尺寸"
+
+#: ui/providers.slint:289
+msgctxt "ProvidersPage"
+msgid "At least a target size"
+msgstr "至少达到目标尺寸"
+
+#: ui/providers.slint:289
+msgctxt "ProvidersPage"
+msgid "Exactly a target size"
+msgstr "精确匹配目标尺寸"
+
+#: ui/providers.slint:322
+msgctxt "ProvidersPage"
+msgid "Remove"
+msgstr "移除"
+
+#: ui/providers.slint:331
+msgctxt "ProvidersPage"
+msgid "Add size"
+msgstr "添加尺寸"
+
+#: ui/providers.slint:337
+msgctxt "ProvidersPage"
+msgid "Rescan monitors"
+msgstr "重新扫描显示器"
+
+#: ui/providers.slint:347
+msgctxt "ProvidersPage"
+msgid "Providers"
+msgstr "提供程序"
+
+#: ui/wallpapers.slint:156
+msgctxt "ItemActions"
+msgid "Set on all screens"
+msgstr "设为所有屏幕壁纸"
+
+#: ui/wallpapers.slint:161
+msgctxt "ItemActions"
+msgid "Set on primary screen"
+msgstr "设为主屏幕壁纸"
+
+#: ui/wallpapers.slint:165
+msgctxt "ItemActions"
+msgid "★ Remove from favorites"
+msgstr "★ 取消收藏"
+
+#: ui/wallpapers.slint:165
+msgctxt "ItemActions"
+msgid "☆ Add to favorites"
+msgstr "☆ 添加到收藏"
+
+#: ui/wallpapers.slint:169
+msgctxt "ItemActions"
+msgid "Open its web page"
+msgstr "打开其网页"
+
+#: ui/wallpapers.slint:173
+msgctxt "ItemActions"
+msgid "Open the author's page"
+msgstr "打开作者主页"
+
+#: ui/wallpapers.slint:177
+msgctxt "ItemActions"
+msgid "Delete…"
+msgstr "删除…"
+
+#: ui/wallpapers.slint:184
+msgctxt "ItemActions"
+msgid "Delete this file? It won't be downloaded again."
+msgstr "要删除此文件吗？删除后不会再次下载。"
+
+#: ui/wallpapers.slint:185
+msgctxt "ItemActions"
+msgid "Delete this file?"
+msgstr "要删除此文件吗？"
+
+#: ui/wallpapers.slint:190
+msgctxt "ItemActions"
+msgid "Delete"
+msgstr "删除"
+
+#: ui/wallpapers.slint:197
+msgctxt "ItemActions"
+msgid "Cancel"
+msgstr "取消"
+
+#: ui/wallpapers.slint:213
+msgctxt "PageBar"
+msgid "Page"
+msgstr "页码"
+
+#: ui/wallpapers.slint:223
+msgctxt "PageBar"
+msgid "of "
+msgstr " / "
+
+#: ui/wallpapers.slint:235
+msgctxt "PageBar"
+msgid "Per page"
+msgstr "每页显示"
+
+#: ui/wallpapers.slint:252
+msgctxt "GalleryView"
+msgid "Search title, author or tag"
+msgstr "搜索标题、作者或标签"
+
+#: ui/wallpapers.slint:258
+msgctxt "GalleryView"
+msgid "Refresh"
+msgstr "刷新"
+
+#: ui/wallpapers.slint:262
+msgctxt "GalleryView"
+msgid "Open folder"
+msgstr "打开文件夹"
+
+#: ui/wallpapers.slint:268
+msgctxt "GalleryView"
+msgid "Source"
+msgstr "来源"
+
+#: ui/wallpapers.slint:277
+msgctxt "GalleryView"
+msgid "Sort by date"
+msgstr "按日期排序"
+
+#: ui/wallpapers.slint:281
+msgctxt "GalleryView"
+msgid "Newest first"
+msgstr "最新优先"
+
+#: ui/wallpapers.slint:281
+msgctxt "GalleryView"
+msgid "Oldest first"
+msgstr "最早优先"
+
+#: ui/wallpapers.slint:289
+msgctxt "GalleryView"
+msgid "Favorites only"
+msgstr "仅看收藏"
+
+#: ui/wallpapers.slint:319
+msgctxt "GalleryView"
+msgid "No wallpapers to show yet."
+msgstr "暂无可显示的壁纸。"
+
+#: ui/wallpapers.slint:378
+msgctxt "PreviewView"
+msgid "Loading preview…"
+msgstr "正在加载预览…"
+
+#: ui/wallpapers.slint:387
+msgctxt "PreviewView"
+msgid "◀ Previous"
+msgstr "◀ 上一张"
+
+#: ui/wallpapers.slint:409
+msgctxt "PreviewView"
+msgid "Next ▶"
+msgstr "下一张 ▶"
+
+#: ui/wallpapers.slint:421
+msgctxt "PreviewView"
+msgid "Close"
+msgstr "关闭"
+
+#: ui/wallpapers.slint:470
+msgctxt "PreviewWindow"
+msgid "Wallpaper Preview"
+msgstr "壁纸预览"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "OK"
+msgstr "确定"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Cancel"
+msgstr "取消"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Apply"
+msgstr "应用"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Close"
+msgstr "关闭"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Reset"
+msgstr "重置"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Help"
+msgstr "帮助"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Yes"
+msgstr "是"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "No"
+msgstr "否"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Abort"
+msgstr "中止"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Retry"
+msgstr "重试"
+
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Ignore"
+msgstr "忽略"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Undo"
+msgstr "撤销"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Redo"
+msgstr "重做"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Cut"
+msgstr "剪切"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Copy"
+msgstr "复制"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Paste"
+msgstr "粘贴"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Select All"
+msgstr "全选"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Cut"
+msgstr "剪切"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Copy"
+msgstr "复制"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Paste"
+msgstr "粘贴"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Select All"
+msgstr "全选"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Enter date"
+msgstr "输入日期"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Toggle selection mode"
+msgstr "切换选择模式"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Previous month"
+msgstr "上个月"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Next month"
+msgstr "下个月"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Sunday"
+msgid "S"
+msgstr "日"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Monday"
+msgid "M"
+msgstr "一"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Tuesday"
+msgid "T"
+msgstr "二"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Wednesday"
+msgid "W"
+msgstr "三"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Thursday"
+msgid "T"
+msgstr "四"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Friday"
+msgid "F"
+msgstr "五"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Saturday"
+msgid "S"
+msgstr "六"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TimePickerBase"
+msgid "hour"
+msgstr "时"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TimePickerBase"
+msgid "minute"
+msgstr "分"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "PeriodSelector"
+msgid "AM or PM"
+msgstr "上午或下午"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "Clock"
+msgid "{} Hours or minutes of {}"
+msgstr "{}的{}小时或分钟"

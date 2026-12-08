@@ -34,7 +34,10 @@ impl Translations {
     pub fn locale(self) -> &'static str {
         match self {
             Self::En => "en",
+            Self::De => "de",
             Self::Es => "es",
+            Self::Ja => "ja",
+            Self::ZhHans => "zh-Hans",
         }
     }
 }
@@ -45,9 +48,12 @@ mod tests {
 
     use super::*;
 
+    const ALL: [Translations; 5] =
+        [Translations::En, Translations::De, Translations::Es, Translations::Ja, Translations::ZhHans];
+
     #[test]
     fn every_language_but_english_has_a_translation_file() {
-        for language in [Translations::En, Translations::Es] {
+        for language in ALL {
             if language == Translations::En {
                 continue;
             }
@@ -64,6 +70,21 @@ mod tests {
     fn the_language_is_saved_by_name() {
         let text = toml::to_string(&GeneralConfig { language: Translations::Es, ..Default::default() }).unwrap();
         assert!(text.contains("language = \"es\"\n"), "{text}");
+    }
+
+    #[test]
+    fn every_language_has_its_own_saved_name_and_folder_name() {
+        let saved = ["en", "de", "es", "ja", "zh_hans"];
+        for (language, name) in ALL.into_iter().zip(saved) {
+            let text = toml::to_string(&GeneralConfig { language, ..Default::default() }).unwrap();
+            assert!(text.contains(&format!("language = \"{name}\"\n")), "{text}");
+            let back: GeneralConfig = toml::from_str(&text).unwrap();
+            assert_eq!(back.language, language);
+        }
+        let mut folders: Vec<_> = ALL.iter().map(|l| l.locale()).collect();
+        folders.sort_unstable();
+        folders.dedup();
+        assert_eq!(folders.len(), ALL.len(), "two languages share a folder");
     }
 
     #[test]

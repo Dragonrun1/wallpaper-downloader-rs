@@ -1,0 +1,1298 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: de\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: po-bundle\n"
+
+#: src/background.rs:119
+msgid "Checking {providers}…"
+msgstr "Überprüfe {providers}…"
+
+#: src/background.rs:132
+msgid "Nothing to check: no provider is enabled."
+msgstr "Nichts zu überprüfen: Kein Anbieter ist aktiviert."
+
+#: src/background.rs:135
+msgid "{provider}: can't check yet, next check allowed in {wait}"
+msgstr "{provider}: Noch keine Überprüfung möglich, nächste Überprüfung in {wait}"
+
+#: src/changer/engine.rs:72
+msgid "No saved wallpapers to restore"
+msgstr "Keine gespeicherten Hintergrundbilder zum Wiederherstellen vorhanden"
+
+#: src/changer/engine.rs:94
+msgid "No images found in the selected directories"
+msgstr "Keine Bilder in den ausgewählten Ordnern gefunden"
+
+#: src/changer/engine.rs:109
+msgid "{path} no longer exists"
+msgstr "{path} existiert nicht mehr"
+
+#: src/changer/engine.rs:177
+msgid "No screens detected"
+msgstr "Keine Bildschirme erkannt"
+
+#: src/changer_tab/mod.rs:175
+msgid "Error: {error}"
+msgstr "Fehler: {error}"
+
+#: src/directories/mod.rs:113
+msgid "The separate favorites folder is not switched on."
+msgstr "Der separate Favoritenordner ist nicht aktiviert."
+
+#: src/directories/mod.rs:114
+msgid "There is no download folder set."
+msgstr "Es ist kein Download-Ordner festgelegt."
+
+#: src/directories/mod.rs:120 src/wallpapers_tab.rs:609
+msgid "{folder} can't be reached. Is the drive connected?"
+msgstr "{folder} ist nicht erreichbar. Ist das Laufwerk verbunden?"
+
+#: src/providers/deviantart.rs:80
+msgid "DeviantArt needs a client ID and secret: register an app at deviantart.com/developers"
+msgstr "DeviantArt benötigt eine Client-ID und ein Client-Secret: Registriere eine App unter deviantart.com/developers"
+
+#: src/providers/deviantart.rs:116
+msgid "Client ID"
+msgstr "Client-ID"
+
+#: src/providers/deviantart.rs:117
+msgid "Client secret"
+msgstr "Client-Secret"
+
+#: src/providers/deviantart.rs:120
+msgid "Needs a free app from deviantart.com/developers. Browses a tag: your keyword with spaces removed, or \"wallpaper\"."
+msgstr "Benötigt eine kostenlose App von deviantart.com/developers. Durchsucht ein Tag: dein Schlüsselwort ohne Leerzeichen oder „wallpaper“."
+
+#: src/providers/dual_monitor.rs:84
+msgid "Images made for two monitors side by side."
+msgstr "Bilder, die für zwei Monitore nebeneinander erstellt wurden."
+
+#: src/providers/mod.rs:100
+msgctxt "sort order"
+msgid "Relevance"
+msgstr "Relevanz"
+
+#: src/providers/mod.rs:101
+msgctxt "sort order"
+msgid "Newest"
+msgstr "Neueste"
+
+#: src/providers/mod.rs:102
+msgctxt "sort order"
+msgid "Top rated"
+msgstr "Bestbewertet"
+
+#: src/providers/mod.rs:103
+msgctxt "sort order"
+msgid "Most viewed"
+msgstr "Meistgesehen"
+
+#: src/providers/mod.rs:104
+msgctxt "sort order"
+msgid "Most favorite"
+msgstr "Beliebteste"
+
+#: src/providers/mod.rs:105
+msgctxt "sort order"
+msgid "Random"
+msgstr "Zufällig"
+
+#: src/providers/schedule.rs:42
+msgctxt "duration"
+msgid "{secs}s"
+msgstr "{secs} s"
+
+#: src/providers/schedule.rs:43
+msgctxt "duration"
+msgid "{mins}m"
+msgstr "{mins} Min."
+
+#: src/providers/schedule.rs:44
+msgctxt "duration"
+msgid "{hours}h"
+msgstr "{hours} Std."
+
+#: src/providers/schedule.rs:45
+msgctxt "duration"
+msgid "{hours}h {mins}m"
+msgstr "{hours} Std. {mins} Min."
+
+#: src/providers/schedule.rs:46
+msgctxt "duration"
+msgid "{days}d"
+msgstr "{days} T."
+
+#: src/providers/schedule.rs:47
+msgctxt "duration"
+msgid "{days}d {hours}h"
+msgstr "{days} T. {hours} Std."
+
+#: src/providers/schedule.rs:197
+msgid "Disabled"
+msgstr "Deaktiviert"
+
+#: src/providers/schedule.rs:201
+msgid "Due now"
+msgstr "Jetzt fällig"
+
+#: src/providers/schedule.rs:203
+msgid "Rate limited by the service · next check in {wait}"
+msgstr "Anfragelimit durch den Dienst erreicht · nächste Überprüfung in {wait}"
+
+#: src/providers/schedule.rs:206
+msgid "Next check in {wait}"
+msgstr "Nächste Überprüfung in {wait}"
+
+#: src/providers/schedule.rs:207
+msgid "Automatic checks are off"
+msgstr "Automatische Überprüfungen sind aus"
+
+#: src/providers/schedule.rs:214
+msgid "{status} · last check failed: {error}"
+msgstr "{status} · letzte Überprüfung fehlgeschlagen: {error}"
+
+#: src/providers/schedule.rs:217
+msgid "{status} · last check {ago} ago"
+msgstr "{status} · letzte Überprüfung vor {ago}"
+
+#: src/providers/service.rs:179
+msgid "the run failed: {error}"
+msgstr "der Durchlauf ist fehlgeschlagen: {error}"
+
+#: src/providers/service.rs:186
+msgid "{provider}: downloaded {file} ({width}×{height})"
+msgstr "{provider}: {file} heruntergeladen ({width}×{height})"
+
+#: src/providers/service.rs:194
+msgid "{provider}: nothing new"
+msgstr "{provider}: nichts Neues"
+
+#: src/providers/service.rs:195
+msgid "{provider}: failed: {error}"
+msgstr "{provider}: fehlgeschlagen: {error}"
+
+#: src/providers/service.rs:205
+msgid "Storage: deleted 1 old file, freed {freed}; downloads now use {used} of {limit}"
+msgstr "Speicher: 1 alte Datei gelöscht, {freed} freigegeben; Downloads belegen jetzt {used} von {limit}"
+
+#: src/providers/service.rs:214
+msgid "Storage: deleted {count} old files, freed {freed}; downloads now use {used} of {limit}"
+msgstr "Speicher: {count} alte Dateien gelöscht, {freed} freigegeben; Downloads belegen jetzt {used} von {limit}"
+
+#: src/providers/service.rs:226
+msgid "Storage: still over the limit ({used} of {limit}); favorites and new downloads are kept"
+msgstr "Speicher: immer noch über dem Limit ({used} von {limit}); Favoriten und neue Downloads bleiben erhalten"
+
+#: src/providers/service.rs:239
+msgctxt "size"
+msgid "{value} MB"
+msgstr "{value} MB"
+
+#: src/providers/wallhaven.rs:124
+msgid "API key"
+msgstr "API-Schlüssel"
+
+#: src/providers/wallhaven.rs:128
+msgid "An API key is optional; NSFW content needs one."
+msgstr "Ein API-Schlüssel ist optional; NSFW-Inhalte erfordern einen."
+
+#: src/providers/wallpaper_fusion.rs:99
+msgid "Sorting only applies when there is a keyword."
+msgstr "Die Sortierung gilt nur, wenn ein Schlüsselwort angegeben ist."
+
+#: src/providers_tab.rs:42
+msgid "minimum {interval}"
+msgstr "Minimum {interval}"
+
+#: src/providers_tab.rs:52
+msgid "Doesn't use keywords."
+msgstr "Verwendet keine Schlüsselwörter."
+
+#: src/providers_tab.rs:62
+msgctxt "sort order"
+msgid "Default"
+msgstr "Standard"
+
+#: src/wallpapers/gallery.rs:117
+msgid "All sources"
+msgstr "Alle Quellen"
+
+#: src/wallpapers/gallery.rs:119
+msgid "Other files"
+msgstr "Andere Dateien"
+
+#: src/wallpapers/gallery.rs:255
+msgid "Title"
+msgstr "Titel"
+
+#: src/wallpapers/gallery.rs:258
+msgid "Description"
+msgstr "Beschreibung"
+
+#: src/wallpapers/gallery.rs:259
+msgid "Source"
+msgstr "Quelle"
+
+#: src/wallpapers/gallery.rs:259 src/wallpapers_tab.rs:287
+msgid "Other file"
+msgstr "Andere Datei"
+
+#: src/wallpapers/gallery.rs:260
+msgid "Author"
+msgstr "Autor"
+
+#: src/wallpapers/gallery.rs:261
+msgid "Size"
+msgstr "Größe"
+
+#: src/wallpapers/gallery.rs:262
+msgid "Added"
+msgstr "Hinzugefügt"
+
+#: src/wallpapers/gallery.rs:263
+msgid "Favorites"
+msgstr "Favoriten"
+
+#: src/wallpapers/gallery.rs:264
+msgid "Rating"
+msgstr "Bewertung"
+
+#: src/wallpapers/gallery.rs:265
+msgid "Tags"
+msgstr "Schlagwörter"
+
+#: src/wallpapers/gallery.rs:266
+msgid "Page"
+msgstr "Seite"
+
+#: src/wallpapers/gallery.rs:267
+msgid "Author page"
+msgstr "Autorseite"
+
+#: src/wallpapers/gallery.rs:268
+msgid "Image URL"
+msgstr "Bild-URL"
+
+#: src/wallpapers/gallery.rs:269
+msgid "ID"
+msgstr "ID"
+
+#: src/wallpapers/gallery.rs:270
+msgid "File"
+msgstr "Datei"
+
+#: src/wallpapers/gallery.rs:272
+msgid "Favorite"
+msgstr "Favorit"
+
+#: src/wallpapers/gallery.rs:272
+msgid "Yes"
+msgstr "Ja"
+
+#: src/wallpapers_tab.rs:386
+msgid "No wallpapers"
+msgstr "Keine Hintergrundbilder"
+
+#: src/wallpapers_tab.rs:388
+msgid "{first}–{last} of {total}  ·  {favorites} favorites"
+msgstr "{first}–{last} von {total}  ·  {favorites} Favoriten"
+
+#: src/wallpapers_tab.rs:474
+msgid "{position} of {count}"
+msgstr "{position} von {count}"
+
+#: src/wallpapers_tab.rs:613
+msgid "Could not move {title} to {folder}: {error}"
+msgstr "{title} konnte nicht nach {folder} verschoben werden: {error}"
+
+#: src/wallpapers_tab.rs:644
+msgid "That file's path can't be used."
+msgstr "Der Pfad dieser Datei kann nicht verwendet werden."
+
+#: src/wallpapers_tab.rs:650
+msgid "Set {title} on the primary screen."
+msgstr "{title} auf dem primären Bildschirm festgelegt."
+
+#: src/wallpapers_tab.rs:652
+msgid "Set {title} on all screens."
+msgstr "{title} auf allen Bildschirmen festgelegt."
+
+#: src/wallpapers_tab.rs:656
+msgid "Could not set the wallpaper: {error}"
+msgstr "Hintergrundbild konnte nicht festgelegt werden: {error}"
+
+#: src/wallpapers_tab.rs:669
+msgid "Could not delete {file}: {error}"
+msgstr "{file} konnte nicht gelöscht werden: {error}"
+
+#: src/wallpapers_tab.rs:690
+msgid "Deleted {title}."
+msgstr "{title} gelöscht."
+
+#: src/wallpapers_tab.rs:719 src/wallpapers_tab.rs:726
+msgid "Could not open {target}: {error}"
+msgstr "{target} konnte nicht geöffnet werden: {error}"
+
+#: ui/changer.slint:114
+msgctxt "ChangerPage"
+msgid "Schedule"
+msgstr "Zeitplan"
+
+#: ui/changer.slint:118
+msgctxt "ChangerPage"
+msgid "Change wallpaper automatically"
+msgstr "Hintergrundbild automatisch wechseln"
+
+#: ui/changer.slint:124
+msgctxt "ChangerPage"
+msgid "Every"
+msgstr "Alle"
+
+#: ui/changer.slint:132
+msgctxt "ChangerPage"
+msgid "Order"
+msgstr "Reihenfolge"
+
+#: ui/changer.slint:137
+msgctxt "ChangerPage"
+msgid "Randomly"
+msgstr "Zufällig"
+
+#: ui/changer.slint:137
+msgctxt "ChangerPage"
+msgid "Oldest to newest"
+msgstr "Älteste zuerst"
+
+#: ui/changer.slint:137
+msgctxt "ChangerPage"
+msgid "Newest to oldest"
+msgstr "Neueste zuerst"
+
+#: ui/changer.slint:150
+msgctxt "ChangerPage"
+msgid "Monitors"
+msgstr "Monitore"
+
+#: ui/changer.slint:156
+msgctxt "ChangerPage"
+msgid "Primary monitor only"
+msgstr "Nur Hauptmonitor"
+
+#: ui/changer.slint:157
+msgctxt "ChangerPage"
+msgid "Different image on each monitor"
+msgstr "Auf jedem Monitor ein anderes Bild"
+
+#: ui/changer.slint:158
+msgctxt "ChangerPage"
+msgid "Same image on all monitors"
+msgstr "Auf allen Monitoren dasselbe Bild"
+
+#: ui/changer.slint:172
+msgctxt "ChangerPage"
+msgid "Restore the last wallpaper when the app starts"
+msgstr "Letztes Hintergrundbild beim Starten der App wiederherstellen"
+
+#: ui/changer.slint:178
+msgctxt "ChangerPage"
+msgid "This desktop can only set one wallpaper for all screens."
+msgstr "Diese Desktop-Umgebung kann nur ein Hintergrundbild für alle Bildschirme festlegen."
+
+#: ui/changer.slint:185
+msgctxt "ChangerPage"
+msgid "Sources"
+msgstr "Quellen"
+
+#: ui/changer.slint:189
+msgctxt "ChangerPage"
+msgid "Primary folder: "
+msgstr "Hauptordner: "
+
+#: ui/changer.slint:191 ui/changer.slint:192
+msgctxt "ChangerPage"
+msgid "Not set"
+msgstr "Nicht festgelegt"
+
+#: ui/changer.slint:198
+msgctxt "ChangerPage"
+msgid "Additional folders: "
+msgstr "Zusätzliche Ordner: "
+
+#: ui/changer.slint:205
+msgctxt "ChangerPage"
+msgid "Screens"
+msgstr "Bildschirme"
+
+#: ui/changer.slint:221
+msgctxt "ChangerPage"
+msgid "Change Now"
+msgstr "Jetzt wechseln"
+
+#: ui/changer.slint:226
+msgctxt "ChangerPage"
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: ui/components/folder_list_editor.slint:7
+msgctxt "FolderListEditor"
+msgid "No additional directories added yet"
+msgstr "Noch keine zusätzlichen Ordner hinzugefügt"
+
+#: ui/components/folder_list_editor.slint:8
+msgctxt "FolderListEditor"
+msgid "Add directory…"
+msgstr "Ordner hinzufügen…"
+
+#: ui/components/folder_list_editor.slint:31
+msgctxt "FolderListEditor"
+msgid "Remove"
+msgstr "Entfernen"
+
+#: ui/components/folder_picker_field.slint:6
+msgctxt "FolderPickerField"
+msgid "Download folder"
+msgstr "Download-Ordner"
+
+#: ui/components/folder_picker_field.slint:27
+msgctxt "FolderPickerField"
+msgid "Browse…"
+msgstr "Durchsuchen…"
+
+#: ui/components/interval_picker.slint:6
+msgctxt "IntervalPicker"
+msgid "Every"
+msgstr "Alle"
+
+#: ui/components/interval_picker.slint:7
+msgctxt "IntervalPicker"
+msgid "Seconds"
+msgstr "Sekunden"
+
+#: ui/components/interval_picker.slint:7
+msgctxt "IntervalPicker"
+msgid "Minutes"
+msgstr "Minuten"
+
+#: ui/components/interval_picker.slint:7
+msgctxt "IntervalPicker"
+msgid "Hours"
+msgstr "Stunden"
+
+#: ui/components/string_list_editor.slint:23
+msgctxt "StringListEditor"
+msgid "Remove"
+msgstr "Entfernen"
+
+#: ui/components/string_list_editor.slint:39
+msgctxt "StringListEditor"
+msgid "Add"
+msgstr "Hinzufügen"
+
+#: ui/directories.slint:54
+msgctxt "DirectoriesPage"
+msgid "Providers & Storage"
+msgstr "Anbieter & Speicher"
+
+#: ui/directories.slint:60
+msgctxt "DirectoriesPage"
+msgid "Download folder"
+msgstr "Download-Ordner"
+
+#: ui/directories.slint:69
+msgctxt "DirectoriesPage"
+msgid "Keep downloads under"
+msgstr "Downloads halten unter"
+
+#: ui/directories.slint:81
+msgctxt "DirectoriesPage"
+msgid "MB (0 = no limit)"
+msgstr "MB (0 = kein Limit)"
+
+#: ui/directories.slint:87
+msgctxt "DirectoriesPage"
+msgid "Past the limit, the oldest downloads are deleted. Favorites and files you added yourself are never touched."
+msgstr "Über dem Limit werden die ältesten Downloads gelöscht. Favoriten und selbst hinzugefügte Dateien werden niemals angerührt."
+
+#: ui/directories.slint:93
+msgctxt "DirectoriesPage"
+msgid "Changer Directories"
+msgstr "Wechsler-Ordner"
+
+#: ui/directories.slint:99
+msgctxt "DirectoriesPage"
+msgid "Use download folder as primary changer directory"
+msgstr "Download-Ordner als Hauptordner für den Wechsler verwenden"
+
+#: ui/directories.slint:105
+msgctxt "DirectoriesPage"
+msgid "Primary folder"
+msgstr "Hauptordner"
+
+#: ui/directories.slint:114
+msgctxt "DirectoriesPage"
+msgid "Additional directories (such as family photos) are included alongside your primary changer folder."
+msgstr "Zusätzliche Ordner (wie etwa Familienfotos) werden zusammen mit deinem Hauptordner für den Wechsler einbezogen."
+
+#: ui/directories.slint:127
+msgctxt "DirectoriesPage"
+msgid "Favorites"
+msgstr "Favoriten"
+
+#: ui/directories.slint:133
+msgctxt "DirectoriesPage"
+msgid "Store favorites in a separate directory"
+msgstr "Favoriten in einem separaten Ordner speichern"
+
+#: ui/directories.slint:139
+msgctxt "DirectoriesPage"
+msgid "Favorites folder"
+msgstr "Favoritenordner"
+
+#: ui/directories.slint:146
+msgctxt "DirectoriesPage"
+msgid "Favorites are always tracked in wallpaper metadata; enabling a separate folder lets you organize favorite files on disk too."
+msgstr "Favoriten werden immer in den Metadaten der Hintergrundbilder erfasst; ein separater Ordner ermöglicht es dir zusätzlich, Favoritendateien auf dem Datenträger zu organisieren."
+
+#: ui/directories.slint:150
+msgctxt "DirectoriesPage"
+msgid "With a separate folder, favoriting a picture moves it there and un-favoriting moves it back. The buttons below move all the favorites you already have, either way."
+msgstr "Bei einem separaten Ordner verschiebt das Markieren als Favorit ein Bild dorthin und das Entfernen der Markierung wieder zurück. Die Schaltflächen unten verschieben alle bereits vorhandenen Favoriten in die jeweilige Richtung."
+
+#: ui/directories.slint:157
+msgctxt "DirectoriesPage"
+msgid "Move my favorites now"
+msgstr "Meine Favoriten jetzt verschieben"
+
+#: ui/directories.slint:165
+msgctxt "DirectoriesPage"
+msgid "Move favorites back to the download folder"
+msgstr "Favoriten zurück in den Download-Ordner verschieben"
+
+#: ui/directories.slint:174
+msgctxt "DirectoriesPage"
+msgid "Moving favorites…"
+msgstr "Favoriten werden verschoben…"
+
+#: ui/directories.slint:179
+msgctxt "DirectoriesPage"
+msgid "Moved {}, already there {}, not found {}, failed {}."
+msgstr "Verschoben {}, bereits dort {}, nicht gefunden {}, fehlgeschlagen {}."
+
+#: ui/general.slint:67
+msgctxt "GeneralPage"
+msgid "Language"
+msgstr "Sprache"
+
+#: ui/general.slint:76
+msgctxt "GeneralPage"
+msgid "Display language"
+msgstr "Anzeigesprache"
+
+#: ui/general.slint:92
+msgctxt "GeneralPage"
+msgid "Changes take effect immediately or on next restart depending on your translation backend."
+msgstr "Änderungen werden je nach Übersetzungs-Backend sofort oder beim nächsten Neustart wirksam."
+
+#: ui/general.slint:98
+msgctxt "GeneralPage"
+msgid "Startup & Tray"
+msgstr "Start & Systemleiste"
+
+#: ui/general.slint:114
+msgctxt "GeneralPage"
+msgid "No system tray was found on this desktop, so the tray icon can't be shown."
+msgstr "Auf diesem Desktop wurde keine Systemleiste gefunden, daher kann das Symbol nicht angezeigt werden."
+
+#: ui/general.slint:115
+msgctxt "GeneralPage"
+msgid "The tray icon couldn't be shown: {}"
+msgstr "Das Symbol in der Systemleiste konnte nicht angezeigt werden: {}"
+
+#: ui/general.slint:120
+msgctxt "GeneralPage"
+msgid "\"Start minimized\" was turned off so the window stays reachable."
+msgstr "„Minimiert starten“ wurde deaktiviert, damit das Fenster erreichbar bleibt."
+
+#: ui/general.slint:126
+msgctxt "GeneralPage"
+msgid "Show system tray icon"
+msgstr "Symbol in der Systemleiste anzeigen"
+
+#: ui/general.slint:133
+msgctxt "GeneralPage"
+msgid "Start minimized to system tray"
+msgstr "Minimiert in die Systemleiste starten"
+
+#: ui/help.slint:55
+msgctxt "HelpPage"
+msgid "Welcome! Here is how to get started. You can come back to this page at any time from the Help tab."
+msgstr "Willkommen! So fängst du an. Du kannst über den Hilfe-Tab jederzeit auf diese Seite zurückkehren."
+
+#: ui/help.slint:62
+msgctxt "HelpPage"
+msgid "Getting started"
+msgstr "Erste Schritte"
+
+#: ui/help.slint:69
+msgctxt "HelpPage"
+msgid "1. Choose where pictures go"
+msgstr "1. Zielort für Bilder festlegen"
+
+#: ui/help.slint:70
+msgctxt "HelpPage"
+msgid "On the Directories tab, check the download folder. Everything the app downloads goes there, and the size limit only ever removes pictures the app downloaded itself."
+msgstr "Prüfe auf dem Tab „Ordner“ den Download-Ordner. Alles, was die App herunterlädt, landet dort, und das Größenlimit entfernt ausschließlich Bilder, die die App selbst heruntergeladen hat."
+
+#: ui/help.slint:74
+msgctxt "HelpPage"
+msgid "2. Pick your sources"
+msgstr "2. Quellen auswählen"
+
+#: ui/help.slint:75
+msgctxt "HelpPage"
+msgid "On the Providers tab, switch on the sources you want. Wallhaven works without a key, and DeviantArt needs a free client ID and secret. Add keywords to search for, or forbidden tags to skip pictures that mention them."
+msgstr "Aktiviere auf dem Tab „Anbieter“ die gewünschten Quellen. Wallhaven funktioniert ohne Schlüssel, und DeviantArt benötigt eine kostenlose Client-ID und ein Client-Secret. Füge Suchbegriffe hinzu oder verbotene Tags, um Bilder mit diesen Tags zu überspringen."
+
+#: ui/help.slint:79
+msgctxt "HelpPage"
+msgid "3. Look at what arrived"
+msgstr "3. Neu eingetroffene Bilder ansehen"
+
+#: ui/help.slint:80
+msgctxt "HelpPage"
+msgid "The Wallpapers tab shows your pictures. Click one to preview it, set it as your wallpaper, mark it as a favorite, or delete it. A deleted picture is never downloaded again."
+msgstr "Der Tab „Hintergrundbilder“ zeigt deine Bilder. Klicke auf ein Bild für eine Vorschau, um es als Hintergrundbild festzulegen, als Favorit zu markieren oder zu löschen. Ein gelöschtes Bild wird nie wieder heruntergeladen."
+
+#: ui/help.slint:84
+msgctxt "HelpPage"
+msgid "4. Let it change your wallpaper"
+msgstr "4. Hintergrundbild automatisch wechseln lassen"
+
+#: ui/help.slint:85
+msgctxt "HelpPage"
+msgid "On the Changer tab, turn on automatic changing and choose how often and in what order. You can also change it right away from that tab or from the tray icon's menu."
+msgstr "Aktiviere auf dem Tab „Wechsler“ den automatischen Wechsel und lege Intervall und Reihenfolge fest. Du kannst das Bild auch direkt über diesen Tab oder das Menü des Symbols in der Systemleiste wechseln."
+
+#: ui/help.slint:89
+msgctxt "HelpPage"
+msgid "5. Keep it in the tray"
+msgstr "5. In der Systemleiste belassen"
+
+#: ui/help.slint:90
+msgctxt "HelpPage"
+msgid "Closing the window leaves the app running in the system tray, so downloads and wallpaper changes keep happening. Use the tray icon's menu to open the window again or to quit. The General tab lets you turn the tray icon off, or start minimized."
+msgstr "Beim Schließen des Fensters läuft die App weiter in der Systemleiste, sodass Downloads und Hintergrundbildwechsel fortgesetzt werden. Über das Menü des Systemleistensymbols kannst du das Fenster wieder öffnen oder die App beenden. Auf dem Tab „Allgemein“ kannst du das Symbol deaktivieren oder minimiert starten."
+
+#: ui/help.slint:96
+msgctxt "HelpPage"
+msgid "Good to know"
+msgstr "Gut zu wissen"
+
+#: ui/help.slint:103
+msgctxt "HelpPage"
+msgid "Your settings are saved automatically. Where the window was and which tab was open are remembered too."
+msgstr "Deine Einstellungen werden automatisch gespeichert. Auch die Fensterposition und der zuletzt geöffnete Tab werden gemerkt."
+
+#: ui/help.slint:108
+msgctxt "HelpPage"
+msgid "Each source checks on its own schedule and waits between checks so it doesn't overload the website. A provider's status line shows when it will run next."
+msgstr "Jede Quelle prüft nach ihrem eigenen Zeitplan und wartet zwischen den Überprüfungen, um die Website nicht zu überlasten. Die Statuszeile eines Anbieters zeigt an, wann er als Nächstes läuft."
+
+#: ui/help.slint:113
+msgctxt "HelpPage"
+msgid "Favorites can be kept in a folder of their own. Turn that on in the Directories tab."
+msgstr "Favoriten können in einem eigenen Ordner aufbewahrt werden. Aktiviere diese Option auf dem Tab „Ordner“."
+
+#: ui/help.slint:120
+msgctxt "HelpPage"
+msgid "More help"
+msgstr "Weitere Hilfe"
+
+#: ui/help.slint:126
+msgctxt "HelpPage"
+msgid "Open the README"
+msgstr "README öffnen"
+
+#: ui/help.slint:131
+msgctxt "HelpPage"
+msgid "Report a problem or ask for a feature"
+msgstr "Ein Problem melden oder eine Funktion vorschlagen"
+
+#: ui/help.slint:136
+msgctxt "HelpPage"
+msgid "Get a Wallhaven API key"
+msgstr "Wallhaven-API-Schlüssel abrufen"
+
+#: ui/help.slint:141
+msgctxt "HelpPage"
+msgid "Register a DeviantArt app"
+msgstr "DeviantArt-App registrieren"
+
+#: ui/main.slint:24
+msgctxt "MainWindow"
+msgid "Wallpaper Download Manager"
+msgstr "Wallpaper-Download-Manager"
+
+#: ui/main.slint:50
+msgctxt "MainWindow"
+msgid "General"
+msgstr "Allgemein"
+
+#: ui/main.slint:56
+msgctxt "MainWindow"
+msgid "Providers"
+msgstr "Anbieter"
+
+#: ui/main.slint:62
+msgctxt "MainWindow"
+msgid "Changer"
+msgstr "Wechsler"
+
+#: ui/main.slint:68
+msgctxt "MainWindow"
+msgid "Directories"
+msgstr "Ordner"
+
+#: ui/main.slint:74
+msgctxt "MainWindow"
+msgid "Wallpapers"
+msgstr "Hintergrundbilder"
+
+#: ui/main.slint:80
+msgctxt "MainWindow"
+msgid "About"
+msgstr "Über"
+
+#: ui/main.slint:86
+msgctxt "MainWindow"
+msgid "Help"
+msgstr "Hilfe"
+
+#: ui/main.slint:112
+msgctxt "AppTray"
+msgid "Change Wallpaper Now"
+msgstr "Hintergrundbild jetzt wechseln"
+
+#: ui/main.slint:117
+msgctxt "AppTray"
+msgid "Download Wallpapers Now"
+msgstr "Hintergrundbilder jetzt herunterladen"
+
+#: ui/main.slint:122
+msgctxt "AppTray"
+msgid "Settings…"
+msgstr "Einstellungen…"
+
+#: ui/main.slint:130
+msgctxt "AppTray"
+msgid "Quit"
+msgstr "Beenden"
+
+#: ui/providers.slint:106
+msgctxt "ProviderCardView"
+msgid "Enabled"
+msgstr "Aktiviert"
+
+#: ui/providers.slint:113
+msgctxt "ProviderCardView"
+msgid "Own interval"
+msgstr "Eigenes Intervall"
+
+#: ui/providers.slint:129
+msgctxt "ProviderCardView"
+msgid "Sort"
+msgstr "Sortierung"
+
+#: ui/providers.slint:147 ui/providers.slint:160
+msgctxt "ProviderCardView"
+msgid "Required"
+msgstr "Erforderlich"
+
+#: ui/providers.slint:147
+msgctxt "ProviderCardView"
+msgid "Optional"
+msgstr "Optional"
+
+#: ui/providers.slint:167
+msgctxt "ProviderCardView"
+msgid "Market"
+msgstr "Markt"
+
+#: ui/providers.slint:173
+msgctxt "ProviderCardView"
+msgid "System locale, e.g. en-US"
+msgstr "Systemgebietsschema, z. B. de-DE"
+
+#: ui/providers.slint:180
+msgctxt "ProviderCardView"
+msgid "Include sketchy"
+msgstr "Fragwürdige einbeziehen"
+
+#: ui/providers.slint:186
+msgctxt "ProviderCardView"
+msgid "Include NSFW (needs an API key)"
+msgstr "NSFW einbeziehen (benötigt einen API-Schlüssel)"
+
+#: ui/providers.slint:207
+msgctxt "ProvidersPage"
+msgid "Schedule"
+msgstr "Zeitplan"
+
+#: ui/providers.slint:211
+msgctxt "ProvidersPage"
+msgid "Check providers automatically"
+msgstr "Anbieter automatisch überprüfen"
+
+#: ui/providers.slint:217
+msgctxt "ProvidersPage"
+msgid "Every"
+msgstr "Alle"
+
+#: ui/providers.slint:224
+msgctxt "ProvidersPage"
+msgid "Each provider also has a minimum gap that this can't go below."
+msgstr "Jeder Anbieter hat zudem einen Mindestabstand, den dieser Wert nicht unterschreiten kann."
+
+#: ui/providers.slint:231
+msgctxt "ProvidersPage"
+msgid "Checking…"
+msgstr "Überprüfe…"
+
+#: ui/providers.slint:231
+msgctxt "ProvidersPage"
+msgid "Download now"
+msgstr "Jetzt herunterladen"
+
+#: ui/providers.slint:245
+msgctxt "ProvidersPage"
+msgid "Keywords"
+msgstr "Schlüsselwörter"
+
+#: ui/providers.slint:250
+msgctxt "ProvidersPage"
+msgid "Add a keyword"
+msgstr "Schlüsselwort hinzufügen"
+
+#: ui/providers.slint:256
+msgctxt "ProvidersPage"
+msgid "One is picked at random for each check. With none, everything is searched."
+msgstr "Bei jeder Überprüfung wird zufällig eines ausgewählt. Ohne Angaben wird nach allem gesucht."
+
+#: ui/providers.slint:262
+msgctxt "ProvidersPage"
+msgid "Forbidden tags"
+msgstr "Verbotene Tags"
+
+#: ui/providers.slint:267
+msgctxt "ProvidersPage"
+msgid "Add a tag to avoid"
+msgstr "Zu vermeidendes Tag hinzufügen"
+
+#: ui/providers.slint:273
+msgctxt "ProvidersPage"
+msgid "Images with a tag containing any of these are skipped."
+msgstr "Bilder mit einem Tag, das eines dieser Wörter enthält, werden übersprungen."
+
+#: ui/providers.slint:279
+msgctxt "ProvidersPage"
+msgid "Image Sizes"
+msgstr "Bildgrößen"
+
+#: ui/providers.slint:284
+msgctxt "ProvidersPage"
+msgid "Accept"
+msgstr "Akzeptieren"
+
+#: ui/providers.slint:289
+msgctxt "ProvidersPage"
+msgid "Any size"
+msgstr "Beliebige Größe"
+
+#: ui/providers.slint:289
+msgctxt "ProvidersPage"
+msgid "At least a target size"
+msgstr "Mindestens eine Zielgröße"
+
+#: ui/providers.slint:289
+msgctxt "ProvidersPage"
+msgid "Exactly a target size"
+msgstr "Genau eine Zielgröße"
+
+#: ui/providers.slint:322
+msgctxt "ProvidersPage"
+msgid "Remove"
+msgstr "Entfernen"
+
+#: ui/providers.slint:331
+msgctxt "ProvidersPage"
+msgid "Add size"
+msgstr "Größe hinzufügen"
+
+#: ui/providers.slint:337
+msgctxt "ProvidersPage"
+msgid "Rescan monitors"
+msgstr "Monitore neu scannen"
+
+#: ui/providers.slint:347
+msgctxt "ProvidersPage"
+msgid "Providers"
+msgstr "Anbieter"
+
+#: ui/wallpapers.slint:156
+msgctxt "ItemActions"
+msgid "Set on all screens"
+msgstr "Auf allen Bildschirmen festlegen"
+
+#: ui/wallpapers.slint:161
+msgctxt "ItemActions"
+msgid "Set on primary screen"
+msgstr "Auf primärem Bildschirm festlegen"
+
+#: ui/wallpapers.slint:165
+msgctxt "ItemActions"
+msgid "★ Remove from favorites"
+msgstr "★ Aus Favoriten entfernen"
+
+#: ui/wallpapers.slint:165
+msgctxt "ItemActions"
+msgid "☆ Add to favorites"
+msgstr "☆ Zu Favoriten hinzufügen"
+
+#: ui/wallpapers.slint:169
+msgctxt "ItemActions"
+msgid "Open its web page"
+msgstr "Webseite öffnen"
+
+#: ui/wallpapers.slint:173
+msgctxt "ItemActions"
+msgid "Open the author's page"
+msgstr "Autorseite öffnen"
+
+#: ui/wallpapers.slint:177
+msgctxt "ItemActions"
+msgid "Delete…"
+msgstr "Löschen…"
+
+#: ui/wallpapers.slint:184
+msgctxt "ItemActions"
+msgid "Delete this file? It won't be downloaded again."
+msgstr "Diese Datei löschen? Sie wird nicht erneut heruntergeladen."
+
+#: ui/wallpapers.slint:185
+msgctxt "ItemActions"
+msgid "Delete this file?"
+msgstr "Diese Datei löschen?"
+
+#: ui/wallpapers.slint:190
+msgctxt "ItemActions"
+msgid "Delete"
+msgstr "Löschen"
+
+#: ui/wallpapers.slint:197
+msgctxt "ItemActions"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#: ui/wallpapers.slint:213
+msgctxt "PageBar"
+msgid "Page"
+msgstr "Seite"
+
+#: ui/wallpapers.slint:223
+msgctxt "PageBar"
+msgid "of "
+msgstr "von "
+
+#: ui/wallpapers.slint:235
+msgctxt "PageBar"
+msgid "Per page"
+msgstr "Pro Seite"
+
+#: ui/wallpapers.slint:252
+msgctxt "GalleryView"
+msgid "Search title, author or tag"
+msgstr "Nach Titel, Autor oder Tag suchen"
+
+#: ui/wallpapers.slint:258
+msgctxt "GalleryView"
+msgid "Refresh"
+msgstr "Aktualisieren"
+
+#: ui/wallpapers.slint:262
+msgctxt "GalleryView"
+msgid "Open folder"
+msgstr "Ordner öffnen"
+
+#: ui/wallpapers.slint:268
+msgctxt "GalleryView"
+msgid "Source"
+msgstr "Quelle"
+
+#: ui/wallpapers.slint:277
+msgctxt "GalleryView"
+msgid "Sort by date"
+msgstr "Nach Datum sortieren"
+
+#: ui/wallpapers.slint:281
+msgctxt "GalleryView"
+msgid "Newest first"
+msgstr "Neueste zuerst"
+
+#: ui/wallpapers.slint:281
+msgctxt "GalleryView"
+msgid "Oldest first"
+msgstr "Älteste zuerst"
+
+#: ui/wallpapers.slint:289
+msgctxt "GalleryView"
+msgid "Favorites only"
+msgstr "Nur Favoriten"
+
+#: ui/wallpapers.slint:319
+msgctxt "GalleryView"
+msgid "No wallpapers to show yet."
+msgstr "Noch keine Hintergrundbilder zum Anzeigen vorhanden."
+
+#: ui/wallpapers.slint:378
+msgctxt "PreviewView"
+msgid "Loading preview…"
+msgstr "Vorschau wird geladen…"
+
+#: ui/wallpapers.slint:387
+msgctxt "PreviewView"
+msgid "◀ Previous"
+msgstr "◀ Zurück"
+
+#: ui/wallpapers.slint:409
+msgctxt "PreviewView"
+msgid "Next ▶"
+msgstr "Weiter ▶"
+
+#: ui/wallpapers.slint:421
+msgctxt "PreviewView"
+msgid "Close"
+msgstr "Schließen"
+
+#: ui/wallpapers.slint:470
+msgctxt "PreviewWindow"
+msgid "Wallpaper Preview"
+msgstr "Hintergrundbild-Vorschau"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "OK"
+msgstr "OK"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Cancel"
+msgstr "Abbrechen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Apply"
+msgstr "Übernehmen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Close"
+msgstr "Schließen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Reset"
+msgstr "Zurücksetzen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Help"
+msgstr "Hilfe"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Yes"
+msgstr "Ja"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "No"
+msgstr "Nein"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Abort"
+msgstr "Abbrechen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Retry"
+msgstr "Wiederholen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Ignore"
+msgstr "Ignorieren"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Undo"
+msgstr "Rückgängig"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Redo"
+msgstr "Wiederholen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Cut"
+msgstr "Ausschneiden"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Copy"
+msgstr "Kopieren"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Paste"
+msgstr "Einfügen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Select All"
+msgstr "Alles auswählen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Cut"
+msgstr "Ausschneiden"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Copy"
+msgstr "Kopieren"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Paste"
+msgstr "Einfügen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Select All"
+msgstr "Alles auswählen"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Enter date"
+msgstr "Datum eingeben"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Toggle selection mode"
+msgstr "Auswahlmodus wechseln"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Previous month"
+msgstr "Vorheriger Monat"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Next month"
+msgstr "Nächster Monat"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Sunday"
+msgid "S"
+msgstr "S"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Monday"
+msgid "M"
+msgstr "M"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Tuesday"
+msgid "T"
+msgstr "D"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Wednesday"
+msgid "W"
+msgstr "M"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Thursday"
+msgid "T"
+msgstr "D"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Friday"
+msgid "F"
+msgstr "F"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Saturday"
+msgid "S"
+msgstr "S"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TimePickerBase"
+msgid "hour"
+msgstr "Stunde"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TimePickerBase"
+msgid "minute"
+msgstr "Minute"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "PeriodSelector"
+msgid "AM or PM"
+msgstr "AM oder PM"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "Clock"
+msgid "{} Hours or minutes of {}"
+msgstr "{} Stunden oder Minuten von {}"

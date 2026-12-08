@@ -581,47 +581,47 @@ msgctxt "DirectoriesPage"
 msgid "Moved {}, already there {}, not found {}, failed {}."
 msgstr "Movidos {}, ya estaban ahí {}, no encontrados {}, fallidos {}."
 
-#: ui/general.slint:40
+#: ui/general.slint:67
 msgctxt "GeneralPage"
 msgid "Language"
 msgstr "Idioma"
 
-#: ui/general.slint:49
+#: ui/general.slint:76
 msgctxt "GeneralPage"
 msgid "Display language"
 msgstr "Idioma de la interfaz"
 
-#: ui/general.slint:65
+#: ui/general.slint:92
 msgctxt "GeneralPage"
 msgid "Changes take effect immediately or on next restart depending on your translation backend."
 msgstr "Los cambios surten efecto de inmediato o en el próximo reinicio, según tu backend de traducción."
 
-#: ui/general.slint:71
+#: ui/general.slint:98
 msgctxt "GeneralPage"
 msgid "Startup & Tray"
 msgstr "Inicio y bandeja"
 
-#: ui/general.slint:87
+#: ui/general.slint:114
 msgctxt "GeneralPage"
 msgid "No system tray was found on this desktop, so the tray icon can't be shown."
 msgstr "No se encontró una bandeja del sistema en este escritorio, por lo que no se puede mostrar el icono de la bandeja."
 
-#: ui/general.slint:88
+#: ui/general.slint:115
 msgctxt "GeneralPage"
 msgid "The tray icon couldn't be shown: {}"
 msgstr "No se pudo mostrar el icono de la bandeja: {}"
 
-#: ui/general.slint:93
+#: ui/general.slint:120
 msgctxt "GeneralPage"
 msgid "\"Start minimized\" was turned off so the window stays reachable."
 msgstr "\"Iniciar minimizado\" se desactivó para que la ventana siga accesible."
 
-#: ui/general.slint:99
+#: ui/general.slint:126
 msgctxt "GeneralPage"
 msgid "Show system tray icon"
 msgstr "Mostrar icono en la bandeja del sistema"
 
-#: ui/general.slint:106
+#: ui/general.slint:133
 msgctxt "GeneralPage"
 msgid "Start minimized to system tray"
 msgstr "Iniciar minimizado en la bandeja del sistema"

@@ -1,0 +1,1298 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Language: ja\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+"X-Generator: po-bundle\n"
+
+#: src/background.rs:119
+msgid "Checking {providers}…"
+msgstr "{providers} を確認中…"
+
+#: src/background.rs:132
+msgid "Nothing to check: no provider is enabled."
+msgstr "確認対象がありません: 有効なプロバイダーがありません。"
+
+#: src/background.rs:135
+msgid "{provider}: can't check yet, next check allowed in {wait}"
+msgstr "{provider}: まだ確認できません。次の確認まであと {wait}"
+
+#: src/changer/engine.rs:72
+msgid "No saved wallpapers to restore"
+msgstr "復元できる保存済みの壁紙がありません"
+
+#: src/changer/engine.rs:94
+msgid "No images found in the selected directories"
+msgstr "選択したフォルダーに画像が見つかりませんでした"
+
+#: src/changer/engine.rs:109
+msgid "{path} no longer exists"
+msgstr "{path} は存在しません"
+
+#: src/changer/engine.rs:177
+msgid "No screens detected"
+msgstr "画面が検出されませんでした"
+
+#: src/changer_tab/mod.rs:175
+msgid "Error: {error}"
+msgstr "エラー: {error}"
+
+#: src/directories/mod.rs:113
+msgid "The separate favorites folder is not switched on."
+msgstr "別のお気に入りフォルダーが有効になっていません。"
+
+#: src/directories/mod.rs:114
+msgid "There is no download folder set."
+msgstr "ダウンロードフォルダーが設定されていません。"
+
+#: src/directories/mod.rs:120 src/wallpapers_tab.rs:609
+msgid "{folder} can't be reached. Is the drive connected?"
+msgstr "{folder} にアクセスできません。ドライブは接続されていますか？"
+
+#: src/providers/deviantart.rs:80
+msgid "DeviantArt needs a client ID and secret: register an app at deviantart.com/developers"
+msgstr "DeviantArt にはクライアント ID とシークレットが必要です: deviantart.com/developers でアプリを登録してください"
+
+#: src/providers/deviantart.rs:116
+msgid "Client ID"
+msgstr "クライアント ID"
+
+#: src/providers/deviantart.rs:117
+msgid "Client secret"
+msgstr "クライアントシークレット"
+
+#: src/providers/deviantart.rs:120
+msgid "Needs a free app from deviantart.com/developers. Browses a tag: your keyword with spaces removed, or \"wallpaper\"."
+msgstr "deviantart.com/developers の無料アプリが必要です。スペースを除いたキーワード、または \"wallpaper\" のタグを検索します。"
+
+#: src/providers/dual_monitor.rs:84
+msgid "Images made for two monitors side by side."
+msgstr "2つのモニターを横に並べた表示向けに作られた画像です。"
+
+#: src/providers/mod.rs:100
+msgctxt "sort order"
+msgid "Relevance"
+msgstr "関連性"
+
+#: src/providers/mod.rs:101
+msgctxt "sort order"
+msgid "Newest"
+msgstr "新着順"
+
+#: src/providers/mod.rs:102
+msgctxt "sort order"
+msgid "Top rated"
+msgstr "高評価順"
+
+#: src/providers/mod.rs:103
+msgctxt "sort order"
+msgid "Most viewed"
+msgstr "閲覧数順"
+
+#: src/providers/mod.rs:104
+msgctxt "sort order"
+msgid "Most favorite"
+msgstr "お気に入り数順"
+
+#: src/providers/mod.rs:105
+msgctxt "sort order"
+msgid "Random"
+msgstr "ランダム"
+
+#: src/providers/schedule.rs:42
+msgctxt "duration"
+msgid "{secs}s"
+msgstr "{secs}秒"
+
+#: src/providers/schedule.rs:43
+msgctxt "duration"
+msgid "{mins}m"
+msgstr "{mins}分"
+
+#: src/providers/schedule.rs:44
+msgctxt "duration"
+msgid "{hours}h"
+msgstr "{hours}時間"
+
+#: src/providers/schedule.rs:45
+msgctxt "duration"
+msgid "{hours}h {mins}m"
+msgstr "{hours}時間{mins}分"
+
+#: src/providers/schedule.rs:46
+msgctxt "duration"
+msgid "{days}d"
+msgstr "{days}日"
+
+#: src/providers/schedule.rs:47
+msgctxt "duration"
+msgid "{days}d {hours}h"
+msgstr "{days}日{hours}時間"
+
+#: src/providers/schedule.rs:197
+msgid "Disabled"
+msgstr "無効"
+
+#: src/providers/schedule.rs:201
+msgid "Due now"
+msgstr "実行予定時刻です"
+
+#: src/providers/schedule.rs:203
+msgid "Rate limited by the service · next check in {wait}"
+msgstr "サービスのレート制限に達しました · 次の確認まで {wait}"
+
+#: src/providers/schedule.rs:206
+msgid "Next check in {wait}"
+msgstr "次の確認まで {wait}"
+
+#: src/providers/schedule.rs:207
+msgid "Automatic checks are off"
+msgstr "自動確認はオフです"
+
+#: src/providers/schedule.rs:214
+msgid "{status} · last check failed: {error}"
+msgstr "{status} · 前回の確認に失敗しました: {error}"
+
+#: src/providers/schedule.rs:217
+msgid "{status} · last check {ago} ago"
+msgstr "{status} · 前回の確認: {ago}前"
+
+#: src/providers/service.rs:179
+msgid "the run failed: {error}"
+msgstr "実行に失敗しました: {error}"
+
+#: src/providers/service.rs:186
+msgid "{provider}: downloaded {file} ({width}×{height})"
+msgstr "{provider}: {file} をダウンロードしました ({width}×{height})"
+
+#: src/providers/service.rs:194
+msgid "{provider}: nothing new"
+msgstr "{provider}: 新着なし"
+
+#: src/providers/service.rs:195
+msgid "{provider}: failed: {error}"
+msgstr "{provider}: 失敗: {error}"
+
+#: src/providers/service.rs:205
+msgid "Storage: deleted 1 old file, freed {freed}; downloads now use {used} of {limit}"
+msgstr "ストレージ: 古いファイルを1件削除し、{freed} を解放しました。現在のダウンロード使用量は {limit} 中 {used} です"
+
+#: src/providers/service.rs:214
+msgid "Storage: deleted {count} old files, freed {freed}; downloads now use {used} of {limit}"
+msgstr "ストレージ: 古いファイルを{count}件削除し、{freed} を解放しました。現在のダウンロード使用量は {limit} 中 {used} です"
+
+#: src/providers/service.rs:226
+msgid "Storage: still over the limit ({used} of {limit}); favorites and new downloads are kept"
+msgstr "ストレージ: 上限を超過しています（{limit} 中 {used}）。お気に入りと新規ダウンロードは保持されます"
+
+#: src/providers/service.rs:239
+msgctxt "size"
+msgid "{value} MB"
+msgstr "{value} MB"
+
+#: src/providers/wallhaven.rs:124
+msgid "API key"
+msgstr "API キー"
+
+#: src/providers/wallhaven.rs:128
+msgid "An API key is optional; NSFW content needs one."
+msgstr "API キーは任意ですが、NSFW コンテンツには必要です。"
+
+#: src/providers/wallpaper_fusion.rs:99
+msgid "Sorting only applies when there is a keyword."
+msgstr "並べ替えはキーワードが指定されている場合のみ適用されます。"
+
+#: src/providers_tab.rs:42
+msgid "minimum {interval}"
+msgstr "最小 {interval}"
+
+#: src/providers_tab.rs:52
+msgid "Doesn't use keywords."
+msgstr "キーワードは使用しません。"
+
+#: src/providers_tab.rs:62
+msgctxt "sort order"
+msgid "Default"
+msgstr "デフォルト"
+
+#: src/wallpapers/gallery.rs:117
+msgid "All sources"
+msgstr "すべてのソース"
+
+#: src/wallpapers/gallery.rs:119
+msgid "Other files"
+msgstr "その他のファイル"
+
+#: src/wallpapers/gallery.rs:255
+msgid "Title"
+msgstr "タイトル"
+
+#: src/wallpapers/gallery.rs:258
+msgid "Description"
+msgstr "説明"
+
+#: src/wallpapers/gallery.rs:259
+msgid "Source"
+msgstr "ソース"
+
+#: src/wallpapers/gallery.rs:259 src/wallpapers_tab.rs:287
+msgid "Other file"
+msgstr "その他のファイル"
+
+#: src/wallpapers/gallery.rs:260
+msgid "Author"
+msgstr "作成者"
+
+#: src/wallpapers/gallery.rs:261
+msgid "Size"
+msgstr "サイズ"
+
+#: src/wallpapers/gallery.rs:262
+msgid "Added"
+msgstr "追加日時"
+
+#: src/wallpapers/gallery.rs:263
+msgid "Favorites"
+msgstr "お気に入り"
+
+#: src/wallpapers/gallery.rs:264
+msgid "Rating"
+msgstr "評価"
+
+#: src/wallpapers/gallery.rs:265
+msgid "Tags"
+msgstr "タグ"
+
+#: src/wallpapers/gallery.rs:266
+msgid "Page"
+msgstr "ページ"
+
+#: src/wallpapers/gallery.rs:267
+msgid "Author page"
+msgstr "作成者ページ"
+
+#: src/wallpapers/gallery.rs:268
+msgid "Image URL"
+msgstr "画像 URL"
+
+#: src/wallpapers/gallery.rs:269
+msgid "ID"
+msgstr "ID"
+
+#: src/wallpapers/gallery.rs:270
+msgid "File"
+msgstr "ファイル"
+
+#: src/wallpapers/gallery.rs:272
+msgid "Favorite"
+msgstr "お気に入り"
+
+#: src/wallpapers/gallery.rs:272
+msgid "Yes"
+msgstr "はい"
+
+#: src/wallpapers_tab.rs:386
+msgid "No wallpapers"
+msgstr "壁紙がありません"
+
+#: src/wallpapers_tab.rs:388
+msgid "{first}–{last} of {total}  ·  {favorites} favorites"
+msgstr "{total}件中 {first}–{last}件  ·  お気に入り {favorites}件"
+
+#: src/wallpapers_tab.rs:474
+msgid "{position} of {count}"
+msgstr "{count}件中 {position}件目"
+
+#: src/wallpapers_tab.rs:613
+msgid "Could not move {title} to {folder}: {error}"
+msgstr "{title} を {folder} に移動できませんでした: {error}"
+
+#: src/wallpapers_tab.rs:644
+msgid "That file's path can't be used."
+msgstr "そのファイルのパスは使用できません。"
+
+#: src/wallpapers_tab.rs:650
+msgid "Set {title} on the primary screen."
+msgstr "プライマリ画面に {title} を設定しました。"
+
+#: src/wallpapers_tab.rs:652
+msgid "Set {title} on all screens."
+msgstr "すべての画面に {title} を設定しました。"
+
+#: src/wallpapers_tab.rs:656
+msgid "Could not set the wallpaper: {error}"
+msgstr "壁紙を設定できませんでした: {error}"
+
+#: src/wallpapers_tab.rs:669
+msgid "Could not delete {file}: {error}"
+msgstr "{file} を削除できませんでした: {error}"
+
+#: src/wallpapers_tab.rs:690
+msgid "Deleted {title}."
+msgstr "{title} を削除しました。"
+
+#: src/wallpapers_tab.rs:719 src/wallpapers_tab.rs:726
+msgid "Could not open {target}: {error}"
+msgstr "{target} を開けませんでした: {error}"
+
+#: ui/changer.slint:114
+msgctxt "ChangerPage"
+msgid "Schedule"
+msgstr "スケジュール"
+
+#: ui/changer.slint:118
+msgctxt "ChangerPage"
+msgid "Change wallpaper automatically"
+msgstr "壁紙を自動で変更する"
+
+#: ui/changer.slint:124
+msgctxt "ChangerPage"
+msgid "Every"
+msgstr "間隔"
+
+#: ui/changer.slint:132
+msgctxt "ChangerPage"
+msgid "Order"
+msgstr "順序"
+
+#: ui/changer.slint:137
+msgctxt "ChangerPage"
+msgid "Randomly"
+msgstr "ランダム"
+
+#: ui/changer.slint:137
+msgctxt "ChangerPage"
+msgid "Oldest to newest"
+msgstr "古い順"
+
+#: ui/changer.slint:137
+msgctxt "ChangerPage"
+msgid "Newest to oldest"
+msgstr "新しい順"
+
+#: ui/changer.slint:150
+msgctxt "ChangerPage"
+msgid "Monitors"
+msgstr "モニター"
+
+#: ui/changer.slint:156
+msgctxt "ChangerPage"
+msgid "Primary monitor only"
+msgstr "プライマリモニターのみ"
+
+#: ui/changer.slint:157
+msgctxt "ChangerPage"
+msgid "Different image on each monitor"
+msgstr "モニターごとに異なる画像"
+
+#: ui/changer.slint:158
+msgctxt "ChangerPage"
+msgid "Same image on all monitors"
+msgstr "すべてのモニターに同じ画像"
+
+#: ui/changer.slint:172
+msgctxt "ChangerPage"
+msgid "Restore the last wallpaper when the app starts"
+msgstr "アプリ起動時に最後の壁紙を復元する"
+
+#: ui/changer.slint:178
+msgctxt "ChangerPage"
+msgid "This desktop can only set one wallpaper for all screens."
+msgstr "このデスクトップ環境ではすべての画面に1つの壁紙のみ設定できます。"
+
+#: ui/changer.slint:185
+msgctxt "ChangerPage"
+msgid "Sources"
+msgstr "ソース"
+
+#: ui/changer.slint:189
+msgctxt "ChangerPage"
+msgid "Primary folder: "
+msgstr "プライマリフォルダー: "
+
+#: ui/changer.slint:191 ui/changer.slint:192
+msgctxt "ChangerPage"
+msgid "Not set"
+msgstr "未設定"
+
+#: ui/changer.slint:198
+msgctxt "ChangerPage"
+msgid "Additional folders: "
+msgstr "追加フォルダー: "
+
+#: ui/changer.slint:205
+msgctxt "ChangerPage"
+msgid "Screens"
+msgstr "画面"
+
+#: ui/changer.slint:221
+msgctxt "ChangerPage"
+msgid "Change Now"
+msgstr "今すぐ変更"
+
+#: ui/changer.slint:226
+msgctxt "ChangerPage"
+msgid "Refresh"
+msgstr "更新"
+
+#: ui/components/folder_list_editor.slint:7
+msgctxt "FolderListEditor"
+msgid "No additional directories added yet"
+msgstr "追加フォルダーはまだありません"
+
+#: ui/components/folder_list_editor.slint:8
+msgctxt "FolderListEditor"
+msgid "Add directory…"
+msgstr "フォルダーを追加…"
+
+#: ui/components/folder_list_editor.slint:31
+msgctxt "FolderListEditor"
+msgid "Remove"
+msgstr "削除"
+
+#: ui/components/folder_picker_field.slint:6
+msgctxt "FolderPickerField"
+msgid "Download folder"
+msgstr "ダウンロードフォルダー"
+
+#: ui/components/folder_picker_field.slint:27
+msgctxt "FolderPickerField"
+msgid "Browse…"
+msgstr "参照…"
+
+#: ui/components/interval_picker.slint:6
+msgctxt "IntervalPicker"
+msgid "Every"
+msgstr "間隔"
+
+#: ui/components/interval_picker.slint:7
+msgctxt "IntervalPicker"
+msgid "Seconds"
+msgstr "秒"
+
+#: ui/components/interval_picker.slint:7
+msgctxt "IntervalPicker"
+msgid "Minutes"
+msgstr "分"
+
+#: ui/components/interval_picker.slint:7
+msgctxt "IntervalPicker"
+msgid "Hours"
+msgstr "時間"
+
+#: ui/components/string_list_editor.slint:23
+msgctxt "StringListEditor"
+msgid "Remove"
+msgstr "削除"
+
+#: ui/components/string_list_editor.slint:39
+msgctxt "StringListEditor"
+msgid "Add"
+msgstr "追加"
+
+#: ui/directories.slint:54
+msgctxt "DirectoriesPage"
+msgid "Providers & Storage"
+msgstr "プロバイダーとストレージ"
+
+#: ui/directories.slint:60
+msgctxt "DirectoriesPage"
+msgid "Download folder"
+msgstr "ダウンロードフォルダー"
+
+#: ui/directories.slint:69
+msgctxt "DirectoriesPage"
+msgid "Keep downloads under"
+msgstr "ダウンロードの上限サイズ"
+
+#: ui/directories.slint:81
+msgctxt "DirectoriesPage"
+msgid "MB (0 = no limit)"
+msgstr "MB（0 = 制限なし）"
+
+#: ui/directories.slint:87
+msgctxt "DirectoriesPage"
+msgid "Past the limit, the oldest downloads are deleted. Favorites and files you added yourself are never touched."
+msgstr "上限を超えると最も古いダウンロードから削除されます。お気に入りとご自身で追加したファイルは削除されません。"
+
+#: ui/directories.slint:93
+msgctxt "DirectoriesPage"
+msgid "Changer Directories"
+msgstr "壁紙チェンジャーのフォルダー"
+
+#: ui/directories.slint:99
+msgctxt "DirectoriesPage"
+msgid "Use download folder as primary changer directory"
+msgstr "ダウンロードフォルダーをメインの壁紙フォルダーとして使用"
+
+#: ui/directories.slint:105
+msgctxt "DirectoriesPage"
+msgid "Primary folder"
+msgstr "プライマリフォルダー"
+
+#: ui/directories.slint:114
+msgctxt "DirectoriesPage"
+msgid "Additional directories (such as family photos) are included alongside your primary changer folder."
+msgstr "追加フォルダー（家族写真など）もメインの壁紙フォルダーとあわせて対象に含まれます。"
+
+#: ui/directories.slint:127
+msgctxt "DirectoriesPage"
+msgid "Favorites"
+msgstr "お気に入り"
+
+#: ui/directories.slint:133
+msgctxt "DirectoriesPage"
+msgid "Store favorites in a separate directory"
+msgstr "お気に入りを別のフォルダーに保存する"
+
+#: ui/directories.slint:139
+msgctxt "DirectoriesPage"
+msgid "Favorites folder"
+msgstr "お気に入りフォルダー"
+
+#: ui/directories.slint:146
+msgctxt "DirectoriesPage"
+msgid "Favorites are always tracked in wallpaper metadata; enabling a separate folder lets you organize favorite files on disk too."
+msgstr "お気に入りは常に壁紙のメタデータに記録されますが、別のフォルダーを有効にするとディスク上でもお気に入りファイルを整理できます。"
+
+#: ui/directories.slint:150
+msgctxt "DirectoriesPage"
+msgid "With a separate folder, favoriting a picture moves it there and un-favoriting moves it back. The buttons below move all the favorites you already have, either way."
+msgstr "別フォルダーを使う場合、画像をお気に入りにするとそこへ移動し、解除すると元に戻ります。下のボタンで既存のお気に入りを一括移動できます。"
+
+#: ui/directories.slint:157
+msgctxt "DirectoriesPage"
+msgid "Move my favorites now"
+msgstr "今すぐお気に入りを移動"
+
+#: ui/directories.slint:165
+msgctxt "DirectoriesPage"
+msgid "Move favorites back to the download folder"
+msgstr "お気に入りをダウンロードフォルダーに戻す"
+
+#: ui/directories.slint:174
+msgctxt "DirectoriesPage"
+msgid "Moving favorites…"
+msgstr "お気に入りを移動中…"
+
+#: ui/directories.slint:179
+msgctxt "DirectoriesPage"
+msgid "Moved {}, already there {}, not found {}, failed {}."
+msgstr "移動済み: {}、移動先にあらかじめ存在: {}、見つからず: {}、失敗: {}。"
+
+#: ui/general.slint:67
+msgctxt "GeneralPage"
+msgid "Language"
+msgstr "言語"
+
+#: ui/general.slint:76
+msgctxt "GeneralPage"
+msgid "Display language"
+msgstr "表示言語"
+
+#: ui/general.slint:92
+msgctxt "GeneralPage"
+msgid "Changes take effect immediately or on next restart depending on your translation backend."
+msgstr "翻訳バックエンドに応じて、変更はすぐに反映されるか、次回の再起動時に反映されます。"
+
+#: ui/general.slint:98
+msgctxt "GeneralPage"
+msgid "Startup & Tray"
+msgstr "起動とトレイ"
+
+#: ui/general.slint:114
+msgctxt "GeneralPage"
+msgid "No system tray was found on this desktop, so the tray icon can't be shown."
+msgstr "このデスクトップにシステムトレイが見つからないため、トレイアイコンを表示できません。"
+
+#: ui/general.slint:115
+msgctxt "GeneralPage"
+msgid "The tray icon couldn't be shown: {}"
+msgstr "トレイアイコンを表示できませんでした: {}"
+
+#: ui/general.slint:120
+msgctxt "GeneralPage"
+msgid "\"Start minimized\" was turned off so the window stays reachable."
+msgstr "ウィンドウにアクセスできるよう、「最小化して起動」はオフになりました。"
+
+#: ui/general.slint:126
+msgctxt "GeneralPage"
+msgid "Show system tray icon"
+msgstr "システムトレイアイコンを表示"
+
+#: ui/general.slint:133
+msgctxt "GeneralPage"
+msgid "Start minimized to system tray"
+msgstr "システムトレイに最小化して起動"
+
+#: ui/help.slint:55
+msgctxt "HelpPage"
+msgid "Welcome! Here is how to get started. You can come back to this page at any time from the Help tab."
+msgstr "ようこそ！使い方の手順をご案内します。ヘルプタブからいつでもこのページに戻ることができます。"
+
+#: ui/help.slint:62
+msgctxt "HelpPage"
+msgid "Getting started"
+msgstr "はじめに"
+
+#: ui/help.slint:69
+msgctxt "HelpPage"
+msgid "1. Choose where pictures go"
+msgstr "1. 画像の保存先を決める"
+
+#: ui/help.slint:70
+msgctxt "HelpPage"
+msgid "On the Directories tab, check the download folder. Everything the app downloads goes there, and the size limit only ever removes pictures the app downloaded itself."
+msgstr "「フォルダー」タブでダウンロードフォルダーを確認してください。アプリがダウンロードしたものはすべてそこに保存され、サイズ制限によって削除されるのはアプリ自身がダウンロードした画像のみです。"
+
+#: ui/help.slint:74
+msgctxt "HelpPage"
+msgid "2. Pick your sources"
+msgstr "2. ソースを選ぶ"
+
+#: ui/help.slint:75
+msgctxt "HelpPage"
+msgid "On the Providers tab, switch on the sources you want. Wallhaven works without a key, and DeviantArt needs a free client ID and secret. Add keywords to search for, or forbidden tags to skip pictures that mention them."
+msgstr "「プロバイダー」タブで使いたいソースをオンにします。Wallhaven はキーなしで動作し、DeviantArt には無料のクライアント ID とシークレットが必要です。検索キーワードや、スキップしたい禁止タグを追加できます。"
+
+#: ui/help.slint:79
+msgctxt "HelpPage"
+msgid "3. Look at what arrived"
+msgstr "3. 届いた画像を確認する"
+
+#: ui/help.slint:80
+msgctxt "HelpPage"
+msgid "The Wallpapers tab shows your pictures. Click one to preview it, set it as your wallpaper, mark it as a favorite, or delete it. A deleted picture is never downloaded again."
+msgstr "「壁紙」タブに画像が表示されます。クリックするとプレビュー表示、壁紙に設定、お気に入り登録、削除ができます。削除された画像は二度とダウンロードされません。"
+
+#: ui/help.slint:84
+msgctxt "HelpPage"
+msgid "4. Let it change your wallpaper"
+msgstr "4. 壁紙を自動変更する"
+
+#: ui/help.slint:85
+msgctxt "HelpPage"
+msgid "On the Changer tab, turn on automatic changing and choose how often and in what order. You can also change it right away from that tab or from the tray icon's menu."
+msgstr "「チェンジャー」タブで自動変更をオンにし、変更間隔と順序を選びます。そのタブやトレイアイコンのメニューから今すぐ変更することもできます。"
+
+#: ui/help.slint:89
+msgctxt "HelpPage"
+msgid "5. Keep it in the tray"
+msgstr "5. トレイに常駐させる"
+
+#: ui/help.slint:90
+msgctxt "HelpPage"
+msgid "Closing the window leaves the app running in the system tray, so downloads and wallpaper changes keep happening. Use the tray icon's menu to open the window again or to quit. The General tab lets you turn the tray icon off, or start minimized."
+msgstr "ウィンドウを閉じてもアプリはシステムトレイで動き続けるため、ダウンロードと壁紙変更が継続されます。トレイアイコンのメニューからウィンドウを再度開いたり終了したりできます。「一般」タブでトレイアイコンのオフや最小化起動を設定できます。"
+
+#: ui/help.slint:96
+msgctxt "HelpPage"
+msgid "Good to know"
+msgstr "知っておくと便利なこと"
+
+#: ui/help.slint:103
+msgctxt "HelpPage"
+msgid "Your settings are saved automatically. Where the window was and which tab was open are remembered too."
+msgstr "設定は自動的に保存されます。ウィンドウの位置や開いていたタブも記憶されます。"
+
+#: ui/help.slint:108
+msgctxt "HelpPage"
+msgid "Each source checks on its own schedule and waits between checks so it doesn't overload the website. A provider's status line shows when it will run next."
+msgstr "各ソースは独自のスケジュールで確認を行い、ウェブサイトに負荷をかけないよう確認間隔を空けます。次の実行時刻はプロバイダーのステータス行に表示されます。"
+
+#: ui/help.slint:113
+msgctxt "HelpPage"
+msgid "Favorites can be kept in a folder of their own. Turn that on in the Directories tab."
+msgstr "お気に入りは専用フォルダーにまとめることができます。「フォルダー」タブで有効にしてください。"
+
+#: ui/help.slint:120
+msgctxt "HelpPage"
+msgid "More help"
+msgstr "その他のヘルプ"
+
+#: ui/help.slint:126
+msgctxt "HelpPage"
+msgid "Open the README"
+msgstr "README を開く"
+
+#: ui/help.slint:131
+msgctxt "HelpPage"
+msgid "Report a problem or ask for a feature"
+msgstr "問題の報告や機能リクエスト"
+
+#: ui/help.slint:136
+msgctxt "HelpPage"
+msgid "Get a Wallhaven API key"
+msgstr "Wallhaven API キーを取得"
+
+#: ui/help.slint:141
+msgctxt "HelpPage"
+msgid "Register a DeviantArt app"
+msgstr "DeviantArt アプリを登録"
+
+#: ui/main.slint:24
+msgctxt "MainWindow"
+msgid "Wallpaper Download Manager"
+msgstr "壁紙ダウンロードマネージャー"
+
+#: ui/main.slint:50
+msgctxt "MainWindow"
+msgid "General"
+msgstr "一般"
+
+#: ui/main.slint:56
+msgctxt "MainWindow"
+msgid "Providers"
+msgstr "プロバイダー"
+
+#: ui/main.slint:62
+msgctxt "MainWindow"
+msgid "Changer"
+msgstr "チェンジャー"
+
+#: ui/main.slint:68
+msgctxt "MainWindow"
+msgid "Directories"
+msgstr "フォルダー"
+
+#: ui/main.slint:74
+msgctxt "MainWindow"
+msgid "Wallpapers"
+msgstr "壁紙"
+
+#: ui/main.slint:80
+msgctxt "MainWindow"
+msgid "About"
+msgstr "情報"
+
+#: ui/main.slint:86
+msgctxt "MainWindow"
+msgid "Help"
+msgstr "ヘルプ"
+
+#: ui/main.slint:112
+msgctxt "AppTray"
+msgid "Change Wallpaper Now"
+msgstr "今すぐ壁紙を変更"
+
+#: ui/main.slint:117
+msgctxt "AppTray"
+msgid "Download Wallpapers Now"
+msgstr "今すぐ壁紙をダウンロード"
+
+#: ui/main.slint:122
+msgctxt "AppTray"
+msgid "Settings…"
+msgstr "設定…"
+
+#: ui/main.slint:130
+msgctxt "AppTray"
+msgid "Quit"
+msgstr "終了"
+
+#: ui/providers.slint:106
+msgctxt "ProviderCardView"
+msgid "Enabled"
+msgstr "有効"
+
+#: ui/providers.slint:113
+msgctxt "ProviderCardView"
+msgid "Own interval"
+msgstr "独自の間隔"
+
+#: ui/providers.slint:129
+msgctxt "ProviderCardView"
+msgid "Sort"
+msgstr "並べ替え"
+
+#: ui/providers.slint:147 ui/providers.slint:160
+msgctxt "ProviderCardView"
+msgid "Required"
+msgstr "必須"
+
+#: ui/providers.slint:147
+msgctxt "ProviderCardView"
+msgid "Optional"
+msgstr "任意"
+
+#: ui/providers.slint:167
+msgctxt "ProviderCardView"
+msgid "Market"
+msgstr "マーケット"
+
+#: ui/providers.slint:173
+msgctxt "ProviderCardView"
+msgid "System locale, e.g. en-US"
+msgstr "システムロケール（例: ja-JP）"
+
+#: ui/providers.slint:180
+msgctxt "ProviderCardView"
+msgid "Include sketchy"
+msgstr "きわどい画像を含める"
+
+#: ui/providers.slint:186
+msgctxt "ProviderCardView"
+msgid "Include NSFW (needs an API key)"
+msgstr "NSFW を含める（API キーが必要）"
+
+#: ui/providers.slint:207
+msgctxt "ProvidersPage"
+msgid "Schedule"
+msgstr "スケジュール"
+
+#: ui/providers.slint:211
+msgctxt "ProvidersPage"
+msgid "Check providers automatically"
+msgstr "プロバイダーを自動確認する"
+
+#: ui/providers.slint:217
+msgctxt "ProvidersPage"
+msgid "Every"
+msgstr "間隔"
+
+#: ui/providers.slint:224
+msgctxt "ProvidersPage"
+msgid "Each provider also has a minimum gap that this can't go below."
+msgstr "各プロバイダーには最小間隔もあり、それより短くすることはできません。"
+
+#: ui/providers.slint:231
+msgctxt "ProvidersPage"
+msgid "Checking…"
+msgstr "確認中…"
+
+#: ui/providers.slint:231
+msgctxt "ProvidersPage"
+msgid "Download now"
+msgstr "今すぐダウンロード"
+
+#: ui/providers.slint:245
+msgctxt "ProvidersPage"
+msgid "Keywords"
+msgstr "キーワード"
+
+#: ui/providers.slint:250
+msgctxt "ProvidersPage"
+msgid "Add a keyword"
+msgstr "キーワードを追加"
+
+#: ui/providers.slint:256
+msgctxt "ProvidersPage"
+msgid "One is picked at random for each check. With none, everything is searched."
+msgstr "確認ごとに1つがランダムに選ばれます。未指定の場合はすべて検索されます。"
+
+#: ui/providers.slint:262
+msgctxt "ProvidersPage"
+msgid "Forbidden tags"
+msgstr "禁止タグ"
+
+#: ui/providers.slint:267
+msgctxt "ProvidersPage"
+msgid "Add a tag to avoid"
+msgstr "除外するタグを追加"
+
+#: ui/providers.slint:273
+msgctxt "ProvidersPage"
+msgid "Images with a tag containing any of these are skipped."
+msgstr "これらのいずれかを含むタグが付いた画像はスキップされます。"
+
+#: ui/providers.slint:279
+msgctxt "ProvidersPage"
+msgid "Image Sizes"
+msgstr "画像サイズ"
+
+#: ui/providers.slint:284
+msgctxt "ProvidersPage"
+msgid "Accept"
+msgstr "許可するサイズ"
+
+#: ui/providers.slint:289
+msgctxt "ProvidersPage"
+msgid "Any size"
+msgstr "すべてのサイズ"
+
+#: ui/providers.slint:289
+msgctxt "ProvidersPage"
+msgid "At least a target size"
+msgstr "目標サイズ以上"
+
+#: ui/providers.slint:289
+msgctxt "ProvidersPage"
+msgid "Exactly a target size"
+msgstr "目標サイズと一致"
+
+#: ui/providers.slint:322
+msgctxt "ProvidersPage"
+msgid "Remove"
+msgstr "削除"
+
+#: ui/providers.slint:331
+msgctxt "ProvidersPage"
+msgid "Add size"
+msgstr "サイズを追加"
+
+#: ui/providers.slint:337
+msgctxt "ProvidersPage"
+msgid "Rescan monitors"
+msgstr "モニターを再スキャン"
+
+#: ui/providers.slint:347
+msgctxt "ProvidersPage"
+msgid "Providers"
+msgstr "プロバイダー"
+
+#: ui/wallpapers.slint:156
+msgctxt "ItemActions"
+msgid "Set on all screens"
+msgstr "すべての画面に設定"
+
+#: ui/wallpapers.slint:161
+msgctxt "ItemActions"
+msgid "Set on primary screen"
+msgstr "プライマリ画面に設定"
+
+#: ui/wallpapers.slint:165
+msgctxt "ItemActions"
+msgid "★ Remove from favorites"
+msgstr "★ お気に入りから削除"
+
+#: ui/wallpapers.slint:165
+msgctxt "ItemActions"
+msgid "☆ Add to favorites"
+msgstr "☆ お気に入りに追加"
+
+#: ui/wallpapers.slint:169
+msgctxt "ItemActions"
+msgid "Open its web page"
+msgstr "Web ページを開く"
+
+#: ui/wallpapers.slint:173
+msgctxt "ItemActions"
+msgid "Open the author's page"
+msgstr "作成者のページを開く"
+
+#: ui/wallpapers.slint:177
+msgctxt "ItemActions"
+msgid "Delete…"
+msgstr "削除…"
+
+#: ui/wallpapers.slint:184
+msgctxt "ItemActions"
+msgid "Delete this file? It won't be downloaded again."
+msgstr "このファイルを削除しますか？二度とダウンロードされなくなります。"
+
+#: ui/wallpapers.slint:185
+msgctxt "ItemActions"
+msgid "Delete this file?"
+msgstr "このファイルを削除しますか？"
+
+#: ui/wallpapers.slint:190
+msgctxt "ItemActions"
+msgid "Delete"
+msgstr "削除"
+
+#: ui/wallpapers.slint:197
+msgctxt "ItemActions"
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: ui/wallpapers.slint:213
+msgctxt "PageBar"
+msgid "Page"
+msgstr "ページ"
+
+#: ui/wallpapers.slint:223
+msgctxt "PageBar"
+msgid "of "
+msgstr " / "
+
+#: ui/wallpapers.slint:235
+msgctxt "PageBar"
+msgid "Per page"
+msgstr "表示件数"
+
+#: ui/wallpapers.slint:252
+msgctxt "GalleryView"
+msgid "Search title, author or tag"
+msgstr "タイトル、作成者、タグで検索"
+
+#: ui/wallpapers.slint:258
+msgctxt "GalleryView"
+msgid "Refresh"
+msgstr "更新"
+
+#: ui/wallpapers.slint:262
+msgctxt "GalleryView"
+msgid "Open folder"
+msgstr "フォルダーを開く"
+
+#: ui/wallpapers.slint:268
+msgctxt "GalleryView"
+msgid "Source"
+msgstr "ソース"
+
+#: ui/wallpapers.slint:277
+msgctxt "GalleryView"
+msgid "Sort by date"
+msgstr "日付で並べ替え"
+
+#: ui/wallpapers.slint:281
+msgctxt "GalleryView"
+msgid "Newest first"
+msgstr "新しい順"
+
+#: ui/wallpapers.slint:281
+msgctxt "GalleryView"
+msgid "Oldest first"
+msgstr "古い順"
+
+#: ui/wallpapers.slint:289
+msgctxt "GalleryView"
+msgid "Favorites only"
+msgstr "お気に入りのみ"
+
+#: ui/wallpapers.slint:319
+msgctxt "GalleryView"
+msgid "No wallpapers to show yet."
+msgstr "表示できる壁紙がまだありません。"
+
+#: ui/wallpapers.slint:378
+msgctxt "PreviewView"
+msgid "Loading preview…"
+msgstr "プレビューを読み込み中…"
+
+#: ui/wallpapers.slint:387
+msgctxt "PreviewView"
+msgid "◀ Previous"
+msgstr "◀ 前へ"
+
+#: ui/wallpapers.slint:409
+msgctxt "PreviewView"
+msgid "Next ▶"
+msgstr "次へ ▶"
+
+#: ui/wallpapers.slint:421
+msgctxt "PreviewView"
+msgid "Close"
+msgstr "閉じる"
+
+#: ui/wallpapers.slint:470
+msgctxt "PreviewWindow"
+msgid "Wallpaper Preview"
+msgstr "壁紙プレビュー"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "OK"
+msgstr "OK"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Cancel"
+msgstr "キャンセル"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Apply"
+msgstr "適用"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Close"
+msgstr "閉じる"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Reset"
+msgstr "リセット"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Help"
+msgstr "ヘルプ"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Yes"
+msgstr "はい"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "No"
+msgstr "いいえ"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Abort"
+msgstr "中止"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Retry"
+msgstr "再試行"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "StandardButton"
+msgid "Ignore"
+msgstr "無視"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Undo"
+msgstr "元に戻す"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Redo"
+msgstr "やり直し"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Cut"
+msgstr "切り取り"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Copy"
+msgstr "コピー"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Paste"
+msgstr "貼り付け"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "LineEditBase"
+msgid "Select All"
+msgstr "すべて選択"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Cut"
+msgstr "切り取り"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Copy"
+msgstr "コピー"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Paste"
+msgstr "貼り付け"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TextEditBase"
+msgid "Select All"
+msgstr "すべて選択"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Enter date"
+msgstr "日付を入力"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Toggle selection mode"
+msgstr "選択モードの切り替え"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Previous month"
+msgstr "前の月"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "DatePickerBase"
+msgid "Next month"
+msgstr "次の月"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Sunday"
+msgid "S"
+msgstr "日"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Monday"
+msgid "M"
+msgstr "月"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Tuesday"
+msgid "T"
+msgstr "火"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Wednesday"
+msgid "W"
+msgstr "水"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Thursday"
+msgid "T"
+msgstr "木"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Friday"
+msgid "F"
+msgstr "金"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "One-letter abbrev for Saturday"
+msgid "S"
+msgstr "土"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TimePickerBase"
+msgid "hour"
+msgstr "時"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "TimePickerBase"
+msgid "minute"
+msgstr "分"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "PeriodSelector"
+msgid "AM or PM"
+msgstr "午前または午後"
+
+#. A text in Slint's own widgets
+#: slint:std-widgets
+msgctxt "Clock"
+msgid "{} Hours or minutes of {}"
+msgstr "{}の{}時または分"

@@ -1,0 +1,148 @@
+import { Button, GroupBox, HorizontalBox, ScrollView, VerticalBox } from "std-widgets.slint";
+
+export global HelpState {
+    // True the first time the app runs, when this tab opens by itself.
+    in property <bool> first-run: false;
+
+    callback open-link(string);
+}
+
+// One step of "Getting started".
+component Step inherits VerticalLayout {
+    in property <string> heading;
+    in property <string> body;
+
+    spacing: 2px;
+
+    Text {
+        text: root.heading;
+        font-weight: 700;
+        wrap: word-wrap;
+    }
+
+    Text {
+        text: root.body;
+        wrap: word-wrap;
+    }
+}
+
+// A button that opens a web page. One per row, so a long translation can't push the next one out of view.
+component LinkButton inherits HorizontalBox {
+    in property <string> label;
+    in property <string> url;
+
+    alignment: start;
+
+    Button {
+        text: root.label;
+        clicked => { HelpState.open-link(root.url); }
+    }
+}
+
+export component HelpPage inherits Rectangle {
+    ScrollView {
+        VerticalBox {
+            alignment: start;
+
+            if HelpState.first-run : Rectangle {
+                background: Colors.green.with-alpha(0.2);
+                border-radius: 4px;
+
+                VerticalLayout {
+                    padding: 8px;
+
+                    Text {
+                        text: @tr("Welcome! Here is how to get started. You can come back to this page at any time from the Help tab.");
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            GroupBox {
+                title: @tr("Getting started");
+
+                VerticalBox {
+                    alignment: start;
+                    spacing: 10px;
+
+                    Step {
+                        heading: @tr("1. Choose where pictures go");
+                        body: @tr("On the Directories tab, check the download folder. Everything the app downloads goes there, and the size limit only ever removes pictures the app downloaded itself.");
+                    }
+
+                    Step {
+                        heading: @tr("2. Pick your sources");
+                        body: @tr("On the Providers tab, switch on the sources you want. Wallhaven works without a key, and DeviantArt needs a free client ID and secret. Add keywords to search for, or forbidden tags to skip pictures that mention them.");
+                    }
+
+                    Step {
+                        heading: @tr("3. Look at what arrived");
+                        body: @tr("The Wallpapers tab shows your pictures. Click one to preview it, set it as your wallpaper, mark it as a favorite, or delete it. A deleted picture is never downloaded again.");
+                    }
+
+                    Step {
+                        heading: @tr("4. Let it change your wallpaper");
+                        body: @tr("On the Changer tab, turn on automatic changing and choose how often and in what order. You can also change it right away from that tab or from the tray icon's menu.");
+                    }
+
+                    Step {
+                        heading: @tr("5. Keep it in the tray");
+                        body: @tr("Closing the window leaves the app running in the system tray, so downloads and wallpaper changes keep happening. Use the tray icon's menu to open the window again or to quit. The General tab lets you turn the tray icon off, or start minimized.");
+                    }
+                }
+            }
+
+            GroupBox {
+                title: @tr("Good to know");
+
+                VerticalBox {
+                    alignment: start;
+                    spacing: 6px;
+
+                    Text {
+                        text: @tr("Your settings are saved automatically. Where the window was and which tab was open are remembered too.");
+                        wrap: word-wrap;
+                    }
+
+                    Text {
+                        text: @tr("Each source checks on its own schedule and waits between checks so it doesn't overload the website. A provider's status line shows when it will run next.");
+                        wrap: word-wrap;
+                    }
+
+                    Text {
+                        text: @tr("Favorites can be kept in a folder of their own. Turn that on in the Directories tab.");
+                        wrap: word-wrap;
+                    }
+                }
+            }
+
+            GroupBox {
+                title: @tr("More help");
+
+                VerticalBox {
+                    alignment: start;
+
+                    LinkButton {
+                        label: @tr("Open the README");
+                        url: "https://github.com/Dragonrun1/wallpaper-downloader-rs#readme";
+                    }
+
+                    LinkButton {
+                        label: @tr("Report a problem or ask for a feature");
+                        url: "https://github.com/Dragonrun1/wallpaper-downloader-rs/issues";
+                    }
+
+                    LinkButton {
+                        label: @tr("Get a Wallhaven API key");
+                        url: "https://wallhaven.cc/settings/account";
+                    }
+
+                    LinkButton {
+                        label: @tr("Register a DeviantArt app");
+                        url: "https://www.deviantart.com/developers";
+                    }
+                }
+            }
+        }
+    }
+}

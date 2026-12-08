@@ -7,7 +7,18 @@ import {
     VerticalBox,
 } from "std-widgets.slint";
 import { Hint } from "components/hint.slint";
-import { Translations } from "components/language_translations.slint";
+
+// The languages the app can be shown in. Saved in the config by name, and each
+// (but English) needs a `lang/<code>/LC_MESSAGES/<crate>.po`; see `Translations::locale()`.
+@rust-attr(derive(Eq, Ord, PartialOrd, serde::Serialize, serde::Deserialize))
+@rust-attr(serde(rename_all = "snake_case"))
+export enum Translations {
+    en,
+    de,
+    es,
+    ja,
+    zh-hans,
+}
 
 export enum TrayProblem {
     // Nothing is wrong.
@@ -19,7 +30,9 @@ export enum TrayProblem {
 }
 
 export global GeneralState {
-    in property <[string]> language-labels: ["English", "Español"];
+    // Each language is shown in its own language. The order here is the order
+    // of the drop-down: keep it in step with `language-index` and `language-at` below.
+    in property <[string]> language-labels: ["English", "Deutsch", "Español", "日本語", "简体中文"];
     in-out property <Translations> language: Translations.en;
     in-out property <bool> start-minimized: false;
     in-out property <bool> show-tray-icon: true;
@@ -32,6 +45,20 @@ export global GeneralState {
 }
 
 export component GeneralPage inherits Rectangle {
+    function language-index(language: Translations) -> int {
+        return language == Translations.en ? 0
+            : language == Translations.de ? 1
+            : language == Translations.es ? 2
+            : language == Translations.ja ? 3 : 4;
+    }
+
+    function language-at(index: int) -> Translations {
+        return index == 0 ? Translations.en
+            : index == 1 ? Translations.de
+            : index == 2 ? Translations.es
+            : index == 3 ? Translations.ja : Translations.zh-hans;
+    }
+
     ScrollView {
         VerticalBox {
             alignment: start;
@@ -53,9 +80,9 @@ export component GeneralPage inherits Rectangle {
                         ComboBox {
                             min-width: 220px;
                             model: GeneralState.language-labels;
-                            current-index: GeneralState.language == Translations.en ? 0 : 1;
+                            current-index: root.language-index(GeneralState.language);
                             selected(v) => {
-                                GeneralState.language = self.current-index == 0 ? Translations.en : Translations.es;
+                                GeneralState.language = root.language-at(self.current-index);
                                 GeneralState.language-changed();
                             }
                         }
