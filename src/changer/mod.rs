@@ -9,4 +9,3 @@ mod state;
 
 pub use engine::{Engine, Outcome};
 pub use state::State;
-

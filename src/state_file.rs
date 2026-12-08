@@ -42,7 +42,11 @@ pub fn save<T: Serialize>(section: &str, value: &T) -> io::Result<()> {
 }
 
 /// Like `save`, with a chance to clean up other keys in the same write.
-pub fn update<T: Serialize>(tidy: impl FnOnce(&mut Table), section: &str, value: &T) -> io::Result<()> {
+pub fn update<T: Serialize>(
+    tidy: impl FnOnce(&mut Table),
+    section: &str,
+    value: &T,
+) -> io::Result<()> {
     let value = Value::try_from(value).map_err(io::Error::other)?;
     FILE.update_toml(|file| {
         tidy(file);

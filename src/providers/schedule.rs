@@ -199,10 +199,11 @@ impl Runs {
         let limited = self.get(id).is_some_and(|run| run.not_before > now);
         let next = match self.check(cfg, id, Trigger::Scheduled, now) {
             Check::Run => tr!("Due now").to_owned(),
-            Check::Wait(d) if limited => {
-                tr!("Rate limited by the service · next check in {wait}", wait = fmt_duration(d))
-                    .into_owned()
-            }
+            Check::Wait(d) if limited => tr!(
+                "Rate limited by the service · next check in {wait}",
+                wait = fmt_duration(d)
+            )
+            .into_owned(),
             Check::Wait(d) => tr!("Next check in {wait}", wait = fmt_duration(d)).into_owned(),
             Check::Off => tr!("Automatic checks are off").to_owned(),
         };
@@ -210,16 +211,24 @@ impl Runs {
             Some(run) if run.last_error.is_some() => {
                 let error = run.last_error.as_deref().unwrap_or_default();
                 let short: String = error.chars().take(140).collect();
-                let dots = if error.chars().count() > 140 { "…" } else { "" };
-                tr!("{status} · last check failed: {error}", status = next, error = format!("{short}{dots}"))
-                    .into_owned()
+                let dots = if error.chars().count() > 140 {
+                    "…"
+                } else {
+                    ""
+                };
+                tr!(
+                    "{status} · last check failed: {error}",
+                    status = next,
+                    error = format!("{short}{dots}")
+                )
+                .into_owned()
             }
             Some(run) if run.last_success > 0 => tr!(
                 "{status} · last check {ago} ago",
                 status = next,
                 ago = fmt_duration(Duration::from_secs(now.saturating_sub(run.last_success)))
             )
-                .into_owned(),
+            .into_owned(),
             _ => next,
         }
     }
@@ -344,7 +353,10 @@ mod tests {
         let runs = runs_at(ProviderId::Wallhaven, 10_000, 0);
         let plan = runs.plan(&cfg, Trigger::Scheduled, 10_000 + 600);
         assert_eq!(plan.due, vec![ProviderId::Bing]);
-        assert_eq!(plan.waiting, vec![(ProviderId::Wallhaven, Duration::from_secs(HOUR - 600))]);
+        assert_eq!(
+            plan.waiting,
+            vec![(ProviderId::Wallhaven, Duration::from_secs(HOUR - 600))]
+        );
     }
 
     #[test]

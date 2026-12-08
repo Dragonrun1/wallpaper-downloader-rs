@@ -7,7 +7,7 @@ authors = ["Micahel Cummings <mgcummings@yahoo.com>"]
 repository = "https://github.com/Dragonrun1/wallpaper-downloader-rs"
 
 [dependencies]
-anyhow = "1.0.104"
+anyhow = "1.0.105"
 async-trait = "0.1.92"
 directories = "6.0.0"
 display-info = "0.5.10"
@@ -33,13 +33,13 @@ reqwest = { version = "0.13.5", features = ["form", "json", "query"] }
 rfd = "0.18.0"
 scraper = "0.29.0"
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 slint = { version = "1.19.1", features = ["gettext", "image-default-formats", "renderer-winit-skia", "serde", "system-tray"] }
 sys-locale = "0.3.2"
 tokio = { version = "1.54.1", features = ["fs", "macros", "rt-multi-thread", "time"] }
-toml = "1.2.1"
+toml = "1.2.3"
 url = "2.5.9"
-zbus = { version = "6.5.0", features = ["proxy"] }
+zbus = { version = "6.6.0", features = ["proxy"] }
 
 [build-dependencies]
 po-bundle = { version = "0.2.0", features = ["slint"] }
@@ -53,6 +53,9 @@ opt-level = 0
 [profile.release]
 codegen-units = 1
 lto = true
+opt-level = "z"
+panic = "abort"
+strip = "symbols"
 
 [profile.dev.package.image]
 opt-level = 3
@@ -68,5 +71,5 @@ opt-level = 3
 opt-level = 3
 
 [dev-dependencies]
-http = "1.5.0"
+http = "1.6.0"
 kamadak-exif = "0.6.2"

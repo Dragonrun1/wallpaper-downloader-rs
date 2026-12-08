@@ -86,7 +86,9 @@ impl Saver {
     /// Nothing tells us when the window moves or is resized, so look at it
     /// now, while it is still there, and write what we see if it is new.
     fn flush_view(&self) {
-        let Some(window) = self.window.upgrade() else { return };
+        let Some(window) = self.window.upgrade() else {
+            return;
+        };
         let mut saved = self.view.borrow_mut();
         let current = window_state::capture(&window, &saved);
         if current == *saved {

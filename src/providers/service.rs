@@ -39,7 +39,9 @@ pub enum Start {
     /// Another check is still running.
     Busy,
     /// Nothing may run right now; these are the ones that have to wait.
-    Nothing { waiting: Vec<(ProviderId, Duration)> },
+    Nothing {
+        waiting: Vec<(ProviderId, Duration)>,
+    },
 }
 
 pub struct RunReport {
@@ -63,11 +65,15 @@ impl Service {
         if !dirs.download_dir.is_empty() {
             let dir = PathBuf::from(&dirs.download_dir);
             if library.bind_dir(&dir) {
-                eprintln!("Providers: the download folder changed, starting a fresh library for it");
+                eprintln!(
+                    "Providers: the download folder changed, starting a fresh library for it"
+                );
             }
             let blocked = library.prune(&crate::directories::image_dirs(dirs));
             if blocked > 0 {
-                eprintln!("Providers: {blocked} downloaded wallpaper(s) were deleted by you and won't come back");
+                eprintln!(
+                    "Providers: {blocked} downloaded wallpaper(s) were deleted by you and won't come back"
+                );
             }
             if let Err(e) = library.save() {
                 eprintln!("Providers: could not save the library: {e}");
@@ -138,22 +144,33 @@ impl Service {
 
         let plan = self.runs.lock().unwrap().plan(cfg, trigger, now_secs());
         if plan.due.is_empty() {
-            return Start::Nothing { waiting: plan.waiting };
+            return Start::Nothing {
+                waiting: plan.waiting,
+            };
         }
         let due = plan.due;
 
         let started = due.clone();
-        let (cfg, dirs, library, runs) = (cfg.clone(), dirs.clone(), self.library.clone(), self.runs.clone());
+        let (cfg, dirs, library, runs) = (
+            cfg.clone(),
+            dirs.clone(),
+            self.library.clone(),
+            self.runs.clone(),
+        );
         self.runtime.spawn(async move {
             let _guard = guard;
-            let outcome = harvest(&cfg, &dirs, library.clone(), &due).await.map_err(|e| format!("{e:#}"));
+            let outcome = harvest(&cfg, &dirs, library.clone(), &due)
+                .await
+                .map_err(|e| format!("{e:#}"));
 
             let now = now_secs();
             {
                 let mut runs = runs.lock().unwrap();
                 match &outcome {
                     Ok(report) => runs.record_all(&report.results, now),
-                    Err(e) => due.iter().for_each(|&id| runs.record(id, now, Some(e.clone()))),
+                    Err(e) => due
+                        .iter()
+                        .for_each(|&id| runs.record(id, now, Some(e.clone()))),
                 }
                 if let Err(e) = runs.save() {
                     eprintln!("Providers: could not save the run log: {e}");
@@ -190,15 +207,23 @@ impl RunReport {
                     width = e.wallpaper.width.unwrap_or(0),
                     height = e.wallpaper.height.unwrap_or(0)
                 )
-                    .into_owned(),
+                .into_owned(),
                 Ok(None) => tr!("{provider}: nothing new", provider = id.label()).into_owned(),
-                Err(err) => tr!("{provider}: failed: {error}", provider = id.label(), error = format!("{err:#}")).into_owned(),
+                Err(err) => tr!(
+                    "{provider}: failed: {error}",
+                    provider = id.label(),
+                    error = format!("{err:#}")
+                )
+                .into_owned(),
             })
             .collect();
 
         let c = &report.cleanup;
-        let (freed, used, limit) =
-            (fmt_size(c.freed_bytes), fmt_size(c.total_bytes), fmt_size(self.limit_bytes));
+        let (freed, used, limit) = (
+            fmt_size(c.freed_bytes),
+            fmt_size(c.total_bytes),
+            fmt_size(self.limit_bytes),
+        );
         match c.deleted.len() {
             0 => {}
             1 => lines.push(
@@ -261,7 +286,10 @@ mod tests {
             Start::Nothing { waiting } => assert!(waiting.is_empty()),
             other => panic!("unexpected: {other:?}"),
         }
-        assert!(!service.busy.load(Ordering::SeqCst), "busy flag must be released");
+        assert!(
+            !service.busy.load(Ordering::SeqCst),
+            "busy flag must be released"
+        );
     }
 
     #[test]
@@ -269,7 +297,11 @@ mod tests {
         let cfg = ProvidersConfig::default(); // Wallhaven enabled
         let dirs = DirectoriesConfig::default();
         let service = service();
-        service.runs.lock().unwrap().record(ProviderId::Wallhaven, now_secs(), None);
+        service
+            .runs
+            .lock()
+            .unwrap()
+            .record(ProviderId::Wallhaven, now_secs(), None);
         match service.start(&cfg, &dirs, Trigger::Manual, |_| {}) {
             Start::Nothing { waiting } => {
                 assert_eq!(waiting.len(), 1);
@@ -298,14 +330,22 @@ mod tests {
         let cfg = ProvidersConfig::default();
         let lines = service.status_lines(&cfg);
         assert_eq!(lines.len(), 1);
-        assert!(lines[0].starts_with("Wallhaven: every 6h (minimum 10m)"), "{}", lines[0]);
+        assert!(
+            lines[0].starts_with("Wallhaven: every 6h (minimum 10m)"),
+            "{}",
+            lines[0]
+        );
         assert!(lines[0].ends_with("due now"));
     }
 
     #[test]
     fn report_lines() {
         crate::i18n::english();
-        let mut w = Wallpaper::new(ProviderId::Wallhaven, "abc", "https://example.invalid/x.jpg");
+        let mut w = Wallpaper::new(
+            ProviderId::Wallhaven,
+            "abc",
+            "https://example.invalid/x.jpg",
+        );
         w.width = Some(2560);
         w.height = Some(1440);
         let entry = Entry {
@@ -331,8 +371,14 @@ mod tests {
             }),
         };
         let lines = report.lines();
-        assert_eq!(lines[0], "Wallhaven: downloaded wallhaven_abc.jpg (2560×1440)");
+        assert_eq!(
+            lines[0],
+            "Wallhaven: downloaded wallhaven_abc.jpg (2560×1440)"
+        );
         assert_eq!(lines[1], "Bing Photo of the Day: failed: offline");
-        assert_eq!(lines[2], "Storage: deleted 1 old file, freed 3.0 MB; downloads now use 250.0 MB of 256.0 MB");
+        assert_eq!(
+            lines[2],
+            "Storage: deleted 1 old file, freed 3.0 MB; downloads now use 250.0 MB of 256.0 MB"
+        );
     }
 }

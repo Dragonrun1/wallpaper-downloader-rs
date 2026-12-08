@@ -9,8 +9,8 @@ use std::{
     time::UNIX_EPOCH,
 };
 
-use anyhow::{Context, Result};
 use crate::files::Place;
+use anyhow::{Context, Result};
 use image::codecs::jpeg::JpegEncoder;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -51,21 +51,32 @@ pub fn cache_dir() -> Option<PathBuf> {
 
 /// A stable 64-bit hash (FNV-1a); `DefaultHasher` may change between Rust versions.
 fn fnv1a(bytes: &[u8]) -> u64 {
-    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, b| (hash ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3))
+    bytes.iter().fold(0xcbf2_9ce4_8422_2325, |hash, b| {
+        (hash ^ u64::from(*b)).wrapping_mul(0x0100_0000_01b3)
+    })
 }
 
 /// The cache file's name for this picture. It covers the path, the size and
 /// the modification time, so an edited or replaced file gets a fresh one.
 pub fn cache_name(path: &Path, kind: Kind) -> Option<String> {
     let meta = fs::metadata(path).ok()?;
-    let modified = meta.modified().ok()?.duration_since(UNIX_EPOCH).ok()?.as_secs();
+    let modified = meta
+        .modified()
+        .ok()?
+        .duration_since(UNIX_EPOCH)
+        .ok()?
+        .as_secs();
     let key = format!("{}|{}|{modified}", path.to_string_lossy(), meta.len());
     Some(format!("{:016x}-{}", fnv1a(key.as_bytes()), kind.suffix()))
 }
 
 fn to_thumb(image: &image::DynamicImage) -> Thumb {
     let rgba = image.to_rgba8();
-    Thumb { width: rgba.width(), height: rgba.height(), rgba: rgba.into_raw() }
+    Thumb {
+        width: rgba.width(),
+        height: rgba.height(),
+        rgba: rgba.into_raw(),
+    }
 }
 
 fn save(image: &image::DynamicImage, file: &Path, kind: Kind) -> Result<()> {
@@ -76,7 +87,8 @@ fn save(image: &image::DynamicImage, file: &Path, kind: Kind) -> Result<()> {
         Kind::Thumb => image.save_with_format(file, image::ImageFormat::Png)?,
         Kind::Preview => {
             let writer = BufWriter::new(fs::File::create(file)?);
-            image::DynamicImage::ImageRgb8(image.to_rgb8()).write_with_encoder(JpegEncoder::new_with_quality(writer, 88))?;
+            image::DynamicImage::ImageRgb8(image.to_rgb8())
+                .write_with_encoder(JpegEncoder::new_with_quality(writer, 88))?;
         }
     }
     Ok(())
@@ -85,7 +97,9 @@ fn save(image: &image::DynamicImage, file: &Path, kind: Kind) -> Result<()> {
 /// The picture at `kind` size, from the cache if it is there, else made now
 /// (and cached, if there is a cache).
 pub fn load(path: &Path, cache: Option<&Path>, kind: Kind) -> Result<Thumb> {
-    let cached = cache.zip(cache_name(path, kind)).map(|(dir, name)| dir.join(name));
+    let cached = cache
+        .zip(cache_name(path, kind))
+        .map(|(dir, name)| dir.join(name));
     if let Some(file) = cached.as_ref().filter(|f| f.is_file()) {
         if let Ok(image) = image::open(file) {
             return Ok(to_thumb(&image));
@@ -123,9 +137,15 @@ pub fn remove_cached(path: &Path, cache: &Path) {
 pub fn prune(cache: &Path, live: &[PathBuf]) -> usize {
     let keep: HashSet<String> = live
         .iter()
-        .flat_map(|path| [Kind::Thumb, Kind::Preview].into_iter().filter_map(|kind| cache_name(path, kind)))
+        .flat_map(|path| {
+            [Kind::Thumb, Kind::Preview]
+                .into_iter()
+                .filter_map(|kind| cache_name(path, kind))
+        })
         .collect();
-    let Ok(entries) = fs::read_dir(cache) else { return 0 };
+    let Ok(entries) = fs::read_dir(cache) else {
+        return 0;
+    };
 
     let mut removed = 0;
     for entry in entries.flatten() {
@@ -140,8 +160,8 @@ pub fn prune(cache: &Path, live: &[PathBuf]) -> usize {
 
 #[cfg(test)]
 mod tests {
-    use crate::config::default_wallpaper_dir;
     use super::*;
+    use crate::config::default_wallpaper_dir;
 
     fn fresh(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(name);
@@ -151,9 +171,11 @@ mod tests {
     }
 
     fn write_png(path: &Path, width: u32, height: u32) {
-        image::RgbImage::from_fn(width, height, |x, y| image::Rgb([(x % 256) as u8, (y % 256) as u8, 128]))
-            .save(path)
-            .unwrap();
+        image::RgbImage::from_fn(width, height, |x, y| {
+            image::Rgb([(x % 256) as u8, (y % 256) as u8, 128])
+        })
+        .save(path)
+        .unwrap();
     }
 
     #[test]
@@ -167,7 +189,12 @@ mod tests {
         assert_eq!(wide.rgba.len(), (wide.width * wide.height * 4) as usize);
 
         let tall = load(&dir.join("tall.png"), None, Kind::Thumb).unwrap();
-        assert!(tall.width <= 320 && tall.height <= 200, "{}x{}", tall.width, tall.height);
+        assert!(
+            tall.width <= 320 && tall.height <= 200,
+            "{}x{}",
+            tall.width,
+            tall.height
+        );
         assert_eq!(tall.height, 200);
     }
 
@@ -194,7 +221,14 @@ mod tests {
         assert!(thumb_file.is_file() && preview_file.is_file());
         assert!(thumb_file.to_string_lossy().ends_with("-t.png"));
         assert!(preview_file.to_string_lossy().ends_with("-p.jpg"));
-        assert_eq!(image::ImageReader::open(&preview_file).unwrap().with_guessed_format().unwrap().format(), Some(image::ImageFormat::Jpeg));
+        assert_eq!(
+            image::ImageReader::open(&preview_file)
+                .unwrap()
+                .with_guessed_format()
+                .unwrap()
+                .format(),
+            Some(image::ImageFormat::Jpeg)
+        );
 
         // swap the cached thumbnail for a recognisable one: the next load must return it
         write_png(&thumb_file, 10, 5);
@@ -229,7 +263,11 @@ mod tests {
 
         remove_cached(&dir.join("a.png"), &cache);
         assert_eq!(fs::read_dir(&cache).unwrap().count(), 2);
-        assert!(cache.join(cache_name(&dir.join("b.png"), Kind::Thumb).unwrap()).is_file());
+        assert!(
+            cache
+                .join(cache_name(&dir.join("b.png"), Kind::Thumb).unwrap())
+                .is_file()
+        );
     }
 
     #[test]
@@ -241,12 +279,20 @@ mod tests {
         for name in ["keep.png", "gone.png"] {
             load(&dir.join(name), Some(&cache), Kind::Thumb).unwrap();
         }
-        fs::write(cache.join("0123456789abcdef.png"), b"left by an older version").unwrap();
+        fs::write(
+            cache.join("0123456789abcdef.png"),
+            b"left by an older version",
+        )
+        .unwrap();
         fs::write(cache.join("notes.txt"), b"not ours to touch").unwrap();
 
         let removed = prune(&cache, &[dir.join("keep.png")]);
         assert_eq!(removed, 2); // gone.png's thumbnail and the old-version file
-        assert!(cache.join(cache_name(&dir.join("keep.png"), Kind::Thumb).unwrap()).is_file());
+        assert!(
+            cache
+                .join(cache_name(&dir.join("keep.png"), Kind::Thumb).unwrap())
+                .is_file()
+        );
         assert!(cache.join("notes.txt").is_file());
         assert_eq!(prune(Path::new("/definitely/not/here"), &[]), 0);
     }
@@ -267,14 +313,23 @@ mod tests {
     /// The JPEG thumbnail an image file carries in its EXIF data, if any.
     fn embedded_thumbnail(path: &Path) -> Option<Vec<u8>> {
         let file = fs::File::open(path).ok()?;
-        let exif = exif::Reader::new().read_from_container(&mut std::io::BufReader::new(file)).ok()?;
-        let offset = exif.get_field(exif::Tag::JPEGInterchangeFormat, exif::In::THUMBNAIL)?.value.get_uint(0)? as usize;
-        let length = exif.get_field(exif::Tag::JPEGInterchangeFormatLength, exif::In::THUMBNAIL)?.value.get_uint(0)? as usize;
+        let exif = exif::Reader::new()
+            .read_from_container(&mut std::io::BufReader::new(file))
+            .ok()?;
+        let offset = exif
+            .get_field(exif::Tag::JPEGInterchangeFormat, exif::In::THUMBNAIL)?
+            .value
+            .get_uint(0)? as usize;
+        let length = exif
+            .get_field(exif::Tag::JPEGInterchangeFormatLength, exif::In::THUMBNAIL)?
+            .value
+            .get_uint(0)? as usize;
         exif.buf().get(offset..offset + length).map(<[u8]>::to_vec)
     }
 
     fn jpeg_bytes(width: u32, height: u32) -> Vec<u8> {
-        let image = image::RgbImage::from_fn(width, height, |x, y| image::Rgb([x as u8, y as u8, 99]));
+        let image =
+            image::RgbImage::from_fn(width, height, |x, y| image::Rgb([x as u8, y as u8, 99]));
         let mut out = Vec::new();
         image::DynamicImage::ImageRgb8(image)
             .write_with_encoder(JpegEncoder::new_with_quality(&mut out, 80))
@@ -308,7 +363,11 @@ mod tests {
     fn an_embedded_thumbnail_is_found_when_there_is_one() {
         let dir = fresh("wd-thumbs-embedded");
         let thumb = jpeg_bytes(16, 8);
-        fs::write(dir.join("with.jpg"), jpeg_with_exif_thumbnail(&jpeg_bytes(64, 32), &thumb)).unwrap();
+        fs::write(
+            dir.join("with.jpg"),
+            jpeg_with_exif_thumbnail(&jpeg_bytes(64, 32), &thumb),
+        )
+        .unwrap();
         fs::write(dir.join("without.jpg"), jpeg_bytes(64, 32)).unwrap();
         write_png(&dir.join("plain.png"), 64, 32);
 
@@ -340,7 +399,11 @@ mod tests {
         let mut by_extension: std::collections::BTreeMap<String, (u32, u32)> = Default::default();
         for entry in fs::read_dir(&dir).unwrap().flatten() {
             let path = entry.path();
-            let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("").to_lowercase();
+            let ext = path
+                .extension()
+                .and_then(|e| e.to_str())
+                .unwrap_or("")
+                .to_lowercase();
             if !["jpg", "jpeg", "png", "webp"].contains(&ext.as_str()) {
                 continue;
             }
@@ -360,7 +423,9 @@ mod tests {
         }
         if let (Some(min), Some(max)) = (widths.iter().min(), widths.iter().max()) {
             let big = widths.iter().filter(|w| **w >= 320).count();
-            println!("embedded thumbnail widths: {min} to {max} pixels; {big} are at least as wide as our grid thumbnails (320)");
+            println!(
+                "embedded thumbnail widths: {min} to {max} pixels; {big} are at least as wide as our grid thumbnails (320)"
+            );
         }
     }
 

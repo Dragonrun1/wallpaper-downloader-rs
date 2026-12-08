@@ -14,12 +14,10 @@ use serde::{Deserialize, Serialize};
 use slint::{ComponentHandle, LogicalSize, PhysicalPosition};
 
 use crate::{
+    GalleryOrder, MainWindow, WallpapersState,
     screens::{self, Screen},
     state_file,
     wallpapers::gallery::DEFAULT_PAGE_SIZE_INDEX,
-    MainWindow,
-    GalleryOrder,
-    WallpapersState
 };
 
 /// Where this lives in `state.toml`.
@@ -122,8 +120,11 @@ fn fit_to_screens(bounds: &Bounds, screens: &[Screen]) -> Fitted {
     let (grab_x, grab_y) = (bounds.x.saturating_add(40), bounds.y.saturating_add(10));
     let reachable = screens.is_empty()
         || screens.iter().any(|s| {
-        grab_x >= s.x && grab_x < s.x + s.width as i32 && grab_y >= s.y && grab_y < s.y + s.height as i32
-    });
+            grab_x >= s.x
+                && grab_x < s.x + s.width as i32
+                && grab_y >= s.y
+                && grab_y < s.y + s.height as i32
+        });
 
     Fitted {
         width: bounds.width.clamp(min_width, widest.max(min_width)),
@@ -168,17 +169,36 @@ mod tests {
     use super::*;
 
     fn screen(x: i32, y: i32, width: u32, height: u32) -> Screen {
-        Screen { name: format!("S{x}"), x, y, width, height, primary: x == 0 }
+        Screen {
+            name: format!("S{x}"),
+            x,
+            y,
+            width,
+            height,
+            primary: x == 0,
+        }
     }
 
     fn bounds(x: i32, y: i32, width: u32, height: u32) -> Bounds {
-        Bounds { x, y, width, height }
+        Bounds {
+            x,
+            y,
+            width,
+            height,
+        }
     }
 
     #[test]
     fn a_window_that_is_on_a_screen_comes_back_as_it_was() {
         let fitted = fit_to_screens(&bounds(100, 80, 900, 700), &[screen(0, 0, 1920, 1080)]);
-        assert_eq!(fitted, Fitted { width: 900, height: 700, position: Some((100, 80)) });
+        assert_eq!(
+            fitted,
+            Fitted {
+                width: 900,
+                height: 700,
+                position: Some((100, 80))
+            }
+        );
     }
 
     #[test]
@@ -186,13 +206,20 @@ mod tests {
         let only_one = [screen(0, 0, 1920, 1080)];
         let fitted = fit_to_screens(&bounds(2500, 100, 900, 700), &only_one);
         assert_eq!(fitted.position, None);
-        assert_eq!((fitted.width, fitted.height), (900, 700), "the size is still kept");
+        assert_eq!(
+            (fitted.width, fitted.height),
+            (900, 700),
+            "the size is still kept"
+        );
     }
 
     #[test]
     fn a_second_monitor_to_the_left_counts() {
         let both = [screen(0, 0, 1920, 1080), screen(-1280, 0, 1280, 1024)];
-        assert_eq!(fit_to_screens(&bounds(-1200, 50, 800, 600), &both).position, Some((-1200, 50)));
+        assert_eq!(
+            fit_to_screens(&bounds(-1200, 50, 800, 600), &both).position,
+            Some((-1200, 50))
+        );
     }
 
     #[test]
@@ -207,21 +234,41 @@ mod tests {
     #[test]
     fn when_no_screens_can_be_read_the_saved_window_is_trusted() {
         let fitted = fit_to_screens(&bounds(-500, -500, 800, 600), &[]);
-        assert_eq!(fitted, Fitted { width: 800, height: 600, position: Some((-500, -500)) });
+        assert_eq!(
+            fitted,
+            Fitted {
+                width: 800,
+                height: 600,
+                position: Some((-500, -500))
+            }
+        );
     }
 
     #[test]
     fn the_state_survives_being_saved_and_an_old_file_still_loads() {
         let state = ViewState {
-            window: WindowPlacement { bounds: Some(bounds(10, 20, 800, 600)), maximized: true },
+            window: WindowPlacement {
+                bounds: Some(bounds(10, 20, 800, 600)),
+                maximized: true,
+            },
             tab: 4,
-            gallery: GalleryView { sort_order: GalleryOrder::OldestFirst, favorites_only: true, page_size_index: 2 },
+            gallery: GalleryView {
+                sort_order: GalleryOrder::OldestFirst,
+                favorites_only: true,
+                page_size_index: 2,
+            },
         };
         let text = toml::to_string_pretty(&state).unwrap();
         assert_eq!(toml::from_str::<ViewState>(&text).unwrap(), state);
         assert!(text.contains("sort_order = \"oldest_first\""), "{text}");
 
         let partial: ViewState = toml::from_str("tab = 2\nsomething_new = 1\n").unwrap();
-        assert_eq!(partial, ViewState { tab: 2, ..ViewState::default() });
+        assert_eq!(
+            partial,
+            ViewState {
+                tab: 2,
+                ..ViewState::default()
+            }
+        );
     }
 }

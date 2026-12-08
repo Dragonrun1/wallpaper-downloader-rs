@@ -48,8 +48,13 @@ mod tests {
 
     use super::*;
 
-    const ALL: [Translations; 5] =
-        [Translations::En, Translations::De, Translations::Es, Translations::Ja, Translations::ZhHans];
+    const ALL: [Translations; 5] = [
+        Translations::En,
+        Translations::De,
+        Translations::Es,
+        Translations::Ja,
+        Translations::ZhHans,
+    ];
 
     #[test]
     fn every_language_but_english_has_a_translation_file() {
@@ -68,7 +73,11 @@ mod tests {
 
     #[test]
     fn the_language_is_saved_by_name() {
-        let text = toml::to_string(&GeneralConfig { language: Translations::Es, ..Default::default() }).unwrap();
+        let text = toml::to_string(&GeneralConfig {
+            language: Translations::Es,
+            ..Default::default()
+        })
+        .unwrap();
         assert!(text.contains("language = \"es\"\n"), "{text}");
     }
 
@@ -76,7 +85,11 @@ mod tests {
     fn every_language_has_its_own_saved_name_and_folder_name() {
         let saved = ["en", "de", "es", "ja", "zh_hans"];
         for (language, name) in ALL.into_iter().zip(saved) {
-            let text = toml::to_string(&GeneralConfig { language, ..Default::default() }).unwrap();
+            let text = toml::to_string(&GeneralConfig {
+                language,
+                ..Default::default()
+            })
+            .unwrap();
             assert!(text.contains(&format!("language = \"{name}\"\n")), "{text}");
             let back: GeneralConfig = toml::from_str(&text).unwrap();
             assert_eq!(back.language, language);
@@ -96,9 +109,16 @@ mod tests {
 
     #[test]
     fn a_hidden_start_needs_the_tray_icon() {
-        let cfg = |start_minimized, show_tray_icon| GeneralConfig { start_minimized, show_tray_icon, ..Default::default() };
+        let cfg = |start_minimized, show_tray_icon| GeneralConfig {
+            start_minimized,
+            show_tray_icon,
+            ..Default::default()
+        };
         assert!(cfg(true, true).start_hidden());
-        assert!(!cfg(true, false).start_hidden(), "the window would be unreachable");
+        assert!(
+            !cfg(true, false).start_hidden(),
+            "the window would be unreachable"
+        );
         assert!(!cfg(false, true).start_hidden());
         assert!(!cfg(false, false).start_hidden());
     }

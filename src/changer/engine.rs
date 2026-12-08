@@ -5,8 +5,8 @@ use super::{
     images::{self, Image},
     state::State,
 };
-use more_wallpapers::{Mode, WallpaperBuilder};
 use crate::config::{ChangeOrder, ChangerConfig, MonitorMode};
+use more_wallpapers::{Mode, WallpaperBuilder};
 
 /// What the desktop looks like after a change.
 #[derive(Debug, Clone)]
@@ -20,7 +20,10 @@ pub struct Outcome {
 impl Outcome {
     /// The wallpaper a screen now shows: its own, else the one shared by all screens.
     pub fn wallpaper_for(&self, screen: &str) -> Option<&str> {
-        self.by_screen.get(screen).or(self.shared.as_ref()).map(String::as_str)
+        self.by_screen
+            .get(screen)
+            .or(self.shared.as_ref())
+            .map(String::as_str)
     }
 }
 
@@ -52,7 +55,12 @@ impl Engine {
     fn save_state(&self) {
         let state = State {
             last: self.last.borrow().clone(),
-            screens: self.applied.borrow().iter().map(|(k, v)| (k.clone(), v.clone())).collect(),
+            screens: self
+                .applied
+                .borrow()
+                .iter()
+                .map(|(k, v)| (k.clone(), v.clone()))
+                .collect(),
         };
         if let Err(e) = state.save() {
             eprintln!("Could not save state: {e}");
@@ -84,7 +92,10 @@ impl Engine {
             })
             .map_err(|e| e.to_string())?;
 
-        Ok(Outcome { by_screen: usable, shared: None })
+        Ok(Outcome {
+            by_screen: usable,
+            shared: None,
+        })
     }
 
     /// Pick the next image(s) from `dirs` (the Changer's folders) and apply them.
@@ -94,13 +105,26 @@ impl Engine {
             return Err(tr!("No images found in the selected directories").into());
         }
 
-        let monitor_mode = if self.per_screen { cfg.monitor_mode } else { MonitorMode::SameOnAll };
+        let monitor_mode = if self.per_screen {
+            cfg.monitor_mode
+        } else {
+            MonitorMode::SameOnAll
+        };
         let builder = WallpaperBuilder::new().map_err(|e| e.to_string())?;
         let targets = target_screens(&builder, monitor_mode)?;
-        let pick_count = if monitor_mode == MonitorMode::DifferentPerMonitor { targets.len() } else { 1 };
+        let pick_count = if monitor_mode == MonitorMode::DifferentPerMonitor {
+            targets.len()
+        } else {
+            1
+        };
         let picks = self.pick(images, cfg.order, pick_count);
 
-        self.apply(builder, &targets, &picks, monitor_mode == MonitorMode::SameOnAll)
+        self.apply(
+            builder,
+            &targets,
+            &picks,
+            monitor_mode == MonitorMode::SameOnAll,
+        )
     }
 
     /// Use one specific image, on every screen or just the primary one.
@@ -109,10 +133,19 @@ impl Engine {
             return Err(tr!("{path} no longer exists", path = path).into_owned());
         }
         let builder = WallpaperBuilder::new().map_err(|e| e.to_string())?;
-        let mode = if primary_only && self.per_screen { MonitorMode::PrimaryOnly } else { MonitorMode::SameOnAll };
+        let mode = if primary_only && self.per_screen {
+            MonitorMode::PrimaryOnly
+        } else {
+            MonitorMode::SameOnAll
+        };
         let targets = target_screens(&builder, mode)?;
 
-        let outcome = self.apply(builder, &targets, &[path.to_owned()], mode == MonitorMode::SameOnAll)?;
+        let outcome = self.apply(
+            builder,
+            &targets,
+            &[path.to_owned()],
+            mode == MonitorMode::SameOnAll,
+        )?;
         *self.last.borrow_mut() = Some(path.to_owned());
         self.save_state();
         Ok(outcome)
@@ -208,12 +241,18 @@ mod tests {
 
     #[test]
     fn a_screen_shows_its_own_wallpaper_first() {
-        assert_eq!(outcome(Some("/pics/all.jpg")).wallpaper_for("A"), Some("/pics/a.jpg"));
+        assert_eq!(
+            outcome(Some("/pics/all.jpg")).wallpaper_for("A"),
+            Some("/pics/a.jpg")
+        );
     }
 
     #[test]
     fn other_screens_fall_back_to_the_shared_wallpaper() {
-        assert_eq!(outcome(Some("/pics/all.jpg")).wallpaper_for("B"), Some("/pics/all.jpg"));
+        assert_eq!(
+            outcome(Some("/pics/all.jpg")).wallpaper_for("B"),
+            Some("/pics/all.jpg")
+        );
         assert_eq!(outcome(None).wallpaper_for("B"), None);
     }
 }

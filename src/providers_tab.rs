@@ -8,11 +8,10 @@ use std::rc::Rc;
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
 use crate::{
-    config::{ProvidersConfig},
     Interval, MainWindow, ProviderCard, ProvidersState, TargetSize,
+    config::ProvidersConfig,
     providers::{
-        KeyUse, ProviderId, ProviderSettings, Resolution, ResolutionFilter,
-        detect_screens,
+        KeyUse, ProviderId, ProviderSettings, Resolution, ResolutionFilter, detect_screens,
         schedule::{Runs, ScheduleConfig, floor, fmt_duration, now_secs},
     },
     saver::Saver,
@@ -26,11 +25,17 @@ fn sorted_ids() -> Vec<ProviderId> {
 }
 
 fn shared(items: &[String]) -> Vec<SharedString> {
-    items.iter().map(|s| SharedString::from(s.as_str())).collect()
+    items
+        .iter()
+        .map(|s| SharedString::from(s.as_str()))
+        .collect()
 }
 
 fn size(r: Resolution) -> TargetSize {
-    TargetSize { width: r.width as i32, height: r.height as i32 }
+    TargetSize {
+        width: r.width as i32,
+        height: r.height as i32,
+    }
 }
 
 fn non_empty(s: &str) -> Option<String> {
@@ -39,7 +44,12 @@ fn non_empty(s: &str) -> Option<String> {
 }
 
 fn min_interval_text(cfg: &ProvidersConfig, id: ProviderId) -> SharedString {
-    tr!("minimum {interval}", interval = fmt_duration(floor(cfg, id))).into_owned().into()
+    tr!(
+        "minimum {interval}",
+        interval = fmt_duration(floor(cfg, id))
+    )
+    .into_owned()
+    .into()
 }
 
 /// The provider's setup help, plus a note when it ignores keywords.
@@ -70,8 +80,15 @@ fn sort_labels(caps: &crate::providers::Capabilities) -> Vec<SharedString> {
 pub fn refresh_texts(window: &MainWindow) {
     let model = window.global::<ProvidersState>().get_providers();
     for i in 0..model.row_count() {
-        let Some(mut row) = model.row_data(i) else { continue };
-        let Some(id) = ProviderId::ALL.into_iter().find(|id| id.key() == row.key.as_str()) else { continue };
+        let Some(mut row) = model.row_data(i) else {
+            continue;
+        };
+        let Some(id) = ProviderId::ALL
+            .into_iter()
+            .find(|id| id.key() == row.key.as_str())
+        else {
+            continue;
+        };
         let caps = id.source().capabilities();
         row.name = id.label().into();
         row.sort_options = ModelRc::new(VecModel::from(sort_labels(&caps)));
@@ -85,7 +102,11 @@ pub fn refresh_texts(window: &MainWindow) {
 fn card_from(cfg: &ProvidersConfig, id: ProviderId, status: String) -> ProviderCard {
     let settings = cfg.settings_for(id);
     let caps = id.source().capabilities();
-    let interval = settings.interval.as_ref().unwrap_or(&cfg.schedule.interval).clamped();
+    let interval = settings
+        .interval
+        .as_ref()
+        .unwrap_or(&cfg.schedule.interval)
+        .clamped();
 
     let sort_options = sort_labels(&caps);
     let sort_index = settings
@@ -122,7 +143,9 @@ fn card_from(cfg: &ProvidersConfig, id: ProviderId, status: String) -> ProviderC
 fn settings_from_card(card: &ProviderCard) -> Option<(ProviderId, ProviderSettings)> {
     let id = ProviderId::from_key(&card.key)?;
     let caps = id.source().capabilities();
-    let sort = usize::try_from(card.sort_index - 1).ok().and_then(|i| caps.sorts.get(i).copied());
+    let sort = usize::try_from(card.sort_index - 1)
+        .ok()
+        .and_then(|i| caps.sorts.get(i).copied());
     let settings = ProviderSettings {
         enabled: card.enabled,
         interval: card.own_interval.then(|| card.interval.clamped()),
@@ -153,7 +176,11 @@ pub fn read_config(window: &MainWindow) -> ProvidersConfig {
                 .collect(),
         },
         keywords: s.get_keywords().iter().map(|k| k.to_string()).collect(),
-        forbidden_tags: s.get_forbidden_tags().iter().map(|k| k.to_string()).collect(),
+        forbidden_tags: s
+            .get_forbidden_tags()
+            .iter()
+            .map(|k| k.to_string())
+            .collect(),
         settings: s
             .get_providers()
             .iter()
@@ -168,8 +195,12 @@ pub fn refresh_status(window: &MainWindow, runs: &Runs, cfg: &ProvidersConfig) {
     let model = window.global::<ProvidersState>().get_providers();
     let now = now_secs();
     for i in 0..model.row_count() {
-        let Some(mut row) = model.row_data(i) else { continue };
-        let Some(id) = ProviderId::from_key(&row.key) else { continue };
+        let Some(mut row) = model.row_data(i) else {
+            continue;
+        };
+        let Some(id) = ProviderId::from_key(&row.key) else {
+            continue;
+        };
         row.status = runs.describe(cfg, id, now).into();
         row.min_interval = min_interval_text(cfg, id);
         model.set_row_data(i, row);
@@ -186,10 +217,19 @@ pub fn setup(window: &MainWindow, saver: &Rc<Saver>, initial: &ProvidersConfig) 
     let keywords = Rc::new(VecModel::from(shared(&initial.keywords)));
     let forbidden = Rc::new(VecModel::from(shared(&initial.forbidden_tags)));
     let targets = Rc::new(VecModel::from(
-        initial.resolution.targets.iter().copied().map(size).collect::<Vec<_>>(),
+        initial
+            .resolution
+            .targets
+            .iter()
+            .copied()
+            .map(size)
+            .collect::<Vec<_>>(),
     ));
     let cards = Rc::new(VecModel::from(
-        sorted_ids().into_iter().map(|id| card_from(initial, id, String::new())).collect::<Vec<_>>(),
+        sorted_ids()
+            .into_iter()
+            .map(|id| card_from(initial, id, String::new()))
+            .collect::<Vec<_>>(),
     ));
     s.set_keywords(ModelRc::from(keywords.clone()));
     s.set_forbidden_tags(ModelRc::from(forbidden.clone()));
@@ -281,7 +321,10 @@ fn wire_targets(window: &MainWindow, targets: &Rc<VecModel<TargetSize>>, notify:
     s.on_add_target({
         let (model, notify) = (targets.clone(), notify.clone());
         move || {
-            model.push(TargetSize { width: 1920, height: 1080 });
+            model.push(TargetSize {
+                width: 1920,
+                height: 1080,
+            });
             notify();
         }
     });
@@ -292,7 +335,10 @@ fn wire_targets(window: &MainWindow, targets: &Rc<VecModel<TargetSize>>, notify:
                 if i < model.row_count() {
                     model.set_row_data(
                         i,
-                        TargetSize { width: width.clamp(1, 16384), height: height.clamp(1, 16384) },
+                        TargetSize {
+                            width: width.clamp(1, 16384),
+                            height: height.clamp(1, 16384),
+                        },
                     );
                     notify();
                 }
@@ -317,9 +363,17 @@ fn wire_targets(window: &MainWindow, targets: &Rc<VecModel<TargetSize>>, notify:
 }
 
 /// Change one card in place. Says whether there was a card at `index`.
-fn edit_card(model: &VecModel<ProviderCard>, index: i32, change: impl FnOnce(&mut ProviderCard)) -> bool {
-    let Ok(i) = usize::try_from(index) else { return false };
-    let Some(mut card) = model.row_data(i) else { return false };
+fn edit_card(
+    model: &VecModel<ProviderCard>,
+    index: i32,
+    change: impl FnOnce(&mut ProviderCard),
+) -> bool {
+    let Ok(i) = usize::try_from(index) else {
+        return false;
+    };
+    let Some(mut card) = model.row_data(i) else {
+        return false;
+    };
     change(&mut card);
     model.set_row_data(i, card);
     true
@@ -332,11 +386,19 @@ fn wire_cards(window: &MainWindow, cards: &Rc<VecModel<ProviderCard>>, notify: &
     s.on_card_own_interval(edit(cards, notify, |c, on: bool| c.own_interval = on));
     s.on_card_allow_sketchy(edit(cards, notify, |c, on: bool| c.allow_sketchy = on));
     s.on_card_allow_nsfw(edit(cards, notify, |c, on: bool| c.allow_nsfw = on));
-    s.on_card_sort(edit(cards, notify, |c, index: i32| c.sort_index = index.max(0)));
-    s.on_card_api_key(edit(cards, notify, |c, text: SharedString| c.api_key = text));
-    s.on_card_api_secret(edit(cards, notify, |c, text: SharedString| c.api_secret = text));
+    s.on_card_sort(edit(cards, notify, |c, index: i32| {
+        c.sort_index = index.max(0)
+    }));
+    s.on_card_api_key(edit(cards, notify, |c, text: SharedString| {
+        c.api_key = text
+    }));
+    s.on_card_api_secret(edit(cards, notify, |c, text: SharedString| {
+        c.api_secret = text
+    }));
     s.on_card_market(edit(cards, notify, |c, text: SharedString| c.market = text));
-    s.on_card_interval(edit(cards, notify, |c, interval: Interval| c.interval = interval.clamped()));
+    s.on_card_interval(edit(cards, notify, |c, interval: Interval| {
+        c.interval = interval.clamped()
+    }));
 }
 
 /// A handler for one kind of edit: `change` puts the new value on the card,
@@ -382,7 +444,10 @@ mod tests {
             "wallhaven".into(),
             ProviderSettings {
                 enabled: true,
-                interval: Some(Interval { every: 2, unit: IntervalUnit::Hours }),
+                interval: Some(Interval {
+                    every: 2,
+                    unit: IntervalUnit::Hours,
+                }),
                 sort: Some(Sort::Newest),
                 api_key: Some("secret".into()),
                 api_secret: Some("shh".into()),
@@ -393,14 +458,23 @@ mod tests {
         );
         cfg.settings.insert(
             "bing".into(),
-            ProviderSettings { enabled: true, market: Some("de-DE".into()), ..Default::default() },
+            ProviderSettings {
+                enabled: true,
+                market: Some("de-DE".into()),
+                ..Default::default()
+            },
         );
 
         for id in ProviderId::ALL {
             let card = card_from(&cfg, id, String::new());
             let (back_id, back) = settings_from_card(&card).unwrap();
             assert_eq!(back_id, id);
-            assert_eq!(format!("{back:?}"), format!("{:?}", cfg.settings_for(id)), "{}", id.label());
+            assert_eq!(
+                format!("{back:?}"),
+                format!("{:?}", cfg.settings_for(id)),
+                "{}",
+                id.label()
+            );
         }
     }
 
@@ -414,15 +488,23 @@ mod tests {
         assert!(wallhaven.has_key && wallhaven.has_purity && !wallhaven.has_market);
         assert!(bing.has_market && !bing.has_key && !bing.has_purity);
         assert_eq!(bing.note, "Doesn't use keywords.");
-        assert_eq!(wallhaven.note, "An API key is optional; NSFW content needs one.");
+        assert_eq!(
+            wallhaven.note,
+            "An API key is optional; NSFW content needs one."
+        );
         assert_eq!(wallhaven.key_label, "API key");
         assert!(!wallhaven.key_required && !wallhaven.has_secret);
 
         let deviantart = card_from(&cfg, ProviderId::DeviantArt, String::new());
         assert!(deviantart.has_key && deviantart.key_required && deviantart.has_secret);
-        assert_eq!((deviantart.key_label.as_str(), deviantart.secret_label.as_str()), ("Client ID", "Client secret"));
+        assert_eq!(
+            (
+                deviantart.key_label.as_str(),
+                deviantart.secret_label.as_str()
+            ),
+            ("Client ID", "Client secret")
+        );
         assert_eq!(deviantart.sort_options.row_count(), 3); // "Default" + Top + Newest
-
     }
 
     #[test]

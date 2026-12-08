@@ -26,7 +26,9 @@ impl ScreenMap {
         this.refresh();
 
         let handler = this.clone();
-        window.global::<ChangerState>().on_refresh_screens(move || handler.refresh());
+        window
+            .global::<ChangerState>()
+            .on_refresh_screens(move || handler.refresh());
         this
     }
 
@@ -43,7 +45,9 @@ impl ScreenMap {
     }
 
     fn render(&self) {
-        let Some(w) = self.window.upgrade() else { return };
+        let Some(w) = self.window.upgrade() else {
+            return;
+        };
         let map = build(&self.screens.borrow(), self.outcome.borrow().as_ref());
         w.global::<ChangerState>().set_screen_map(map);
     }
@@ -92,7 +96,14 @@ mod tests {
     use super::*;
 
     fn screen(name: &str, x: i32, primary: bool) -> Screen {
-        Screen { name: name.into(), x, y: 0, width: 1920, height: 1080, primary }
+        Screen {
+            name: name.into(),
+            x,
+            y: 0,
+            width: 1920,
+            height: 1080,
+            primary,
+        }
     }
 
     #[test]
@@ -110,7 +121,10 @@ mod tests {
             by_screen: HashMap::from([("L".to_string(), "/pics/left.jpg".to_string())]),
             shared: Some("/pics/all.jpg".into()),
         };
-        let map = build(&[screen("L", 0, true), screen("R", 1920, false)], Some(&outcome));
+        let map = build(
+            &[screen("L", 0, true), screen("R", 1920, false)],
+            Some(&outcome),
+        );
         let tiles: Vec<ScreenTile> = map.tiles.iter().collect();
         assert_eq!(tiles[0].wallpaper.as_str(), "left.jpg");
         assert_eq!(tiles[1].wallpaper.as_str(), "all.jpg");

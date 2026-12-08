@@ -25,7 +25,10 @@ pub struct Changer {
 
 impl Changer {
     fn new(window: &MainWindow) -> Self {
-        Self { engine: Engine::new(State::load()), screens: ScreenMap::new(window) }
+        Self {
+            engine: Engine::new(State::load()),
+            screens: ScreenMap::new(window),
+        }
     }
 
     fn per_screen_supported(&self) -> bool {
@@ -34,17 +37,23 @@ impl Changer {
 
     /// Put the next picture from `dirs` on the desktop.
     pub fn change(&self, cfg: &ChangerConfig, dirs: &[String]) -> Result<(), String> {
-        self.engine.change(cfg, dirs).map(|outcome| self.screens.set_outcome(&outcome))
+        self.engine
+            .change(cfg, dirs)
+            .map(|outcome| self.screens.set_outcome(&outcome))
     }
 
     /// Put back what was on the desktop last time.
     pub fn restore(&self) -> Result<(), String> {
-        self.engine.restore().map(|outcome| self.screens.set_outcome(&outcome))
+        self.engine
+            .restore()
+            .map(|outcome| self.screens.set_outcome(&outcome))
     }
 
     /// Use one particular picture, on the primary screen only or on all of them.
     pub fn set_image(&self, path: &str, primary_only: bool) -> Result<(), String> {
-        self.engine.set_image(path, primary_only).map(|outcome| self.screens.set_outcome(&outcome))
+        self.engine
+            .set_image(path, primary_only)
+            .map(|outcome| self.screens.set_outcome(&outcome))
     }
 }
 
@@ -152,8 +161,16 @@ fn reschedule(window: &MainWindow, saver: &Rc<Saver>, timer: &Timer, changer: &R
 fn wire_change_now(window: &MainWindow, tray: &AppTray, saver: &Rc<Saver>, changer: &Rc<Changer>) {
     window
         .global::<ChangerState>()
-        .on_change_now(change_now_handler(window.as_weak(), saver.clone(), changer.clone()));
-    tray.on_change_now(change_now_handler(window.as_weak(), saver.clone(), changer.clone()));
+        .on_change_now(change_now_handler(
+            window.as_weak(),
+            saver.clone(),
+            changer.clone(),
+        ));
+    tray.on_change_now(change_now_handler(
+        window.as_weak(),
+        saver.clone(),
+        changer.clone(),
+    ));
 }
 
 fn change_now_handler(

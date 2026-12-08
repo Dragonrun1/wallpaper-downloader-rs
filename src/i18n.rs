@@ -49,7 +49,9 @@ fn language_changed() {
 /// and building them again measures everything afresh. All of their data lives
 /// in the globals, so nothing is lost but scroll positions and unsent typing.
 fn rebuild_pages() {
-    let Some(window) = WINDOW.with(|w| w.borrow().as_ref().and_then(Weak::upgrade)) else { return };
+    let Some(window) = WINDOW.with(|w| w.borrow().as_ref().and_then(Weak::upgrade)) else {
+        return;
+    };
     window.set_rebuilding(true);
     // Long enough for a frame to be drawn without the pages.
     let weak = window.as_weak();

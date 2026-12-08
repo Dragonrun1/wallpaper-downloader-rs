@@ -65,7 +65,11 @@ mod tests {
     fn the_default_lists_every_provider_and_turns_on_only_wallhaven() {
         let cfg = ProvidersConfig::default();
         for id in ProviderId::ALL {
-            assert!(cfg.settings.contains_key(id.key()), "{} has no entry", id.label());
+            assert!(
+                cfg.settings.contains_key(id.key()),
+                "{} has no entry",
+                id.label()
+            );
         }
         assert_eq!(cfg.enabled(), vec![ProviderId::Wallhaven]);
     }
@@ -74,7 +78,10 @@ mod tests {
     fn a_provider_missing_from_the_file_gets_the_default_settings() {
         let cfg: ProvidersConfig = toml::from_str("[settings.bing]\nenabled = true\n").unwrap();
         assert!(cfg.settings_for(ProviderId::Bing).enabled);
-        assert_eq!(cfg.settings_for(ProviderId::DeviantArt), ProviderSettings::default());
+        assert_eq!(
+            cfg.settings_for(ProviderId::DeviantArt),
+            ProviderSettings::default()
+        );
         assert_eq!(cfg.enabled(), vec![ProviderId::Bing]);
     }
 }

@@ -43,7 +43,7 @@ impl Place {
                 Self::Data => dirs.data_dir(),
                 Self::Cache => dirs.cache_dir(),
             }
-                .to_path_buf(),
+            .to_path_buf(),
         )
     }
 }
@@ -57,11 +57,17 @@ pub struct AppFile {
 
 impl AppFile {
     pub const fn config(name: &'static str) -> Self {
-        Self { place: Place::Config, name }
+        Self {
+            place: Place::Config,
+            name,
+        }
     }
 
     pub const fn data(name: &'static str) -> Self {
-        Self { place: Place::Data, name }
+        Self {
+            place: Place::Data,
+            name,
+        }
     }
 
     pub fn path(&self) -> Option<PathBuf> {
@@ -69,13 +75,19 @@ impl AppFile {
     }
 
     fn require_path(&self) -> io::Result<PathBuf> {
-        self.path()
-            .ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, format!("no folder for {}", self.name)))
+        self.path().ok_or_else(|| {
+            io::Error::new(
+                io::ErrorKind::NotFound,
+                format!("no folder for {}", self.name),
+            )
+        })
     }
 
     /// Never fails: a missing, unreadable or invalid file gives the default.
     pub fn load_toml_or_default<T: DeserializeOwned + Default>(&self) -> T {
-        self.path().map(|path| load_toml_or_default(&path)).unwrap_or_default()
+        self.path()
+            .map(|path| load_toml_or_default(&path))
+            .unwrap_or_default()
     }
 
     pub fn save_toml<T: Serialize>(&self, value: &T) -> io::Result<()> {
@@ -177,7 +189,9 @@ pub fn move_file(from: &Path, to: &Path) -> io::Result<()> {
 }
 
 fn toml_bytes<T: Serialize>(value: &T) -> io::Result<Vec<u8>> {
-    toml::to_string_pretty(value).map(String::into_bytes).map_err(io::Error::other)
+    toml::to_string_pretty(value)
+        .map(String::into_bytes)
+        .map_err(io::Error::other)
 }
 
 fn json_bytes<T: Serialize>(value: &T) -> io::Result<Vec<u8>> {
@@ -268,9 +282,16 @@ impl WriteBehind {
         let shared = Arc::new(Shared::default());
         let thread = {
             let (shared, path) = (shared.clone(), path.clone());
-            thread::Builder::new().name("file-writer".into()).spawn(move || write_loop(&shared, &path)).ok()
+            thread::Builder::new()
+                .name("file-writer".into())
+                .spawn(move || write_loop(&shared, &path))
+                .ok()
         };
-        Self { path, shared, thread }
+        Self {
+            path,
+            shared,
+            thread,
+        }
     }
 
     fn put(&self, bytes: Vec<u8>) {
@@ -364,7 +385,10 @@ mod tests {
 
     #[test]
     fn a_suffix_is_added_to_the_whole_name() {
-        assert_eq!(appended(Path::new("a/config.toml"), "bak"), Path::new("a/config.toml.bak"));
+        assert_eq!(
+            appended(Path::new("a/config.toml"), "bak"),
+            Path::new("a/config.toml.bak")
+        );
         assert_eq!(appended(Path::new("x"), "part"), Path::new("x.part"));
     }
 
@@ -419,7 +443,10 @@ mod tests {
         let (from, to) = (dir.join("a.jpg"), dir.join("b.jpg"));
         fs::write(&from, b"new").unwrap();
         fs::write(&to, b"old").unwrap();
-        assert_eq!(move_file(&from, &to).unwrap_err().kind(), io::ErrorKind::AlreadyExists);
+        assert_eq!(
+            move_file(&from, &to).unwrap_err().kind(),
+            io::ErrorKind::AlreadyExists
+        );
         assert_eq!(fs::read(&from).unwrap(), b"new");
         assert_eq!(fs::read(&to).unwrap(), b"old");
     }
@@ -446,14 +473,25 @@ mod tests {
     fn toml_files_load_save_and_fall_back_to_the_default() {
         let dir = fresh("toml");
         let file = dir.join("s.toml");
-        assert_eq!(load_toml_or_default::<Sample>(&file), Sample::default(), "missing");
+        assert_eq!(
+            load_toml_or_default::<Sample>(&file),
+            Sample::default(),
+            "missing"
+        );
 
-        let saved = Sample { count: 3, name: "x".into() };
+        let saved = Sample {
+            count: 3,
+            name: "x".into(),
+        };
         save_toml(&file, &saved).unwrap();
         assert_eq!(load_toml_or_default::<Sample>(&file), saved);
 
         fs::write(&file, "count = \"many\"").unwrap();
-        assert_eq!(load_toml_or_default::<Sample>(&file), Sample::default(), "invalid");
+        assert_eq!(
+            load_toml_or_default::<Sample>(&file),
+            Sample::default(),
+            "invalid"
+        );
     }
 
     #[test]
@@ -466,10 +504,15 @@ mod tests {
             t.insert("change".into(), toml::Value::Integer(2));
             t.insert("new".into(), toml::Value::Boolean(true));
         })
-            .unwrap();
+        .unwrap();
 
         let back: toml::Table = toml::from_str(&fs::read_to_string(&file).unwrap()).unwrap();
-        assert_eq!(back, "keep = 1\nchange = 2\nnew = true\n[table]\nx = 1\n".parse::<toml::Table>().unwrap());
+        assert_eq!(
+            back,
+            "keep = 1\nchange = 2\nnew = true\n[table]\nx = 1\n"
+                .parse::<toml::Table>()
+                .unwrap()
+        );
     }
 
     #[test]
@@ -479,14 +522,14 @@ mod tests {
         update_toml(&file, |t| {
             t.insert("a".into(), toml::Value::Integer(1));
         })
-            .unwrap();
+        .unwrap();
         assert_eq!(fs::read_to_string(&file).unwrap().trim(), "a = 1");
 
         fs::write(&file, "this is [not toml").unwrap();
         update_toml(&file, |t| {
             t.insert("b".into(), toml::Value::Integer(2));
         })
-            .unwrap();
+        .unwrap();
         assert_eq!(fs::read_to_string(&file).unwrap().trim(), "b = 2");
     }
 
@@ -494,19 +537,45 @@ mod tests {
     fn json_files_are_written_in_the_background_the_same_way() {
         let dir = fresh("json");
         let file = dir.join("s.json");
-        save_json_later(&file, &Sample { count: 1, name: "y".into() }).unwrap();
+        save_json_later(
+            &file,
+            &Sample {
+                count: 1,
+                name: "y".into(),
+            },
+        )
+        .unwrap();
         flush_all();
         let back: Sample = serde_json::from_slice(&fs::read(&file).unwrap()).unwrap();
-        assert_eq!(back, Sample { count: 1, name: "y".into() });
+        assert_eq!(
+            back,
+            Sample {
+                count: 1,
+                name: "y".into()
+            }
+        );
     }
 
     #[test]
     fn toml_saved_later_is_there_after_a_flush() {
         let dir = fresh("later");
         let file = dir.join("s.toml");
-        save_toml_later(&file, &Sample { count: 4, name: "z".into() }).unwrap();
+        save_toml_later(
+            &file,
+            &Sample {
+                count: 4,
+                name: "z".into(),
+            },
+        )
+        .unwrap();
         flush_all();
-        assert_eq!(load_toml_or_default::<Sample>(&file), Sample { count: 4, name: "z".into() });
+        assert_eq!(
+            load_toml_or_default::<Sample>(&file),
+            Sample {
+                count: 4,
+                name: "z".into()
+            }
+        );
     }
 
     #[test]

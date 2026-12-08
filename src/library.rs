@@ -46,12 +46,16 @@ impl Library {
 
     /// Never fails: missing or unreadable means an empty library.
     pub fn load() -> Self {
-        let Some(path) = FILE.path() else { return Self::default() };
+        let Some(path) = FILE.path() else {
+            return Self::default();
+        };
         match files::read(&path) {
             Ok(Some(bytes)) => match Self::from_json(&bytes) {
                 Ok((library, skipped)) => {
                     if skipped > 0 {
-                        eprintln!("Library: skipped {skipped} entr(ies) that could not be read (e.g. from a removed provider)");
+                        eprintln!(
+                            "Library: skipped {skipped} entr(ies) that could not be read (e.g. from a removed provider)"
+                        );
                     }
                     library
                 }
@@ -80,7 +84,10 @@ impl Library {
         }
 
         let raw: Raw = serde_json::from_slice(bytes)?;
-        let mut library = Self { dir: raw.dir, entries: BTreeMap::new() };
+        let mut library = Self {
+            dir: raw.dir,
+            entries: BTreeMap::new(),
+        };
         let mut skipped = 0;
         for (key, value) in raw.entries {
             match serde_json::from_value::<Entry>(value) {
@@ -211,8 +218,15 @@ mod tests {
         lib.insert(entry("gone", "gone.jpg"));
 
         let unplugged = PathBuf::from("/definitely/not/here");
-        assert_eq!(lib.prune(&[favorites.clone(), unplugged, downloads.clone()]), 0);
-        assert_eq!(lib.prune(&[favorites, downloads]), 1, "only the file that is nowhere");
+        assert_eq!(
+            lib.prune(&[favorites.clone(), unplugged, downloads.clone()]),
+            0
+        );
+        assert_eq!(
+            lib.prune(&[favorites, downloads]),
+            1,
+            "only the file that is nowhere"
+        );
         assert_eq!(lib.visible().count(), 2);
     }
 

@@ -96,7 +96,9 @@ fn show_tray(state: &GeneralState<'_>, tray: &AppTray) -> bool {
     let problem = if !tray::host_available() {
         Some((TrayProblem::NoHost, String::new()))
     } else {
-        tray.show().err().map(|e| (TrayProblem::Failed, e.to_string()))
+        tray.show()
+            .err()
+            .map(|e| (TrayProblem::Failed, e.to_string()))
     };
     match problem {
         None => {

@@ -6,8 +6,8 @@ use serde::Deserialize;
 
 use super::net::check_status;
 use super::{
-    Capabilities, Ctx, KeyUse, ProviderId, ProviderSettings, ResolutionFilter, ResolutionPolicy, Source,
-    Wallpaper,
+    Capabilities, Ctx, KeyUse, ProviderId, ProviderSettings, ResolutionFilter, ResolutionPolicy,
+    Source, Wallpaper,
 };
 
 const ARCHIVE_URL: &str = "https://www.bing.com/HPImageArchive.aspx";
@@ -62,12 +62,17 @@ impl Source for Bing {
         let archive: Archive = check_status(
             ctx.client
                 .get(ARCHIVE_URL)
-                .query(&[("format", "js"), ("idx", "0"), ("n", "8"), ("mkt", market.as_str())])
+                .query(&[
+                    ("format", "js"),
+                    ("idx", "0"),
+                    ("n", "8"),
+                    ("mkt", market.as_str()),
+                ])
                 .send()
                 .await?,
         )?
-            .json()
-            .await?;
+        .json()
+        .await?;
 
         let size = size_suffix(&ctx.resolution);
 
@@ -97,7 +102,9 @@ impl Source for Bing {
 /// Bing serves a fixed set of sizes. Anything bigger than Full HD gets UHD
 /// (3840×2160); an exact policy asks for that exact size, which Bing may not have.
 fn size_suffix(filter: &ResolutionFilter) -> String {
-    let Some(t) = filter.largest() else { return "1920x1080".to_owned() };
+    let Some(t) = filter.largest() else {
+        return "1920x1080".to_owned();
+    };
     if filter.policy == ResolutionPolicy::Exact {
         return if (t.width, t.height) == (3840, 2160) {
             "UHD".to_owned()
@@ -105,7 +112,12 @@ fn size_suffix(filter: &ResolutionFilter) -> String {
             format!("{}x{}", t.width, t.height)
         };
     }
-    if t.width > 1920 || t.height > 1080 { "UHD" } else { "1920x1080" }.to_owned()
+    if t.width > 1920 || t.height > 1080 {
+        "UHD"
+    } else {
+        "1920x1080"
+    }
+    .to_owned()
 }
 
 /// The configured market, else the system locale (e.g. "de-DE"), else "en-US".
@@ -121,7 +133,11 @@ fn market(configured: Option<&str>) -> String {
 /// `/th?id=OHR.Name_EN-US123` and `/az/hprichbg/rb/Name_EN-US123` both
 /// end in the image's own name.
 fn image_id(urlbase: &str) -> String {
-    urlbase.rsplit(['=', '/']).next().unwrap_or(urlbase).to_owned()
+    urlbase
+        .rsplit(['=', '/'])
+        .next()
+        .unwrap_or(urlbase)
+        .to_owned()
 }
 
 /// Best effort: Bing writes "Place (© Photographer/Agency)".
@@ -143,18 +159,36 @@ mod tests {
     #[test]
     fn image_id_handles_both_url_styles() {
         assert_eq!(image_id("/th?id=OHR.Grand_EN-US845"), "OHR.Grand_EN-US845");
-        assert_eq!(image_id("/az/hprichbg/rb/Sibelius_ZH-CN890"), "Sibelius_ZH-CN890");
+        assert_eq!(
+            image_id("/az/hprichbg/rb/Sibelius_ZH-CN890"),
+            "Sibelius_ZH-CN890"
+        );
     }
 
     #[test]
     fn size_suffix_choices() {
         use crate::providers::Resolution;
-        let f = |policy, w, h| ResolutionFilter { policy, targets: vec![Resolution::new(w, h)] };
+        let f = |policy, w, h| ResolutionFilter {
+            policy,
+            targets: vec![Resolution::new(w, h)],
+        };
 
-        assert_eq!(size_suffix(&f(ResolutionPolicy::AtLeast, 1920, 1080)), "1920x1080");
-        assert_eq!(size_suffix(&f(ResolutionPolicy::AtLeast, 1920, 1200)), "UHD");
-        assert_eq!(size_suffix(&f(ResolutionPolicy::AtLeast, 2560, 1440)), "UHD");
-        assert_eq!(size_suffix(&f(ResolutionPolicy::Exact, 1366, 768)), "1366x768");
+        assert_eq!(
+            size_suffix(&f(ResolutionPolicy::AtLeast, 1920, 1080)),
+            "1920x1080"
+        );
+        assert_eq!(
+            size_suffix(&f(ResolutionPolicy::AtLeast, 1920, 1200)),
+            "UHD"
+        );
+        assert_eq!(
+            size_suffix(&f(ResolutionPolicy::AtLeast, 2560, 1440)),
+            "UHD"
+        );
+        assert_eq!(
+            size_suffix(&f(ResolutionPolicy::Exact, 1366, 768)),
+            "1366x768"
+        );
         assert_eq!(size_suffix(&f(ResolutionPolicy::Exact, 3840, 2160)), "UHD");
     }
 

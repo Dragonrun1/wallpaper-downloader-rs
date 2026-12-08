@@ -1,15 +1,15 @@
 use po_bundle::tr;
 use std::time::Duration;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use scraper::Html;
 
 use super::net::check_status;
 use super::scrape::{attrs, fetch_text, join, paged_links, texts};
 use super::{
-    Capabilities, Ctx, KeyUse, ProviderId, ProviderSettings, ResolutionFilter, ResolutionPolicy, Sort, Source,
-    Wallpaper,
+    Capabilities, Ctx, KeyUse, ProviderId, ProviderSettings, ResolutionFilter, ResolutionPolicy,
+    Sort, Source, Wallpaper,
 };
 
 const BASE: &str = "https://www.wallpaperfusion.com/";
@@ -70,13 +70,19 @@ fn parse_tags(html: &str) -> Vec<String> {
 
 /// The last part of the page URL is the wallpaper's number.
 fn wallpaper_id(url: &str) -> String {
-    url.trim_end_matches('/').rsplit('/').next().unwrap_or_default().to_owned()
+    url.trim_end_matches('/')
+        .rsplit('/')
+        .next()
+        .unwrap_or_default()
+        .to_owned()
 }
 
 /// Original size, or exactly the largest target when the policy is "exact".
 fn download_url(id: &str, filter: &ResolutionFilter) -> String {
     match (filter.policy, filter.largest()) {
-        (ResolutionPolicy::Exact, Some(t)) => format!("{DOWNLOAD}{id}/?W={}&H={}", t.width, t.height),
+        (ResolutionPolicy::Exact, Some(t)) => {
+            format!("{DOWNLOAD}{id}/?W={}&H={}", t.width, t.height)
+        }
         _ => format!("{DOWNLOAD}{id}/?W=-1&H=-1"),
     }
 }
@@ -114,7 +120,7 @@ impl Source for WallpaperFusion {
             let html = fetch_listing(ctx, page).await?;
             Ok(parse_listing(&html))
         })
-            .await?;
+        .await?;
 
         Ok(links
             .into_iter()
@@ -130,7 +136,10 @@ impl Source for WallpaperFusion {
     }
 
     async fn details(&self, ctx: &Ctx, mut wallpaper: Wallpaper) -> Result<Wallpaper> {
-        let page = wallpaper.page_url.clone().ok_or_else(|| anyhow!("no page URL"))?;
+        let page = wallpaper
+            .page_url
+            .clone()
+            .ok_or_else(|| anyhow!("no page URL"))?;
         wallpaper.tags = parse_tags(&fetch_text(ctx, &page).await?);
         wallpaper.image_url = download_url(&wallpaper.id, &ctx.resolution);
         Ok(wallpaper)
@@ -150,17 +159,32 @@ mod tests {
         let links = parse_listing(listing);
         assert_eq!(
             links,
-            vec!["https://www.wallpaperfusion.com/Wallpaper/12345/", "https://www.wallpaperfusion.com/Wallpaper/678/"]
+            vec![
+                "https://www.wallpaperfusion.com/Wallpaper/12345/",
+                "https://www.wallpaperfusion.com/Wallpaper/678/"
+            ]
         );
         assert_eq!(wallpaper_id(&links[0]), "12345");
-        assert_eq!(parse_tags(r#"<a class="WPFTag"> Mountains </a><a class="WPFTag">Snow</a>"#), vec!["Mountains", "Snow"]);
+        assert_eq!(
+            parse_tags(r#"<a class="WPFTag"> Mountains </a><a class="WPFTag">Snow</a>"#),
+            vec!["Mountains", "Snow"]
+        );
     }
 
     #[test]
     fn download_urls_follow_the_resolution_policy() {
-        let filter = |policy| ResolutionFilter { policy, targets: vec![Resolution::new(1920, 1080), Resolution::new(2560, 1440)] };
-        assert_eq!(download_url("9", &filter(ResolutionPolicy::AtLeast)), "https://www.wallpaperfusion.com/Download/9/?W=-1&H=-1");
-        assert_eq!(download_url("9", &filter(ResolutionPolicy::Exact)), "https://www.wallpaperfusion.com/Download/9/?W=2560&H=1440");
+        let filter = |policy| ResolutionFilter {
+            policy,
+            targets: vec![Resolution::new(1920, 1080), Resolution::new(2560, 1440)],
+        };
+        assert_eq!(
+            download_url("9", &filter(ResolutionPolicy::AtLeast)),
+            "https://www.wallpaperfusion.com/Download/9/?W=-1&H=-1"
+        );
+        assert_eq!(
+            download_url("9", &filter(ResolutionPolicy::Exact)),
+            "https://www.wallpaperfusion.com/Download/9/?W=2560&H=1440"
+        );
     }
 
     #[test]

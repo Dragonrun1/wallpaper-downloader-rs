@@ -28,7 +28,10 @@ impl Interval {
 
     /// The same interval with the count inside what the pickers allow.
     pub fn clamped(&self) -> Self {
-        Self { every: self.every.clamp(EVERY_MIN, EVERY_MAX), unit: self.unit }
+        Self {
+            every: self.every.clamp(EVERY_MIN, EVERY_MAX),
+            unit: self.unit,
+        }
     }
 }
 
@@ -38,8 +41,15 @@ mod tests {
 
     #[test]
     fn the_interval_is_a_duration() {
-        let mut interval = Interval { every: 3, unit: IntervalUnit::Seconds };
-        for (unit, secs) in [(IntervalUnit::Seconds, 3), (IntervalUnit::Minutes, 180), (IntervalUnit::Hours, 10_800)] {
+        let mut interval = Interval {
+            every: 3,
+            unit: IntervalUnit::Seconds,
+        };
+        for (unit, secs) in [
+            (IntervalUnit::Seconds, 3),
+            (IntervalUnit::Minutes, 180),
+            (IntervalUnit::Hours, 10_800),
+        ] {
             interval.unit = unit;
             assert_eq!(interval.duration(), Duration::from_secs(secs));
         }
@@ -49,13 +59,26 @@ mod tests {
 
     #[test]
     fn the_count_is_kept_inside_the_pickers_range() {
-        let wild = |every| Interval { every, unit: IntervalUnit::Minutes }.clamped().every;
-        assert_eq!((wild(-5), wild(0), wild(30), wild(100_000)), (1, 1, 30, 9999));
+        let wild = |every| {
+            Interval {
+                every,
+                unit: IntervalUnit::Minutes,
+            }
+            .clamped()
+            .every
+        };
+        assert_eq!(
+            (wild(-5), wild(0), wild(30), wild(100_000)),
+            (1, 1, 30, 9999)
+        );
     }
 
     #[test]
     fn the_saved_form_is_a_count_and_a_unit() {
-        let interval = Interval { every: 5, unit: IntervalUnit::Hours };
+        let interval = Interval {
+            every: 5,
+            unit: IntervalUnit::Hours,
+        };
         let text = toml::to_string(&interval).unwrap();
         assert_eq!(text, "every = 5\nunit = \"hours\"\n");
         assert_eq!(toml::from_str::<Interval>(&text).unwrap(), interval);

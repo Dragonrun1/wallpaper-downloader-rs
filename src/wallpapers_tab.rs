@@ -12,20 +12,26 @@ use std::{
     sync::{Arc, Mutex},
 };
 
-use slint::{ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel, Weak};
+use slint::{
+    ComponentHandle, Image, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel,
+    Weak,
+};
 
 use crate::{
+    DetailLine, GalleryItem, MainWindow, PreviewWindow, WallpapersState,
     changer_tab::Changer,
     directories::{active_favorites_dir, folder_is_reachable, image_dirs},
     files,
     library::Library,
     saver::Saver,
-    window_state::GalleryView,
     wallpapers::{
-        gallery::{self, DEFAULT_PAGE_SIZE_INDEX, Filter, Item, PAGE_SIZES, GalleryOrder, Source, page_size_at},
+        gallery::{
+            self, DEFAULT_PAGE_SIZE_INDEX, Filter, GalleryOrder, Item, PAGE_SIZES, Source,
+            page_size_at,
+        },
         thumbs::{self, Kind},
     },
-    DetailLine, GalleryItem, MainWindow, PreviewWindow, WallpapersState,
+    window_state::GalleryView,
 };
 
 /// How many threads make thumbnails. Few, because decoding a large picture takes a lot of memory.
@@ -74,9 +80,8 @@ impl PreviewHost {
             match slot.as_ref() {
                 Some(existing) => existing.clone(),
                 None => {
-                    let created = Rc::new(
-                        PreviewWindow::new().expect("failed to create PreviewWindow"),
-                    );
+                    let created =
+                        Rc::new(PreviewWindow::new().expect("failed to create PreviewWindow"));
                     let preview_state = created.global::<WallpapersState>();
                     wire(&preview_state, gallery);
                     *slot = Some(created.clone());
@@ -229,9 +234,13 @@ fn wire_actions(state: &WallpapersState<'_>, gallery: &Rc<Gallery>) {
     let g = gallery.clone();
     state.on_delete_item(move |i| g.delete(i));
     let g = gallery.clone();
-    state.on_open_page(move |i| g.open_link(i, |item| item.entry.as_ref()?.wallpaper.page_url.clone()));
+    state.on_open_page(move |i| {
+        g.open_link(i, |item| item.entry.as_ref()?.wallpaper.page_url.clone())
+    });
     let g = gallery.clone();
-    state.on_open_author(move |i| g.open_link(i, |item| item.entry.as_ref()?.wallpaper.author_url.clone()));
+    state.on_open_author(move |i| {
+        g.open_link(i, |item| item.entry.as_ref()?.wallpaper.author_url.clone())
+    });
 }
 
 /// A thumbnail finished on a worker thread.
@@ -249,7 +258,8 @@ fn buffer_from(thumb: &thumbs::Thumb) -> SharedPixelBuffer<Rgba8Pixel> {
 }
 
 fn size_text(item: &Item) -> String {
-    item.size.map_or_else(String::new, |(w, h)| format!("{w}×{h}"))
+    item.size
+        .map_or_else(String::new, |(w, h)| format!("{w}×{h}"))
 }
 
 impl Gallery {
@@ -270,7 +280,8 @@ impl Gallery {
 
     fn say(&self, text: impl Into<SharedString>) {
         let text = text.into();
-        self.preview_host.with_window(|p| p.set_status(text.clone()));
+        self.preview_host
+            .with_window(|p| p.set_status(text.clone()));
         self.with_state(|state| state.set_status(text));
     }
 
@@ -284,10 +295,19 @@ impl Gallery {
             thumb: thumbs.get(&item.file).cloned().unwrap_or_default(),
             has_thumb: thumbs.contains_key(&item.file),
             title: item.title().into(),
-            source: item.provider().map_or(tr!("Other file"), |id| id.label()).into(),
+            source: item
+                .provider()
+                .map_or(tr!("Other file"), |id| id.label())
+                .into(),
             size: size_text(item).into(),
-            author: wallpaper.and_then(|w| w.author.clone()).unwrap_or_default().into(),
-            tags: wallpaper.map(|w| w.tags.join(", ")).unwrap_or_default().into(),
+            author: wallpaper
+                .and_then(|w| w.author.clone())
+                .unwrap_or_default()
+                .into(),
+            tags: wallpaper
+                .map(|w| w.tags.join(", "))
+                .unwrap_or_default()
+                .into(),
             favorite: item.favorite(),
             tracked: item.entry.is_some(),
             has_page: wallpaper.is_some_and(|w| w.page_url.is_some()),
@@ -316,23 +336,37 @@ impl Gallery {
         let sources = gallery::sources_present(&self.items.borrow());
         let index = sources.iter().position(|s| *s == current).unwrap_or(0);
 
-        self.source_options.set_vec(sources.iter().map(|s| SharedString::from(s.label())).collect::<Vec<_>>());
+        self.source_options.set_vec(
+            sources
+                .iter()
+                .map(|s| SharedString::from(s.label()))
+                .collect::<Vec<_>>(),
+        );
         *self.sources.borrow_mut() = sources;
         self.with_state(|state| state.set_source_index(index as i32));
     }
 
     fn current_filter(&self) -> Filter {
-        let Some(window) = self.window.upgrade() else { return Filter::default() };
+        let Some(window) = self.window.upgrade() else {
+            return Filter::default();
+        };
         let state = self.state(&window);
         let source = usize::try_from(state.get_source_index())
             .ok()
             .and_then(|i| self.sources.borrow().get(i).copied())
             .unwrap_or_default();
-        Filter { search: state.get_search().to_string(), favorites_only: state.get_favorites_only(), source }
+        Filter {
+            search: state.get_search().to_string(),
+            favorites_only: state.get_favorites_only(),
+            source,
+        }
     }
 
     fn requested_page_size(&self) -> usize {
-        let index = self.window.upgrade().map_or(-1, |w| self.state(&w).get_page_size_index());
+        let index = self
+            .window
+            .upgrade()
+            .map_or(-1, |w| self.state(&w).get_page_size_index());
         page_size_at(index)
     }
 
@@ -344,14 +378,21 @@ impl Gallery {
     /// Work out which items match the filters, then show the current page of them.
     fn recompute(&self) {
         let filter = self.current_filter();
-        let mut filtered: Vec<Item> = gallery::filtered(&self.items.borrow(), &filter).into_iter().cloned().collect();
+        let mut filtered: Vec<Item> = gallery::filtered(&self.items.borrow(), &filter)
+            .into_iter()
+            .cloned()
+            .collect();
         self.current_sort().sort(&mut filtered);
         *self.filtered.borrow_mut() = filtered;
         self.show_page();
     }
 
     fn current_sort(&self) -> GalleryOrder {
-        self.window.upgrade().map_or(GalleryOrder::NewestFirst, |w| self.state(&w).get_sort_order())
+        self.window
+            .upgrade()
+            .map_or(GalleryOrder::NewestFirst, |w| {
+                self.state(&w).get_sort_order()
+            })
     }
 
     /// Put the current page on screen and start any thumbnails it is missing.
@@ -362,10 +403,17 @@ impl Gallery {
         let page = gallery::clamp_page(self.page.get(), total, size);
         self.page.set(page);
 
-        let visible: Vec<Item> = self.filtered.borrow()[gallery::page_range(page, total, size)].to_vec();
+        let visible: Vec<Item> =
+            self.filtered.borrow()[gallery::page_range(page, total, size)].to_vec();
         let missing = self.keep_thumbs_for(&visible);
         *self.visible.borrow_mut() = visible;
-        self.model.set_vec(self.visible.borrow().iter().map(|i| self.row_for(i)).collect::<Vec<_>>());
+        self.model.set_vec(
+            self.visible
+                .borrow()
+                .iter()
+                .map(|i| self.row_for(i))
+                .collect::<Vec<_>>(),
+        );
 
         self.update_paging_state(page, total, size);
         self.sync_selection();
@@ -376,7 +424,11 @@ impl Gallery {
     fn keep_thumbs_for(&self, visible: &[Item]) -> Vec<(String, PathBuf)> {
         let mut thumbs = self.thumbs.borrow_mut();
         thumbs.retain(|file, _| visible.iter().any(|i| &i.file == file));
-        visible.iter().filter(|i| !thumbs.contains_key(&i.file)).map(|i| (i.file.clone(), i.path.clone())).collect()
+        visible
+            .iter()
+            .filter(|i| !thumbs.contains_key(&i.file))
+            .map(|i| (i.file.clone(), i.path.clone()))
+            .collect()
     }
 
     fn update_paging_state(&self, page: usize, total: usize, size: usize) {
@@ -385,7 +437,14 @@ impl Gallery {
         let summary = if total == 0 {
             tr!("No wallpapers").to_owned()
         } else {
-            tr!("{first}–{last} of {total}  ·  {favorites} favorites", first = range.start + 1, last = range.end, total = total, favorites = favorites).into_owned()
+            tr!(
+                "{first}–{last} of {total}  ·  {favorites} favorites",
+                first = range.start + 1,
+                last = range.end,
+                total = total,
+                favorites = favorites
+            )
+            .into_owned()
         };
         self.with_state(|state| {
             state.set_page_number(page as i32 + 1);
@@ -420,7 +479,8 @@ impl Gallery {
         let gallery_item = index.map(|i| self.row_for(&self.visible.borrow()[i]));
         let show = self.previewing.get();
         if let (Some(window), Some(g)) = (self.window.upgrade(), self.current_rc()) {
-            self.preview_host.sync(&window, &g, page_idx, gallery_item, show);
+            self.preview_host
+                .sync(&window, &g, page_idx, gallery_item, show);
         }
         if show {
             self.sync_preview();
@@ -428,7 +488,9 @@ impl Gallery {
     }
 
     fn item_at(&self, index: i32) -> Option<Item> {
-        usize::try_from(index).ok().and_then(|i| self.visible.borrow().get(i).cloned())
+        usize::try_from(index)
+            .ok()
+            .and_then(|i| self.visible.borrow().get(i).cloned())
     }
 
     fn open_preview(&self, index: i32) {
@@ -436,7 +498,8 @@ impl Gallery {
         *self.selected_file.borrow_mut() = self.item_at(index).map(|i| i.file);
         self.previewing.set(true);
         if let (Some(window), Some(g)) = (self.window.upgrade(), self.current_rc()) {
-            self.preview_host.sync(&window, &g, index, gallery_item, true);
+            self.preview_host
+                .sync(&window, &g, index, gallery_item, true);
         }
         self.sync_preview();
     }
@@ -458,7 +521,9 @@ impl Gallery {
     /// Show the selected picture's details, and its large image once it is ready.
     fn sync_preview(&self) {
         let selected = self.selected_file.borrow().clone();
-        let found = selected.as_deref().and_then(|file| Some((file, self.index_in_filtered(file)?)));
+        let found = selected
+            .as_deref()
+            .and_then(|file| Some((file, self.index_in_filtered(file)?)));
         let Some((file, position)) = found else {
             self.close_preview();
             return;
@@ -466,12 +531,26 @@ impl Gallery {
         let item = self.filtered.borrow()[position].clone();
         let lines: Vec<DetailLine> = gallery::detail_lines(&item)
             .into_iter()
-            .map(|(label, value)| DetailLine { label: label.into(), value: value.into() })
+            .map(|(label, value)| DetailLine {
+                label: label.into(),
+                value: value.into(),
+            })
             .collect();
         let count = self.filtered.borrow().len();
-        let ready = self.preview.borrow().as_ref().filter(|(f, _)| f == file).map(|(_, image)| image.clone());
+        let ready = self
+            .preview
+            .borrow()
+            .as_ref()
+            .filter(|(f, _)| f == file)
+            .map(|(_, image)| image.clone());
         let lines_model = ModelRc::new(VecModel::from(lines));
-        let pos_text: SharedString = tr!("{position} of {count}", position = position + 1, count = count).into_owned().into();
+        let pos_text: SharedString = tr!(
+            "{position} of {count}",
+            position = position + 1,
+            count = count
+        )
+        .into_owned()
+        .into();
         let has_prev = position > 0;
         let has_next = position + 1 < count;
         let has_prev_img = ready.is_some();
@@ -502,11 +581,20 @@ impl Gallery {
 
     /// Previous or next picture in the filtered list, changing page if needed.
     fn step_preview(&self, delta: i32) {
-        let Some(position) = self.selected_file.borrow().as_deref().and_then(|f| self.index_in_filtered(f)) else {
+        let Some(position) = self
+            .selected_file
+            .borrow()
+            .as_deref()
+            .and_then(|f| self.index_in_filtered(f))
+        else {
             return;
         };
-        let Some(next) = position.checked_add_signed(delta as isize) else { return };
-        let Some(file) = self.filtered.borrow().get(next).map(|i| i.file.clone()) else { return };
+        let Some(next) = position.checked_add_signed(delta as isize) else {
+            return;
+        };
+        let Some(file) = self.filtered.borrow().get(next).map(|i| i.file.clone()) else {
+            return;
+        };
 
         *self.selected_file.borrow_mut() = Some(file);
         *self.preview.borrow_mut() = None;
@@ -547,11 +635,14 @@ impl Gallery {
         let cache = thumbs::cache_dir();
         let workers = THUMB_WORKERS.min(jobs.len());
         for worker in 0..workers {
-            let mine: Vec<(String, PathBuf)> = jobs.iter().skip(worker).step_by(workers).cloned().collect();
+            let mine: Vec<(String, PathBuf)> =
+                jobs.iter().skip(worker).step_by(workers).cloned().collect();
             let cache = cache.clone();
             std::thread::spawn(move || {
                 for (file, path) in mine {
-                    let Ok(thumb) = thumbs::load(&path, cache.as_deref(), Kind::Thumb) else { continue };
+                    let Ok(thumb) = thumbs::load(&path, cache.as_deref(), Kind::Thumb) else {
+                        continue;
+                    };
                     let buffer = buffer_from(&thumb);
                     let _ = slint::invoke_from_event_loop(move || thumb_ready(file, buffer));
                 }
@@ -562,7 +653,9 @@ impl Gallery {
     fn spawn_preview(&self, item: Item) {
         let cache = thumbs::cache_dir();
         std::thread::spawn(move || {
-            let Ok(preview) = thumbs::load(&item.path, cache.as_deref(), Kind::Preview) else { return };
+            let Ok(preview) = thumbs::load(&item.path, cache.as_deref(), Kind::Preview) else {
+                return;
+            };
             let buffer = buffer_from(&preview);
             let _ = slint::invoke_from_event_loop(move || preview_ready(item.file, buffer));
         });
@@ -570,7 +663,9 @@ impl Gallery {
 
     /// Show a thumbnail as soon as it exists, if its page is still the one on screen.
     fn accept_thumb(&self, file: String, image: Image) {
-        let Some(row) = self.visible.borrow().iter().position(|i| i.file == file) else { return };
+        let Some(row) = self.visible.borrow().iter().position(|i| i.file == file) else {
+            return;
+        };
         self.thumbs.borrow_mut().insert(file, image);
         let item = self.visible.borrow()[row].clone();
         self.model.set_row_data(row, self.row_for(&item));
@@ -594,32 +689,61 @@ impl Gallery {
     // ─── Actions ────────────────────────────────────────────────────────────
 
     fn toggle_favorite(&self, index: i32) {
-        let Some(item) = self.item_at(index) else { return };
-        let Some(entry) = item.entry.clone() else { return };
+        let Some(item) = self.item_at(index) else {
+            return;
+        };
+        let Some(entry) = item.entry.clone() else {
+            return;
+        };
         let favorite = !entry.favorite;
 
         // With a separate favorites folder the file moves along with the flag.
         let dirs = self.saver.directories();
         let mut new_path = None;
         if let Some(favorites_dir) = active_favorites_dir(&dirs) {
-            let target_dir = if favorite { favorites_dir } else { PathBuf::from(dirs.download_dir.trim()) };
+            let target_dir = if favorite {
+                favorites_dir
+            } else {
+                PathBuf::from(dirs.download_dir.trim())
+            };
             let target = target_dir.join(&item.file);
             if target != item.path {
                 if !folder_is_reachable(&target_dir) {
-                    self.say(tr!("{folder} can't be reached. Is the drive connected?", folder = target_dir.display()).into_owned());
+                    self.say(
+                        tr!(
+                            "{folder} can't be reached. Is the drive connected?",
+                            folder = target_dir.display()
+                        )
+                        .into_owned(),
+                    );
                     return;
                 }
                 if let Err(e) = files::move_file(&item.path, &target) {
-                    self.say(tr!("Could not move {title} to {folder}: {error}", title = item.title(), folder = target_dir.display(), error = e).into_owned());
+                    self.say(
+                        tr!(
+                            "Could not move {title} to {folder}: {error}",
+                            title = item.title(),
+                            folder = target_dir.display(),
+                            error = e
+                        )
+                        .into_owned(),
+                    );
                     return;
                 }
                 new_path = Some(target);
             }
         }
 
-        self.save_library(|library| library.set_favorite(entry.wallpaper.provider, &entry.wallpaper.id, favorite));
+        self.save_library(|library| {
+            library.set_favorite(entry.wallpaper.provider, &entry.wallpaper.id, favorite)
+        });
 
-        if let Some(stored) = self.items.borrow_mut().iter_mut().find(|i| i.file == entry.file) {
+        if let Some(stored) = self
+            .items
+            .borrow_mut()
+            .iter_mut()
+            .find(|i| i.file == entry.file)
+        {
             if let Some(e) = stored.entry.as_mut() {
                 e.favorite = favorite;
             }
@@ -639,7 +763,9 @@ impl Gallery {
     }
 
     fn set_wallpaper(&self, index: i32, primary_only: bool) {
-        let Some(item) = self.item_at(index) else { return };
+        let Some(item) = self.item_at(index) else {
+            return;
+        };
         let Some(path) = item.path.to_str() else {
             self.say(tr!("That file's path can't be used."));
             return;
@@ -660,17 +786,28 @@ impl Gallery {
     /// Delete the file and its cached images. If the app downloaded it, also
     /// make sure it never comes back.
     fn delete(&self, index: i32) {
-        let Some(item) = self.item_at(index) else { return };
+        let Some(item) = self.item_at(index) else {
+            return;
+        };
         let position = self.index_in_filtered(&item.file);
         if let Some(cache) = thumbs::cache_dir() {
             thumbs::remove_cached(&item.path, &cache);
         }
         if let Err(e) = fs::remove_file(&item.path) {
-            self.say(tr!("Could not delete {file}: {error}", file = item.file, error = e).into_owned());
+            self.say(
+                tr!(
+                    "Could not delete {file}: {error}",
+                    file = item.file,
+                    error = e
+                )
+                .into_owned(),
+            );
             return;
         }
         if let Some(entry) = &item.entry {
-            self.save_library(|library| library.block(entry.wallpaper.provider, &entry.wallpaper.id));
+            self.save_library(|library| {
+                library.block(entry.wallpaper.provider, &entry.wallpaper.id)
+            });
         }
 
         let was_previewing = self.previewing.get();
@@ -714,7 +851,9 @@ impl Gallery {
     }
 
     fn open_link(&self, index: i32, link: impl Fn(&Item) -> Option<String>) {
-        let Some(url) = self.item_at(index).and_then(|item| link(&item)) else { return };
+        let Some(url) = self.item_at(index).and_then(|item| link(&item)) else {
+            return;
+        };
         if let Err(e) = open::that(&url) {
             self.say(tr!("Could not open {target}: {error}", target = url, error = e).into_owned());
         }
@@ -723,7 +862,14 @@ impl Gallery {
     fn open_folder(&self) {
         let dir = self.download_dir();
         if let Err(e) = open::that(&dir) {
-            self.say(tr!("Could not open {target}: {error}", target = dir.display(), error = e).into_owned());
+            self.say(
+                tr!(
+                    "Could not open {target}: {error}",
+                    target = dir.display(),
+                    error = e
+                )
+                .into_owned(),
+            );
         }
     }
 }

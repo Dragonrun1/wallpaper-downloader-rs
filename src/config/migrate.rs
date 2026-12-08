@@ -23,7 +23,9 @@ pub const CURRENT: u32 = STEPS.len() as u32 + 1;
 /// table (`every`, `unit`), shared with the providers' schedule, and the
 /// unused `changer.directories` is dropped.
 fn v1_to_v2(root: &mut Table) {
-    let Some(Value::Table(changer)) = root.get_mut("changer") else { return };
+    let Some(Value::Table(changer)) = root.get_mut("changer") else {
+        return;
+    };
     changer.remove("directories");
 
     if matches!(changer.get("interval"), Some(Value::Table(_))) {
@@ -39,7 +41,10 @@ fn v1_to_v2(root: &mut Table) {
     // old format, so it must not change when today's defaults do.
     let mut interval = Table::new();
     interval.insert("every".into(), every.unwrap_or(Value::Integer(30)));
-    interval.insert("unit".into(), unit.unwrap_or_else(|| Value::String("minutes".into())));
+    interval.insert(
+        "unit".into(),
+        unit.unwrap_or_else(|| Value::String("minutes".into())),
+    );
     changer.insert("interval".into(), Value::Table(interval));
 }
 
@@ -69,7 +74,11 @@ fn run(table: &mut Table, steps: &[Step]) -> Result<Upgrade, String> {
         steps[version as usize - 1](table);
         table.insert("version".into(), Value::Integer(i64::from(version) + 1));
     }
-    Ok(if found == current { Upgrade::Current } else { Upgrade::Migrated { from: found } })
+    Ok(if found == current {
+        Upgrade::Current
+    } else {
+        Upgrade::Migrated { from: found }
+    })
 }
 
 fn version_of(table: &Table) -> Result<u32, String> {
@@ -79,7 +88,10 @@ fn version_of(table: &Table) -> Result<u32, String> {
             .ok()
             .filter(|&v| v >= 1)
             .ok_or_else(|| format!("version {n} is not a valid config version")),
-        Some(other) => Err(format!("version must be a whole number, not {}", other.type_str())),
+        Some(other) => Err(format!(
+            "version must be a whole number, not {}",
+            other.type_str()
+        )),
     }
 }
 
@@ -109,7 +121,12 @@ mod tests {
 
     #[test]
     fn nonsense_versions_are_rejected() {
-        for bad in ["version = 0", "version = -2", "version = \"two\"", "version = 1.5"] {
+        for bad in [
+            "version = 0",
+            "version = -2",
+            "version = \"two\"",
+            "version = 1.5",
+        ] {
             assert!(version_of(&table(bad)).is_err(), "{bad}");
         }
     }
@@ -124,7 +141,11 @@ mod tests {
 
         let mut mid = table("version = 2\na = 1");
         assert_eq!(run(&mut mid, steps), Ok(Upgrade::Migrated { from: 2 }));
-        assert_eq!(mid, table("a = 1\nc = true\nversion = 3"), "the first step must be skipped");
+        assert_eq!(
+            mid,
+            table("a = 1\nc = true\nversion = 3"),
+            "the first step must be skipped"
+        );
     }
 
     #[test]
@@ -168,11 +189,17 @@ mod tests {
     fn a_missing_half_gets_the_version_1_default() {
         let mut only_count = table("[changer]\ninterval = 5");
         upgrade(&mut only_count).unwrap();
-        assert_eq!(only_count["changer"]["interval"], Value::Table(table("every = 5\nunit = \"minutes\"")));
+        assert_eq!(
+            only_count["changer"]["interval"],
+            Value::Table(table("every = 5\nunit = \"minutes\""))
+        );
 
         let mut only_unit = table("[changer]\ninterval_unit = \"seconds\"");
         upgrade(&mut only_unit).unwrap();
-        assert_eq!(only_unit["changer"]["interval"], Value::Table(table("every = 30\nunit = \"seconds\"")));
+        assert_eq!(
+            only_unit["changer"]["interval"],
+            Value::Table(table("every = 30\nunit = \"seconds\""))
+        );
     }
 
     #[test]
@@ -183,14 +210,22 @@ mod tests {
 
         let mut no_changer = table("[general]\nlanguage = \"en\"");
         upgrade(&mut no_changer).unwrap();
-        assert_eq!(no_changer, table("version = 2\n[general]\nlanguage = \"en\""));
+        assert_eq!(
+            no_changer,
+            table("version = 2\n[general]\nlanguage = \"en\"")
+        );
     }
 
     #[test]
     fn an_already_nested_interval_is_kept() {
-        let mut t = table("[changer]\ninterval = { every = 4, unit = \"hours\" }\ninterval_unit = \"minutes\"");
+        let mut t = table(
+            "[changer]\ninterval = { every = 4, unit = \"hours\" }\ninterval_unit = \"minutes\"",
+        );
         upgrade(&mut t).unwrap();
-        assert_eq!(t, table("version = 2\n[changer]\ninterval = { every = 4, unit = \"hours\" }"));
+        assert_eq!(
+            t,
+            table("version = 2\n[changer]\ninterval = { every = 4, unit = \"hours\" }")
+        );
     }
 
     #[test]

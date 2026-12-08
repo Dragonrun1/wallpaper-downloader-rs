@@ -53,7 +53,9 @@ impl Item {
 /// Every image in `dir`, newest first.
 pub fn scan(dir: &Path, library: &Library) -> Vec<Item> {
     let known: HashMap<&str, &Entry> = library.visible().map(|e| (e.file.as_str(), e)).collect();
-    let Ok(entries) = fs::read_dir(dir) else { return Vec::new() };
+    let Ok(entries) = fs::read_dir(dir) else {
+        return Vec::new();
+    };
 
     let mut items: Vec<Item> = entries
         .flatten()
@@ -75,12 +77,23 @@ pub fn scan(dir: &Path, library: &Library) -> Vec<Item> {
                 .ok()
                 .and_then(|t| t.duration_since(UNIX_EPOCH).ok())
                 .map_or(0, |d| d.as_secs());
-            let size = match entry.as_ref().and_then(|e| e.wallpaper.width.zip(e.wallpaper.height)) {
+            let size = match entry
+                .as_ref()
+                .and_then(|e| e.wallpaper.width.zip(e.wallpaper.height))
+            {
                 Some(size) => Some(size),
-                None => imagesize::size(&path).ok().map(|s| (s.width as u32, s.height as u32)),
+                None => imagesize::size(&path)
+                    .ok()
+                    .map(|s| (s.width as u32, s.height as u32)),
             };
             let added = entry.as_ref().map_or(modified, |e| e.added);
-            Some(Item { file, path, entry, added, size })
+            Some(Item {
+                file,
+                path,
+                entry,
+                added,
+                size,
+            })
         })
         .collect();
 
@@ -234,11 +247,16 @@ pub fn format_date(unix_secs: u64) -> String {
     let days = (unix_secs / 86_400) as i64 + 719_468;
     let era = days.div_euclid(146_097);
     let day_of_era = days.rem_euclid(146_097);
-    let year_of_era = (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
+    let year_of_era =
+        (day_of_era - day_of_era / 1460 + day_of_era / 36_524 - day_of_era / 146_096) / 365;
     let day_of_year = day_of_era - (365 * year_of_era + year_of_era / 4 - year_of_era / 100);
     let month_index = (5 * day_of_year + 2) / 153;
     let day = day_of_year - (153 * month_index + 2) / 5 + 1;
-    let month = if month_index < 10 { month_index + 3 } else { month_index - 9 };
+    let month = if month_index < 10 {
+        month_index + 3
+    } else {
+        month_index - 9
+    };
     let year = year_of_era + era * 400 + i64::from(month <= 2);
     format!("{year:04}-{month:02}-{day:02}")
 }
@@ -255,17 +273,60 @@ pub fn detail_lines(item: &Item) -> Vec<(&'static str, String)> {
     let mut lines = vec![(tr!("Title"), item.title())];
     let wallpaper = item.entry.as_ref().map(|e| &e.wallpaper);
 
-    push_some(&mut lines, tr!("Description"), wallpaper.and_then(|w| w.description.clone()));
-    lines.push((tr!("Source"), item.provider().map_or(tr!("Other file"), ProviderId::label).to_owned()));
-    push_some(&mut lines, tr!("Author"), wallpaper.and_then(|w| w.author.clone()));
-    push_some(&mut lines, tr!("Size"), item.size.map(|(w, h)| format!("{w}×{h}")));
+    push_some(
+        &mut lines,
+        tr!("Description"),
+        wallpaper.and_then(|w| w.description.clone()),
+    );
+    lines.push((
+        tr!("Source"),
+        item.provider()
+            .map_or(tr!("Other file"), ProviderId::label)
+            .to_owned(),
+    ));
+    push_some(
+        &mut lines,
+        tr!("Author"),
+        wallpaper.and_then(|w| w.author.clone()),
+    );
+    push_some(
+        &mut lines,
+        tr!("Size"),
+        item.size.map(|(w, h)| format!("{w}×{h}")),
+    );
     lines.push((tr!("Added"), format_date(item.added)));
-    push_some(&mut lines, tr!("Favorites"), wallpaper.and_then(|w| w.favorites).map(|n| n.to_string()));
-    push_some(&mut lines, tr!("Rating"), wallpaper.and_then(|w| w.rating).map(|r| format!("{r:.1}")));
-    push_some(&mut lines, tr!("Tags"), wallpaper.filter(|w| !w.tags.is_empty()).map(|w| w.tags.join(", ")));
-    push_some(&mut lines, tr!("Page"), wallpaper.and_then(|w| w.page_url.clone()));
-    push_some(&mut lines, tr!("Author page"), wallpaper.and_then(|w| w.author_url.clone()));
-    push_some(&mut lines, tr!("Image URL"), wallpaper.map(|w| w.image_url.clone()));
+    push_some(
+        &mut lines,
+        tr!("Favorites"),
+        wallpaper.and_then(|w| w.favorites).map(|n| n.to_string()),
+    );
+    push_some(
+        &mut lines,
+        tr!("Rating"),
+        wallpaper.and_then(|w| w.rating).map(|r| format!("{r:.1}")),
+    );
+    push_some(
+        &mut lines,
+        tr!("Tags"),
+        wallpaper
+            .filter(|w| !w.tags.is_empty())
+            .map(|w| w.tags.join(", ")),
+    );
+    push_some(
+        &mut lines,
+        tr!("Page"),
+        wallpaper.and_then(|w| w.page_url.clone()),
+    );
+    push_some(
+        &mut lines,
+        tr!("Author page"),
+        wallpaper.and_then(|w| w.author_url.clone()),
+    );
+    push_some(
+        &mut lines,
+        tr!("Image URL"),
+        wallpaper.map(|w| w.image_url.clone()),
+    );
     push_some(&mut lines, tr!("ID"), wallpaper.map(|w| w.id.clone()));
     lines.push((tr!("File"), item.file.clone()));
     if item.favorite() {
@@ -286,7 +347,13 @@ mod tests {
         w.tags = vec!["mountain".into(), "snow".into()];
         w.width = Some(1920);
         w.height = Some(1080);
-        Entry { wallpaper: w, file: file.into(), added, favorite: false, blocked: false }
+        Entry {
+            wallpaper: w,
+            file: file.into(),
+            added,
+            favorite: false,
+            blocked: false,
+        }
     }
 
     /// A temp folder with tiny files named like images.
@@ -306,7 +373,12 @@ mod tests {
 
     fn library() -> Library {
         let mut lib = Library::default();
-        lib.insert(entry(ProviderId::Wallhaven, "a", "wallhaven_a.jpg", LATER + 300));
+        lib.insert(entry(
+            ProviderId::Wallhaven,
+            "a",
+            "wallhaven_a.jpg",
+            LATER + 300,
+        ));
         lib.insert(entry(ProviderId::Bing, "b", "bing_b.jpg", LATER + 100));
         let mut blocked = entry(ProviderId::Bing, "gone", "bing_gone.jpg", LATER + 50);
         blocked.blocked = true;
@@ -322,20 +394,36 @@ mod tests {
 
         let files: Vec<&str> = items.iter().map(|i| i.file.as_str()).collect();
         assert_eq!(files, vec!["wallhaven_a.jpg", "bing_b.jpg", "mine.png"]);
-        assert_eq!(items[0].path, favorites.join("wallhaven_a.jpg"), "the earlier folder wins");
+        assert_eq!(
+            items[0].path,
+            favorites.join("wallhaven_a.jpg"),
+            "the earlier folder wins"
+        );
         assert_eq!(items[2].path, downloads.join("mine.png"));
     }
 
     #[test]
     fn a_missing_folder_does_not_hide_the_others() {
         let downloads = folder("wd-gallery-dl2", &["mine.png"]);
-        let items = scan_all(&[PathBuf::from("/definitely/not/here"), downloads], &library());
+        let items = scan_all(
+            &[PathBuf::from("/definitely/not/here"), downloads],
+            &library(),
+        );
         assert_eq!(items.len(), 1);
     }
 
     #[test]
     fn the_folder_is_the_truth_and_the_library_adds_detail() {
-        let dir = folder("wd-gallery-scan", &["wallhaven_a.jpg", "bing_b.jpg", "mine.png", "notes.txt", "x.jpg.part"]);
+        let dir = folder(
+            "wd-gallery-scan",
+            &[
+                "wallhaven_a.jpg",
+                "bing_b.jpg",
+                "mine.png",
+                "notes.txt",
+                "x.jpg.part",
+            ],
+        );
         let items = scan(&dir, &library());
 
         let files: Vec<&str> = items.iter().map(|i| i.file.as_str()).collect();
@@ -367,18 +455,31 @@ mod tests {
 
     #[test]
     fn filters_combine() {
-        let dir = folder("wd-gallery-filter", &["wallhaven_a.jpg", "bing_b.jpg", "mine.png"]);
+        let dir = folder(
+            "wd-gallery-filter",
+            &["wallhaven_a.jpg", "bing_b.jpg", "mine.png"],
+        );
         let mut lib = library();
         lib.set_favorite(ProviderId::Bing, "b", true);
         let items = scan(&dir, &lib);
 
         let by = |search: &str, favorites_only, source| {
-            let filter = Filter { search: search.into(), favorites_only, source };
-            filtered(&items, &filter).iter().map(|i| i.file.clone()).collect::<Vec<_>>()
+            let filter = Filter {
+                search: search.into(),
+                favorites_only,
+                source,
+            };
+            filtered(&items, &filter)
+                .iter()
+                .map(|i| i.file.clone())
+                .collect::<Vec<_>>()
         };
         assert_eq!(by("", false, Source::All).len(), 3);
         assert_eq!(by("", true, Source::All), vec!["bing_b.jpg"]);
-        assert_eq!(by("", false, Source::Provider(ProviderId::Wallhaven)), vec!["wallhaven_a.jpg"]);
+        assert_eq!(
+            by("", false, Source::Provider(ProviderId::Wallhaven)),
+            vec!["wallhaven_a.jpg"]
+        );
         assert_eq!(by("", false, Source::Other), vec!["mine.png"]);
         assert_eq!(by("SNOW", false, Source::All).len(), 2); // matches tags, case-insensitively
         assert_eq!(by("jane", false, Source::All).len(), 2); // author
@@ -443,7 +544,12 @@ mod tests {
 
         let tracked = items.iter().find(|i| i.file == "wallhaven_a.jpg").unwrap();
         let lines = detail_lines(tracked);
-        let get = |label: &str| lines.iter().find(|(l, _)| *l == label).map(|(_, v)| v.as_str());
+        let get = |label: &str| {
+            lines
+                .iter()
+                .find(|(l, _)| *l == label)
+                .map(|(_, v)| v.as_str())
+        };
         assert_eq!(get("Title"), Some("Title a"));
         assert_eq!(get("Source"), Some("Wallhaven"));
         assert_eq!(get("Author"), Some("Jane"));
@@ -465,18 +571,31 @@ mod tests {
         let dir = folder("wd-gallery-sources", &["wallhaven_a.jpg", "bing_b.jpg"]);
         let items = scan(&dir, &library());
         let labels: Vec<_> = sources_present(&items).iter().map(|s| s.label()).collect();
-        assert_eq!(labels, vec!["All sources", "Bing Photo of the Day", "Wallhaven"]);
+        assert_eq!(
+            labels,
+            vec!["All sources", "Bing Photo of the Day", "Wallhaven"]
+        );
 
         let dir = folder("wd-gallery-sources2", &["mine.png"]);
-        let labels: Vec<_> = sources_present(&scan(&dir, &library())).iter().map(|s| s.label()).collect();
+        let labels: Vec<_> = sources_present(&scan(&dir, &library()))
+            .iter()
+            .map(|s| s.label())
+            .collect();
         assert_eq!(labels, vec!["All sources", "Other files"]);
     }
 
     #[test]
     fn the_page_size_follows_the_drop_down_and_stays_inside_the_list() {
-        assert_eq!([page_size_at(0), page_size_at(1), page_size_at(2)], PAGE_SIZES);
+        assert_eq!(
+            [page_size_at(0), page_size_at(1), page_size_at(2)],
+            PAGE_SIZES
+        );
         assert_eq!(page_size_at(99), 50, "past the end gives the largest");
-        assert_eq!(page_size_at(-1), PAGE_SIZES[DEFAULT_PAGE_SIZE_INDEX], "below zero gives the default");
+        assert_eq!(
+            page_size_at(-1),
+            PAGE_SIZES[DEFAULT_PAGE_SIZE_INDEX],
+            "below zero gives the default"
+        );
         assert!(DEFAULT_PAGE_SIZE_INDEX < PAGE_SIZES.len());
     }
 }

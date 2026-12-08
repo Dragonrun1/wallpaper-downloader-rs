@@ -2,7 +2,7 @@ use std::{rc::Rc, time::Duration};
 
 use slint::{CloseRequestResponse, ComponentHandle, Timer, TimerMode};
 
-use crate::{saver::Saver, MainWindow};
+use crate::{MainWindow, saver::Saver};
 
 /// Flush pending changes on window close, tab switch and minimize.
 /// The returned timer polls for minimize, so keep it alive.

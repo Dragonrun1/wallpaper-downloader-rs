@@ -10,18 +10,21 @@ use std::{
 
 use slint::{ComponentHandle, Model, ModelRc, SharedString, VecModel};
 
+use crate::config::default_wallpaper_dir;
 use crate::{
     DirectoriesState, FavoritesMoveResult, MainWindow,
-    config::{DirectoriesConfig},
+    config::DirectoriesConfig,
     directories::{MoveTo, move_favorites},
     library::Library,
     saver::Saver,
     wallpapers_tab,
 };
-use crate::config::default_wallpaper_dir;
 
 fn shared(items: &[String]) -> Vec<SharedString> {
-    items.iter().map(|s| SharedString::from(s.as_str())).collect()
+    items
+        .iter()
+        .map(|s| SharedString::from(s.as_str()))
+        .collect()
 }
 
 fn pick_folder(starting_dir: &str) -> Option<String> {
@@ -105,7 +108,8 @@ pub fn wire_move_favorites(window: &MainWindow, library: &Arc<Mutex<Library>>) {
         let weak = window.as_weak();
         move || {
             if let Some(w) = weak.upgrade() {
-                w.global::<DirectoriesState>().set_has_favorites_result(false);
+                w.global::<DirectoriesState>()
+                    .set_has_favorites_result(false);
             }
         }
     });
@@ -130,8 +134,13 @@ fn start_move(weak: &slint::Weak<MainWindow>, library: &Arc<Mutex<Library>>, to:
 
     // What the tab shows now, which may not be saved yet.
     let cfg = read_config(&w);
-    let names: Vec<String> =
-        library.lock().unwrap().visible().filter(|e| e.favorite).map(|e| e.file.clone()).collect();
+    let names: Vec<String> = library
+        .lock()
+        .unwrap()
+        .visible()
+        .filter(|e| e.favorite)
+        .map(|e| e.file.clone())
+        .collect();
 
     let weak = weak.clone();
     thread::spawn(move || {
@@ -162,11 +171,18 @@ fn wire_pickers(window: &MainWindow, notify: &Rc<dyn Fn()>) {
         move || {
             let current = weak
                 .upgrade()
-                .map(|w| w.global::<DirectoriesState>().get_download_dir().to_string())
+                .map(|w| {
+                    w.global::<DirectoriesState>()
+                        .get_download_dir()
+                        .to_string()
+                })
                 .unwrap_or_default();
-            let Some(chosen) = pick_folder(&current) else { return };
+            let Some(chosen) = pick_folder(&current) else {
+                return;
+            };
             if let Some(w) = weak.upgrade() {
-                w.global::<DirectoriesState>().set_download_dir(chosen.into());
+                w.global::<DirectoriesState>()
+                    .set_download_dir(chosen.into());
                 notify();
             }
         }
@@ -180,9 +196,12 @@ fn wire_pickers(window: &MainWindow, notify: &Rc<dyn Fn()>) {
                 .upgrade()
                 .map(|w| w.global::<DirectoriesState>().get_changer_dir().to_string())
                 .unwrap_or_default();
-            let Some(chosen) = pick_folder(&current) else { return };
+            let Some(chosen) = pick_folder(&current) else {
+                return;
+            };
             if let Some(w) = weak.upgrade() {
-                w.global::<DirectoriesState>().set_changer_dir(chosen.into());
+                w.global::<DirectoriesState>()
+                    .set_changer_dir(chosen.into());
                 notify();
             }
         }
@@ -194,11 +213,18 @@ fn wire_pickers(window: &MainWindow, notify: &Rc<dyn Fn()>) {
         move || {
             let current = weak
                 .upgrade()
-                .map(|w| w.global::<DirectoriesState>().get_favorites_dir().to_string())
+                .map(|w| {
+                    w.global::<DirectoriesState>()
+                        .get_favorites_dir()
+                        .to_string()
+                })
                 .unwrap_or_default();
-            let Some(chosen) = pick_folder(&current) else { return };
+            let Some(chosen) = pick_folder(&current) else {
+                return;
+            };
             if let Some(w) = weak.upgrade() {
-                w.global::<DirectoriesState>().set_favorites_dir(chosen.into());
+                w.global::<DirectoriesState>()
+                    .set_favorites_dir(chosen.into());
                 notify();
             }
         }
@@ -215,7 +241,9 @@ fn wire_extra_dirs(
     s.on_add_extra_changer_dir({
         let (model, notify) = (extra_dirs.clone(), notify.clone());
         move || {
-            let Some(chosen) = pick_folder("") else { return };
+            let Some(chosen) = pick_folder("") else {
+                return;
+            };
             let chosen_shared = SharedString::from(chosen.as_str());
             if !model.iter().any(|d| d == chosen_shared) {
                 model.push(chosen_shared);
@@ -232,7 +260,9 @@ fn wire_extra_dirs(
                 .row_data(idx)
                 .map(|s| s.to_string())
                 .unwrap_or_default();
-            let Some(chosen) = pick_folder(&current) else { return };
+            let Some(chosen) = pick_folder(&current) else {
+                return;
+            };
             if idx < model.row_count() {
                 model.set_row_data(idx, chosen.into());
                 notify();

@@ -8,13 +8,13 @@ use std::{
     time::Duration,
 };
 
-use anyhow::{Context, Result, anyhow, bail};
-use crate::config::{DirectoriesConfig, ProvidersConfig};
-use crate::library::{Entry, Library};
 use super::net::{check_status, rate_limit};
 use super::schedule::now_secs;
 use super::storage::{self, Cleanup};
 use super::{Ctx, ProviderId, Source, Wallpaper};
+use crate::config::{DirectoriesConfig, ProvidersConfig};
+use crate::library::{Entry, Library};
+use anyhow::{Context, Result, anyhow, bail};
 use tokio::task::JoinSet;
 
 /// At most this many candidates are tried per check, so a provider whose
@@ -42,7 +42,11 @@ pub struct HarvestReport {
 
 pub fn build_client() -> Result<reqwest::Client> {
     Ok(reqwest::Client::builder()
-        .user_agent(concat!(env!("CARGO_PKG_NAME"), "/", env!("CARGO_PKG_VERSION")))
+        .user_agent(concat!(
+            env!("CARGO_PKG_NAME"),
+            "/",
+            env!("CARGO_PKG_VERSION")
+        ))
         .timeout(Duration::from_secs(30))
         .build()?)
 }
@@ -76,7 +80,10 @@ pub async fn harvest(
         let (library, dir, forbidden) = (library.clone(), dir.clone(), cfg.forbidden_tags.clone());
         set.spawn(async move {
             let source = id.source();
-            (id, harvest_one(source.as_ref(), &ctx, &library, &dir, &forbidden).await)
+            (
+                id,
+                harvest_one(source.as_ref(), &ctx, &library, &dir, &forbidden).await,
+            )
         });
     }
 
@@ -128,8 +135,16 @@ fn failure(error: anyhow::Error) -> Attempt {
 }
 
 /// Worth a request at all? Judged from what the listing already tells us.
-fn is_wanted(ctx: &Ctx, library: &Mutex<Library>, forbidden: &[String], candidate: &Wallpaper) -> bool {
-    !library.lock().unwrap().contains(candidate.provider, &candidate.id)
+fn is_wanted(
+    ctx: &Ctx,
+    library: &Mutex<Library>,
+    forbidden: &[String],
+    candidate: &Wallpaper,
+) -> bool {
+    !library
+        .lock()
+        .unwrap()
+        .contains(candidate.provider, &candidate.id)
         && !has_forbidden_tag(&candidate.tags, forbidden)
         && size_fits(&ctx.resolution, candidate)
 }
@@ -178,7 +193,10 @@ pub async fn harvest_one(
 
     let mut last_error = None;
     let mut attempts = 0;
-    for candidate in candidates.into_iter().filter(|c| is_wanted(ctx, library, forbidden, c)) {
+    for candidate in candidates
+        .into_iter()
+        .filter(|c| is_wanted(ctx, library, forbidden, c))
+    {
         if attempts >= MAX_ATTEMPTS {
             break;
         }
@@ -206,7 +224,10 @@ async fn download(ctx: &Ctx, wallpaper: &Wallpaper, dir: &Path) -> Result<Entry>
     // rejects HTML error pages that came back with a 200.
     let size = imagesize::blob_size(&bytes)
         .map_err(|e| anyhow!("downloaded data is not a readable image: {e}"))?;
-    if !ctx.resolution.accepts(size.width as u32, size.height as u32) {
+    if !ctx
+        .resolution
+        .accepts(size.width as u32, size.height as u32)
+    {
         return Err(anyhow::Error::new(Skipped(format!(
             "image is {}x{}, which doesn't fit the resolution settings",
             size.width, size.height
@@ -220,20 +241,34 @@ async fn download(ctx: &Ctx, wallpaper: &Wallpaper, dir: &Path) -> Result<Entry>
         other => bail!("unsupported image format: {other:?}"),
     };
 
-    let file = format!("{}_{}.{ext}", wallpaper.provider.key(), sanitize(&wallpaper.id));
+    let file = format!(
+        "{}_{}.{ext}",
+        wallpaper.provider.key(),
+        sanitize(&wallpaper.id)
+    );
     crate::files::write_atomic_async(&dir.join(&file), &bytes).await?;
     make_thumbnail(dir.join(&file)).await;
 
     let mut wallpaper = wallpaper.clone();
     wallpaper.width = Some(size.width as u32); // Measured, so more trustworthy than the API
     wallpaper.height = Some(size.height as u32);
-    Ok(Entry { wallpaper, file, added: now_secs(), favorite: false, blocked: false })
+    Ok(Entry {
+        wallpaper,
+        file,
+        added: now_secs(),
+        favorite: false,
+        blocked: false,
+    })
 }
 
 /// One keyword chosen at random for each run; empty means "no keyword"
 /// (search everything).
 fn pick_keyword(keywords: &[String]) -> String {
-    let list: Vec<&str> = keywords.iter().map(|k| k.trim()).filter(|k| !k.is_empty()).collect();
+    let list: Vec<&str> = keywords
+        .iter()
+        .map(|k| k.trim())
+        .filter(|k| !k.is_empty())
+        .collect();
     match list.len() {
         0 => String::new(),
         n => list[fastrand::usize(..n)].to_owned(),
@@ -253,8 +288,11 @@ fn size_fits(filter: &super::ResolutionFilter, candidate: &Wallpaper) -> bool {
 /// Failing is fine: it just gets made later.
 async fn make_thumbnail(path: PathBuf) {
     use crate::wallpapers::thumbs::{self, Kind};
-    let Some(cache) = thumbs::cache_dir() else { return };
-    let _ = tokio::task::spawn_blocking(move || thumbs::load(&path, Some(&cache), Kind::Thumb)).await;
+    let Some(cache) = thumbs::cache_dir() else {
+        return;
+    };
+    let _ =
+        tokio::task::spawn_blocking(move || thumbs::load(&path, Some(&cache), Kind::Thumb)).await;
 }
 
 fn has_forbidden_tag(tags: &[String], forbidden: &[String]) -> bool {
@@ -267,7 +305,13 @@ fn has_forbidden_tag(tags: &[String], forbidden: &[String]) -> bool {
 
 fn sanitize(id: &str) -> String {
     id.chars()
-        .map(|c| if c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.') { c } else { '_' })
+        .map(|c| {
+            if c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.') {
+                c
+            } else {
+                '_'
+            }
+        })
         .collect()
 }
 
@@ -299,7 +343,9 @@ mod tests {
         deviantart.api_secret = env("WD_DEVIANTART_SECRET");
 
         let library = Arc::new(Mutex::new(Library::default()));
-        let report = harvest(&cfg, &dirs, library.clone(), &cfg.enabled()).await.unwrap();
+        let report = harvest(&cfg, &dirs, library.clone(), &cfg.enabled())
+            .await
+            .unwrap();
         println!("cleanup: {:?}", report.cleanup);
         for (id, result) in report.results {
             match result {
@@ -334,7 +380,11 @@ mod tests {
 
     impl Fake {
         fn new(candidates: usize, details: Details) -> Self {
-            Self { candidates, details, calls: Default::default() }
+            Self {
+                candidates,
+                details,
+                calls: Default::default(),
+            }
         }
 
         fn calls(&self) -> usize {
@@ -364,7 +414,13 @@ mod tests {
         }
         async fn list(&self, _: &Ctx) -> Result<Vec<Wallpaper>> {
             Ok((0..self.candidates)
-                .map(|n| Wallpaper::new(ProviderId::Wallhaven, format!("id{n}"), "https://example.invalid/x.jpg"))
+                .map(|n| {
+                    Wallpaper::new(
+                        ProviderId::Wallhaven,
+                        format!("id{n}"),
+                        "https://example.invalid/x.jpg",
+                    )
+                })
                 .collect())
         }
         async fn details(&self, _: &Ctx, mut wallpaper: Wallpaper) -> Result<Wallpaper> {
@@ -386,14 +442,24 @@ mod tests {
         let forbidden: Vec<String> = forbidden.iter().map(|s| s.to_string()).collect();
         let library = Mutex::new(Library::default());
         let dir = std::env::temp_dir().join("wd-harvest-test");
-        harvest_one(source, &super::super::test_ctx(), &library, &dir, &forbidden).await
+        harvest_one(
+            source,
+            &super::super::test_ctx(),
+            &library,
+            &dir,
+            &forbidden,
+        )
+        .await
     }
 
     #[tokio::test]
     async fn a_rate_limit_stops_the_run_instead_of_trying_the_next_candidate() {
         let source = Fake::new(3, Details::RateLimited);
         let error = run(&source, &[]).await.unwrap_err();
-        assert_eq!(rate_limit(&error).unwrap().retry_after, Some(Duration::from_secs(90)));
+        assert_eq!(
+            rate_limit(&error).unwrap().retry_after,
+            Some(Duration::from_secs(90))
+        );
         assert_eq!(source.calls(), 1);
     }
 
@@ -428,7 +494,11 @@ mod tests {
         let library = Mutex::new(Library::default());
         for n in 0..4 {
             let entry = Entry {
-                wallpaper: Wallpaper::new(ProviderId::Wallhaven, format!("id{n}"), "https://example.invalid/x.jpg"),
+                wallpaper: Wallpaper::new(
+                    ProviderId::Wallhaven,
+                    format!("id{n}"),
+                    "https://example.invalid/x.jpg",
+                ),
                 file: format!("{n}.jpg"),
                 added: 0,
                 favorite: false,
@@ -437,7 +507,12 @@ mod tests {
             library.lock().unwrap().insert(entry);
         }
         let dir = std::env::temp_dir().join("wd-harvest-test");
-        assert!(harvest_one(&source, &ctx, &library, &dir, &[]).await.unwrap().is_none());
+        assert!(
+            harvest_one(&source, &ctx, &library, &dir, &[])
+                .await
+                .unwrap()
+                .is_none()
+        );
         assert_eq!(source.calls(), 0);
     }
 

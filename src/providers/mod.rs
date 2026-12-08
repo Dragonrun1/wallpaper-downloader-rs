@@ -13,16 +13,18 @@ pub mod storage;
 pub mod wallhaven;
 pub mod wallpaper_fusion;
 
-use po_bundle::tr;
 use anyhow::Result;
 use async_trait::async_trait;
+use po_bundle::tr;
 use schedule::Interval;
 use serde::{Deserialize, Serialize};
 use std::{sync::Arc, time::Duration};
 
 // ─── Identity ───────────────────────────────────────────────────────────────
 
-#[derive(Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialOrd, PartialEq, Serialize, Deserialize)]
+#[derive(
+    Clone, Copy, Debug, Default, Eq, Hash, Ord, PartialOrd, PartialEq, Serialize, Deserialize,
+)]
 #[serde(rename_all = "snake_case")]
 pub enum ProviderId {
     Bing,
@@ -337,9 +339,9 @@ pub fn test_ctx() -> Ctx {
 
 #[cfg(test)]
 mod tests {
-    use crate::config::ProvidersConfig;
     use super::*;
     use crate::IntervalUnit;
+    use crate::config::ProvidersConfig;
 
     fn filter(policy: ResolutionPolicy, targets: &[(u32, u32)]) -> ResolutionFilter {
         ResolutionFilter {

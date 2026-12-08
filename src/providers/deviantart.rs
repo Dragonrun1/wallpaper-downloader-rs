@@ -1,7 +1,7 @@
 use po_bundle::tr;
 use std::time::Duration;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use serde::Deserialize;
 
@@ -51,7 +51,11 @@ struct Content {
 /// a tag instead. Tags are single words, so a keyword has its spaces removed;
 /// with none, the "wallpaper" tag is used.
 fn tag_for(keywords: &str) -> String {
-    let tag: String = keywords.chars().filter(|c| !c.is_whitespace()).flat_map(char::to_lowercase).collect();
+    let tag: String = keywords
+        .chars()
+        .filter(|c| !c.is_whitespace())
+        .flat_map(char::to_lowercase)
+        .collect();
     if tag.is_empty() {
         "wallpaper".to_owned()
     } else {
@@ -63,7 +67,11 @@ fn tag_for(keywords: &str) -> String {
 /// but another client library documents it for this endpoint, and an unknown
 /// parameter is simply ignored.
 fn browse_query(keywords: &str, sort: Option<Sort>) -> Vec<(&'static str, String)> {
-    let mode = if sort == Some(Sort::Newest) { "newest" } else { "popular" };
+    let mode = if sort == Some(Sort::Newest) {
+        "newest"
+    } else {
+        "popular"
+    };
     vec![
         ("tag", tag_for(keywords)),
         ("mode", mode.to_owned()),
@@ -73,12 +81,17 @@ fn browse_query(keywords: &str, sort: Option<Sort>) -> Vec<(&'static str, String
 }
 
 fn credentials(settings: &ProviderSettings) -> Result<(String, String)> {
-    let clean = |s: &Option<String>| s.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(str::to_owned);
+    let clean = |s: &Option<String>| {
+        s.as_deref()
+            .map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+    };
     match (clean(&settings.api_key), clean(&settings.api_secret)) {
         (Some(id), Some(secret)) => Ok((id, secret)),
-        _ => Err(anyhow!(
-            tr!("DeviantArt needs a client ID and secret: register an app at deviantart.com/developers")
-        )),
+        _ => Err(anyhow!(tr!(
+            "DeviantArt needs a client ID and secret: register an app at deviantart.com/developers"
+        ))),
     }
 }
 
@@ -117,7 +130,9 @@ impl Source for DeviantArt {
             secret_label: Some(tr!("Client secret")),
             market: false,
             purity: false,
-            help: tr!("Needs a free app from deviantart.com/developers. Browses a tag: your keyword with spaces removed, or \"wallpaper\"."),
+            help: tr!(
+                "Needs a free app from deviantart.com/developers. Browses a tag: your keyword with spaces removed, or \"wallpaper\"."
+            ),
         }
     }
 
@@ -175,7 +190,10 @@ mod tests {
         assert_eq!((w.width, w.height), (Some(3840), Some(2160)));
         assert_eq!(w.title.as_deref(), Some("Sunset"));
         assert_eq!(w.author.as_deref(), Some("artist"));
-        assert_eq!(w.page_url.as_deref(), Some("https://www.deviantart.com/artist/art/Sunset-1"));
+        assert_eq!(
+            w.page_url.as_deref(),
+            Some("https://www.deviantart.com/artist/art/Sunset-1")
+        );
     }
 
     #[test]
@@ -195,14 +213,22 @@ mod tests {
 
     #[test]
     fn the_browse_query_asks_for_a_tag_in_the_chosen_order() {
-        let get = |q: &[(&'static str, String)], key: &str| q.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone());
+        let get = |q: &[(&'static str, String)], key: &str| {
+            q.iter().find(|(k, _)| *k == key).map(|(_, v)| v.clone())
+        };
         let popular = browse_query("stars", None);
         assert_eq!(get(&popular, "tag").as_deref(), Some("stars"));
         assert_eq!(get(&popular, "mode").as_deref(), Some("popular"));
         assert_eq!(get(&popular, "limit").as_deref(), Some("24"));
         assert_eq!(get(&popular, "mature_content").as_deref(), Some("false"));
-        assert_eq!(get(&browse_query("", Some(Sort::Newest)), "mode").as_deref(), Some("newest"));
-        assert_eq!(get(&browse_query("", Some(Sort::Top)), "mode").as_deref(), Some("popular"));
+        assert_eq!(
+            get(&browse_query("", Some(Sort::Newest)), "mode").as_deref(),
+            Some("newest")
+        );
+        assert_eq!(
+            get(&browse_query("", Some(Sort::Top)), "mode").as_deref(),
+            Some("popular")
+        );
         assert_eq!(get(&popular, "q"), None); // the old search parameter is gone
     }
 
@@ -222,7 +248,10 @@ mod tests {
     #[tokio::test]
     async fn without_credentials_it_says_what_to_do() {
         crate::i18n::english();
-        let error = DeviantArt.list(&crate::providers::test_ctx()).await.unwrap_err();
+        let error = DeviantArt
+            .list(&crate::providers::test_ctx())
+            .await
+            .unwrap_err();
         assert!(error.to_string().contains("client ID and secret"));
     }
 }

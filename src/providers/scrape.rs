@@ -6,13 +6,18 @@ use anyhow::{Context, Result};
 use scraper::{Html, Selector};
 use url::Url;
 
-use super::{net::check_status, Ctx};
+use super::{Ctx, net::check_status};
 
 /// How many listing pages one check may read while looking for something new.
 pub const MAX_PAGES: u32 = 3;
 
 pub async fn fetch_text(ctx: &Ctx, url: &str) -> Result<String> {
-    let response = ctx.client.get(url).send().await.with_context(|| format!("could not reach {url}"))?;
+    let response = ctx
+        .client
+        .get(url)
+        .send()
+        .await
+        .with_context(|| format!("could not reach {url}"))?;
     Ok(check_status(response)?.text().await?)
 }
 
@@ -27,22 +32,22 @@ pub fn join(base: &str, href: &str) -> Option<String> {
 
 /// A stable ID for a page: its path and query, e.g. `wallpaper_view.php-id=12`.
 pub fn url_id(url: &str) -> String {
-    let Ok(parsed) = Url::parse(url) else { return url.to_owned() };
+    let Ok(parsed) = Url::parse(url) else {
+        return url.to_owned();
+    };
     let mut id = parsed.path().trim_matches('/').replace('/', "_");
     if let Some(query) = parsed.query() {
         id.push('-');
         id.push_str(query);
     }
-    if id.is_empty() {
-        url.to_owned()
-    } else {
-        id
-    }
+    if id.is_empty() { url.to_owned() } else { id }
 }
 
 /// The text of every element matching `css`, trimmed, blanks dropped.
 pub fn texts(doc: &Html, css: &str) -> Vec<String> {
-    let Ok(selector) = Selector::parse(css) else { return Vec::new() };
+    let Ok(selector) = Selector::parse(css) else {
+        return Vec::new();
+    };
     doc.select(&selector)
         .map(|e| e.text().collect::<String>().trim().to_owned())
         .filter(|t| !t.is_empty())
@@ -51,7 +56,9 @@ pub fn texts(doc: &Html, css: &str) -> Vec<String> {
 
 /// The `attr` attribute of every element matching `css`.
 pub fn attrs(doc: &Html, css: &str, attr: &str) -> Vec<String> {
-    let Ok(selector) = Selector::parse(css) else { return Vec::new() };
+    let Ok(selector) = Selector::parse(css) else {
+        return Vec::new();
+    };
     doc.select(&selector)
         .filter_map(|e| e.value().attr(attr))
         .map(str::to_owned)
@@ -99,22 +106,39 @@ mod tests {
     #[test]
     fn join_handles_relative_and_absolute_links() {
         let base = "http://example.com/";
-        assert_eq!(join(base, "/a/b.php").as_deref(), Some("http://example.com/a/b.php"));
-        assert_eq!(join(base, "a/b.php").as_deref(), Some("http://example.com/a/b.php"));
-        assert_eq!(join(base, "https://other.org/x").as_deref(), Some("https://other.org/x"));
+        assert_eq!(
+            join(base, "/a/b.php").as_deref(),
+            Some("http://example.com/a/b.php")
+        );
+        assert_eq!(
+            join(base, "a/b.php").as_deref(),
+            Some("http://example.com/a/b.php")
+        );
+        assert_eq!(
+            join(base, "https://other.org/x").as_deref(),
+            Some("https://other.org/x")
+        );
         assert_eq!(join(base, "  "), None);
     }
 
     #[test]
     fn url_ids_are_stable_and_filename_friendly() {
-        assert_eq!(url_id("http://example.com/wallpaper/view.php?id=12"), "wallpaper_view.php-id=12");
-        assert_eq!(url_id("http://example.com/wallpapers/cat/"), "wallpapers_cat");
+        assert_eq!(
+            url_id("http://example.com/wallpaper/view.php?id=12"),
+            "wallpaper_view.php-id=12"
+        );
+        assert_eq!(
+            url_id("http://example.com/wallpapers/cat/"),
+            "wallpapers_cat"
+        );
         assert_eq!(url_id("http://example.com/"), "http://example.com/");
     }
 
     #[test]
     fn selectors_pick_text_and_attributes() {
-        let doc = Html::parse_document(r#"<ul class="t"><li><a href="/x"> Space </a></li><li><a href="/y"> </a></li></ul>"#);
+        let doc = Html::parse_document(
+            r#"<ul class="t"><li><a href="/x"> Space </a></li><li><a href="/y"> </a></li></ul>"#,
+        );
         assert_eq!(texts(&doc, "ul.t li a"), vec!["Space"]);
         assert_eq!(attrs(&doc, "ul.t li a", "href"), vec!["/x", "/y"]);
         assert!(texts(&doc, "!!not a selector").is_empty());
@@ -138,8 +162,8 @@ mod tests {
                 })
             }
         })
-            .await
-            .unwrap();
+        .await
+        .unwrap();
         assert_eq!(links, vec!["old1", "old2", "old1", "new"]);
         assert_eq!(*pages.lock().unwrap(), vec![1, 2]);
     }
@@ -150,12 +174,16 @@ mod tests {
         ctx.known = Arc::new(|_| true); // everything is old
         let id_of: fn(&str) -> String = |link| link.to_owned();
 
-        let links = paged_links(&ctx, Duration::ZERO, 0, id_of, |page| async move { Ok(vec![format!("p{page}")]) })
-            .await
-            .unwrap();
+        let links = paged_links(&ctx, Duration::ZERO, 0, id_of, |page| async move {
+            Ok(vec![format!("p{page}")])
+        })
+        .await
+        .unwrap();
         assert_eq!(links.len(), MAX_PAGES as usize);
 
-        let links = paged_links(&ctx, Duration::ZERO, 0, id_of, |_| async { Ok(Vec::new()) }).await.unwrap();
+        let links = paged_links(&ctx, Duration::ZERO, 0, id_of, |_| async { Ok(Vec::new()) })
+            .await
+            .unwrap();
         assert!(links.is_empty());
     }
 }

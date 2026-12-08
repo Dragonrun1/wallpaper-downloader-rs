@@ -119,7 +119,10 @@ mod tests {
 
         let c = enforce_limit(&mut lib, &dir, 250, &HashSet::new());
         assert_eq!(c.deleted, vec!["old.jpg"]);
-        assert_eq!((c.total_bytes, c.freed_bytes, c.over_limit), (200, 100, false));
+        assert_eq!(
+            (c.total_bytes, c.freed_bytes, c.over_limit),
+            (200, 100, false)
+        );
         assert!(!dir.join("old.jpg").exists());
         assert!(lib.contains(ProviderId::Wallhaven, "old")); // blocked, not forgotten
         assert_eq!(lib.visible().count(), 2);

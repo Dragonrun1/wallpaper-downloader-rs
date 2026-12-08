@@ -5,9 +5,9 @@ mod migrate;
 mod providers_config;
 
 pub use changer_config::{ChangeOrder, ChangerConfig, MonitorMode};
-use migrate::Upgrade;
 pub use directories_config::{DirectoriesConfig, default_wallpaper_dir};
 pub use general_config::GeneralConfig;
+use migrate::Upgrade;
 pub use providers_config::ProvidersConfig;
 use serde::{Deserialize, Serialize};
 use std::{fs, io};
@@ -62,7 +62,11 @@ impl Config {
             Ok(Some(text)) => match Self::parse(&text) {
                 Ok((cfg, how)) => {
                     if let Upgrade::Migrated { from: v } | Upgrade::Newer { found: v } = how {
-                        eprintln!("Config {} is version {v}; this is version {}", path.display(), migrate::CURRENT);
+                        eprintln!(
+                            "Config {} is version {v}; this is version {}",
+                            path.display(),
+                            migrate::CURRENT
+                        );
                         let _ = fs::copy(&path, files::appended(&path, &format!("v{v}.bak")));
                     }
                     cfg
@@ -90,7 +94,9 @@ impl Config {
     fn parse(text: &str) -> Result<(Self, Upgrade), String> {
         let mut table: toml::Table = toml::from_str(text).map_err(|e| e.to_string())?;
         let how = migrate::upgrade(&mut table)?;
-        let mut cfg: Self = toml::Value::Table(table).try_into().map_err(|e| e.to_string())?;
+        let mut cfg: Self = toml::Value::Table(table)
+            .try_into()
+            .map_err(|e| e.to_string())?;
         cfg.version = migrate::CURRENT;
         Ok((cfg, how))
     }
@@ -109,7 +115,10 @@ mod tests {
     #[test]
     fn a_saved_config_starts_with_its_version() {
         let text = toml::to_string_pretty(&Config::default()).unwrap();
-        assert!(text.starts_with(&format!("version = {}\n", migrate::CURRENT)), "{text}");
+        assert!(
+            text.starts_with(&format!("version = {}\n", migrate::CURRENT)),
+            "{text}"
+        );
     }
 
     #[test]
@@ -117,16 +126,26 @@ mod tests {
         let old = "[changer]\nenabled = true\ninterval = 5\ninterval_unit = \"hours\"\ndirectories = [\"/old\"]\n";
         let (cfg, how) = Config::parse(old).unwrap();
         assert!(cfg.changer.enabled);
-        assert_eq!(cfg.changer.interval, Interval { every: 5, unit: IntervalUnit::Hours });
+        assert_eq!(
+            cfg.changer.interval,
+            Interval {
+                every: 5,
+                unit: IntervalUnit::Hours
+            }
+        );
         assert_eq!(cfg.version, migrate::CURRENT);
         assert_eq!(how, Upgrade::Migrated { from: 1 });
     }
 
     #[test]
     fn an_upgraded_config_saves_in_the_new_format_and_loads_as_current() {
-        let (cfg, _) = Config::parse("[changer]\ninterval = 2\ninterval_unit = \"hours\"\n").unwrap();
+        let (cfg, _) =
+            Config::parse("[changer]\ninterval = 2\ninterval_unit = \"hours\"\n").unwrap();
         let text = toml::to_string_pretty(&cfg).unwrap();
-        assert!(text.starts_with(&format!("version = {}\n", migrate::CURRENT)), "{text}");
+        assert!(
+            text.starts_with(&format!("version = {}\n", migrate::CURRENT)),
+            "{text}"
+        );
         assert!(!text.contains("interval_unit"), "{text}");
         let (again, how) = Config::parse(&text).unwrap();
         assert_eq!(how, Upgrade::Current);
@@ -135,9 +154,14 @@ mod tests {
 
     #[test]
     fn a_newer_file_is_read_as_far_as_possible_and_flagged() {
-        let (cfg, how) = Config::parse("version = 99\n[changer]\nenabled = true\nbrand_new = 1\n").unwrap();
+        let (cfg, how) =
+            Config::parse("version = 99\n[changer]\nenabled = true\nbrand_new = 1\n").unwrap();
         assert!(cfg.changer.enabled);
-        assert_eq!(cfg.version, migrate::CURRENT, "saving must not claim the newer version");
+        assert_eq!(
+            cfg.version,
+            migrate::CURRENT,
+            "saving must not claim the newer version"
+        );
         assert_eq!(how, Upgrade::Newer { found: 99 });
     }
 

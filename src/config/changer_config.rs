@@ -17,7 +17,10 @@ impl Default for ChangerConfig {
     fn default() -> Self {
         Self {
             enabled: false,
-            interval: Interval { every: 30, unit: IntervalUnit::Minutes },
+            interval: Interval {
+                every: 30,
+                unit: IntervalUnit::Minutes,
+            },
             order: ChangeOrder::Random,
             monitor_mode: MonitorMode::DifferentPerMonitor,
             restore_on_start: true,
@@ -36,15 +39,27 @@ mod tests {
     fn a_legacy_directories_key_is_ignored() {
         // Older config files kept the changer's folders here; they now live
         // in the Directories tab's settings.
-        let cfg: ChangerConfig = toml::from_str("interval = { every = 5, unit = \"hours\" }\ndirectories = [\"/old\"]\n").unwrap();
-        assert_eq!(cfg.interval, Interval { every: 5, unit: IntervalUnit::Hours });
+        let cfg: ChangerConfig = toml::from_str(
+            "interval = { every = 5, unit = \"hours\" }\ndirectories = [\"/old\"]\n",
+        )
+        .unwrap();
+        assert_eq!(
+            cfg.interval,
+            Interval {
+                every: 5,
+                unit: IntervalUnit::Hours
+            }
+        );
     }
 
     #[test]
     fn the_config_file_format() {
         let cfg = ChangerConfig {
             enabled: true,
-            interval: Interval { every: 5, unit: IntervalUnit::Hours },
+            interval: Interval {
+                every: 5,
+                unit: IntervalUnit::Hours,
+            },
             order: ChangeOrder::OldestToNewest,
             monitor_mode: MonitorMode::SameOnAll,
             restore_on_start: false,

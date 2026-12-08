@@ -49,9 +49,14 @@ mod tests {
 
     #[test]
     fn a_state_file_from_before_it_had_tables_still_loads() {
-        let old: toml::Table = "last = \"/pics/a.jpg\"\n[screens]\nDP-1 = \"/pics/a.jpg\"\n".parse().unwrap();
+        let old: toml::Table = "last = \"/pics/a.jpg\"\n[screens]\nDP-1 = \"/pics/a.jpg\"\n"
+            .parse()
+            .unwrap();
         let state: State = Value::Table(old).try_into().unwrap();
         assert_eq!(state.last.as_deref(), Some("/pics/a.jpg"));
-        assert_eq!(state.screens.get("DP-1").map(String::as_str), Some("/pics/a.jpg"));
+        assert_eq!(
+            state.screens.get("DP-1").map(String::as_str),
+            Some("/pics/a.jpg")
+        );
     }
 }

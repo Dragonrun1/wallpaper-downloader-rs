@@ -8,8 +8,8 @@ use serde::Deserialize;
 
 use super::net::check_status;
 use super::{
-    Capabilities, Ctx, KeyUse, ProviderId, ProviderSettings, ResolutionFilter, ResolutionPolicy, Sort,
-    Source, Wallpaper,
+    Capabilities, Ctx, KeyUse, ProviderId, ProviderSettings, ResolutionFilter, ResolutionPolicy,
+    Sort, Source, Wallpaper,
 };
 
 const BASE_URL: &str = "https://wallhaven.cc/api/v1";
@@ -144,10 +144,14 @@ impl Source for Wallhaven {
         ];
         query.extend(resolution_param(&ctx.resolution));
 
-        let response: SearchResponse =
-            check_status(get(ctx, &format!("{BASE_URL}/search")).query(&query).send().await?)?
-                .json()
-                .await?;
+        let response: SearchResponse = check_status(
+            get(ctx, &format!("{BASE_URL}/search"))
+                .query(&query)
+                .send()
+                .await?,
+        )?
+        .json()
+        .await?;
 
         Ok(response
             .data
@@ -165,10 +169,13 @@ impl Source for Wallhaven {
 
     /// Search results carry no tags or uploader, so fetch them per image.
     async fn details(&self, ctx: &Ctx, mut wallpaper: Wallpaper) -> Result<Wallpaper> {
-        let response: DetailResponse =
-            check_status(get(ctx, &format!("{BASE_URL}/w/{}", wallpaper.id)).send().await?)?
-                .json()
-                .await?;
+        let response: DetailResponse = check_status(
+            get(ctx, &format!("{BASE_URL}/w/{}", wallpaper.id))
+                .send()
+                .await?,
+        )?
+        .json()
+        .await?;
 
         wallpaper.tags = response.data.tags.into_iter().map(|t| t.name).collect();
         wallpaper.author = response.data.uploader.map(|u| u.username);
@@ -193,7 +200,10 @@ mod tests {
     fn resolution_params() {
         use crate::providers::Resolution;
         let targets = vec![Resolution::new(1920, 1080), Resolution::new(2560, 1440)];
-        let f = |policy| ResolutionFilter { policy, targets: targets.clone() };
+        let f = |policy| ResolutionFilter {
+            policy,
+            targets: targets.clone(),
+        };
 
         assert_eq!(resolution_param(&f(ResolutionPolicy::Any)), None);
         assert_eq!(
@@ -211,7 +221,10 @@ mod tests {
         let none = Wallhaven.min_interval(&ProviderSettings::default());
         let keyed = Wallhaven.min_interval(&settings(false, false, Some("k")));
         assert!(keyed < none);
-        assert_eq!(Wallhaven.min_interval(&settings(false, false, Some(""))), none);
+        assert_eq!(
+            Wallhaven.min_interval(&settings(false, false, Some(""))),
+            none
+        );
     }
 
     #[test]

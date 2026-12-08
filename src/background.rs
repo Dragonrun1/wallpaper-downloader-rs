@@ -9,15 +9,15 @@ use std::{
 use slint::{ComponentHandle, Timer, TimerMode, Weak};
 
 use crate::{
+    AppTray, MainWindow, ProvidersState,
+    library::Library,
     providers::{
-        schedule::{fmt_duration, Trigger},
+        schedule::{Trigger, fmt_duration},
         service::{Service, Start},
     },
-    library::Library,
     providers_tab::{refresh_status, refresh_texts},
-    wallpapers_tab::refresh_gallery,
     saver::Saver,
-    AppTray, MainWindow, ProvidersState,
+    wallpapers_tab::refresh_gallery,
 };
 
 /// Keep this alive for as long as the app runs; it owns the schedule timer.
@@ -56,7 +56,9 @@ pub fn setup(window: &MainWindow, tray: &AppTray, saver: &Rc<Saver>) -> Option<B
         let manual = manual.clone();
         move || manual()
     });
-    window.global::<ProvidersState>().on_download_now(move || manual());
+    window
+        .global::<ProvidersState>()
+        .on_download_now(move || manual());
 
     let timer = Timer::default();
     timer.start(TimerMode::Repeated, Duration::from_secs(60), {
@@ -81,7 +83,10 @@ pub fn setup(window: &MainWindow, tray: &AppTray, saver: &Rc<Saver>) -> Option<B
         }
     });
 
-    Some(Background { _timer: timer, library: service.library() })
+    Some(Background {
+        _timer: timer,
+        library: service.library(),
+    })
 }
 
 fn refresh(weak: &Weak<MainWindow>, service: &Service, saver: &Saver) {
@@ -132,13 +137,22 @@ fn run(weak: &Weak<MainWindow>, service: &Service, saver: &Saver, trigger: Trigg
                 lines.push(tr!("Nothing to check: no provider is enabled.").to_owned());
             }
             for (id, wait) in waiting {
-                lines.push(tr!("{provider}: can't check yet, next check allowed in {wait}", provider = id.label(), wait = fmt_duration(wait)).into_owned());
+                lines.push(
+                    tr!(
+                        "{provider}: can't check yet, next check allowed in {wait}",
+                        provider = id.label(),
+                        wait = fmt_duration(wait)
+                    )
+                    .into_owned(),
+                );
             }
             for line in &lines {
                 eprintln!("Providers: {line}");
             }
             if let Some(window) = weak.upgrade() {
-                window.global::<ProvidersState>().set_run_status(lines.join("\n").into());
+                window
+                    .global::<ProvidersState>()
+                    .set_run_status(lines.join("\n").into());
             }
         }
         Start::Busy | Start::Nothing { .. } => {}

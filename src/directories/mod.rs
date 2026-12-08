@@ -1,7 +1,7 @@
 // src/directories/mod.rs
+use crate::{config::DirectoriesConfig, files};
 use po_bundle::tr;
 use std::path::{Path, PathBuf};
-use crate::{config::DirectoriesConfig, files};
 
 /// Resolves the active primary changer directory, falling back to the
 /// download directory when `is_download_primary` is enabled.
@@ -19,8 +19,9 @@ pub fn effective_primary_changer_dir(cfg: &DirectoriesConfig) -> Option<PathBuf>
 pub fn all_changer_dirs(cfg: &DirectoriesConfig) -> Vec<PathBuf> {
     let downloads = cfg.download_dir.trim();
     let uses_downloads = !downloads.is_empty()
-        && (effective_primary_changer_dir(cfg).is_some_and(|p| p.as_path() == Path::new(downloads))
-        || cfg.extra_changer_dirs.iter().any(|d| d.trim() == downloads));
+        && (effective_primary_changer_dir(cfg)
+            .is_some_and(|p| p.as_path() == Path::new(downloads))
+            || cfg.extra_changer_dirs.iter().any(|d| d.trim() == downloads));
 
     let mut dirs = Vec::new();
     let mut push_unique = |candidate: &str| {
@@ -106,7 +107,9 @@ pub fn move_favorites(names: &[String], cfg: &DirectoriesConfig, to: MoveTo) -> 
     let mut report = MoveReport::default();
     let target_dir = match to {
         MoveTo::Favorites => active_favorites_dir(cfg),
-        MoveTo::Downloads => Some(PathBuf::from(cfg.download_dir.trim())).filter(|d| !d.as_os_str().is_empty()),
+        MoveTo::Downloads => {
+            Some(PathBuf::from(cfg.download_dir.trim())).filter(|d| !d.as_os_str().is_empty())
+        }
     };
     let Some(target_dir) = target_dir else {
         let why = match to {
@@ -117,7 +120,13 @@ pub fn move_favorites(names: &[String], cfg: &DirectoriesConfig, to: MoveTo) -> 
         return report;
     };
     if !folder_is_reachable(&target_dir) {
-        report.failed.push(tr!("{folder} can't be reached. Is the drive connected?", folder = target_dir.display()).into_owned());
+        report.failed.push(
+            tr!(
+                "{folder} can't be reached. Is the drive connected?",
+                folder = target_dir.display()
+            )
+            .into_owned(),
+        );
         return report;
     }
 
@@ -128,7 +137,11 @@ pub fn move_favorites(names: &[String], cfg: &DirectoriesConfig, to: MoveTo) -> 
             report.already += 1;
             continue;
         }
-        let Some(source) = dirs.iter().map(|dir| dir.join(name)).find(|path| path.is_file()) else {
+        let Some(source) = dirs
+            .iter()
+            .map(|dir| dir.join(name))
+            .find(|path| path.is_file())
+        else {
             report.missing += 1;
             continue;
         };
@@ -166,19 +179,53 @@ mod tests {
 
     #[test]
     fn the_favorites_folder_is_only_active_when_switched_on_and_set() {
-        assert_eq!(active_favorites_dir(&cfg()), Some(PathBuf::from("/pics/favorites")));
-        assert_eq!(active_favorites_dir(&DirectoriesConfig { separate_favorites_dir: false, ..cfg() }), None);
-        assert_eq!(active_favorites_dir(&DirectoriesConfig { favorites_dir: "  ".into(), ..cfg() }), None);
+        assert_eq!(
+            active_favorites_dir(&cfg()),
+            Some(PathBuf::from("/pics/favorites"))
+        );
+        assert_eq!(
+            active_favorites_dir(&DirectoriesConfig {
+                separate_favorites_dir: false,
+                ..cfg()
+            }),
+            None
+        );
+        assert_eq!(
+            active_favorites_dir(&DirectoriesConfig {
+                favorites_dir: "  ".into(),
+                ..cfg()
+            }),
+            None
+        );
     }
 
     #[test]
     fn the_image_folders_list_favorites_first_even_when_switched_off() {
-        assert_eq!(image_dirs(&cfg()), vec![PathBuf::from("/pics/favorites"), PathBuf::from("/pics/downloads")]);
-        let off = DirectoriesConfig { separate_favorites_dir: false, ..cfg() };
-        assert_eq!(image_dirs(&off).len(), 2, "files left in the favorites folder must stay visible");
-        let none = DirectoriesConfig { favorites_dir: String::new(), ..cfg() };
+        assert_eq!(
+            image_dirs(&cfg()),
+            vec![
+                PathBuf::from("/pics/favorites"),
+                PathBuf::from("/pics/downloads")
+            ]
+        );
+        let off = DirectoriesConfig {
+            separate_favorites_dir: false,
+            ..cfg()
+        };
+        assert_eq!(
+            image_dirs(&off).len(),
+            2,
+            "files left in the favorites folder must stay visible"
+        );
+        let none = DirectoriesConfig {
+            favorites_dir: String::new(),
+            ..cfg()
+        };
         assert_eq!(image_dirs(&none), vec![PathBuf::from("/pics/downloads")]);
-        let same = DirectoriesConfig { favorites_dir: "/pics/downloads".into(), ..cfg() };
+        let same = DirectoriesConfig {
+            favorites_dir: "/pics/downloads".into(),
+            ..cfg()
+        };
         assert_eq!(image_dirs(&same).len(), 1);
     }
 
@@ -186,7 +233,10 @@ mod tests {
     fn the_changer_keeps_using_favorites_when_it_uses_the_downloads() {
         assert_eq!(
             all_changer_dirs(&cfg()),
-            vec![PathBuf::from("/pics/downloads"), PathBuf::from("/pics/favorites")]
+            vec![
+                PathBuf::from("/pics/downloads"),
+                PathBuf::from("/pics/favorites")
+            ]
         );
     }
 
@@ -217,12 +267,26 @@ mod tests {
         std::fs::write(favorites.join("dup.jpg"), b"favorites copy").unwrap();
         std::fs::write(favorites.join("there.jpg"), b"x").unwrap();
 
-        let report = move_favorites(&names(&["a.jpg", "dup.jpg", "there.jpg", "gone.jpg"]), &cfg, MoveTo::Favorites);
-        assert_eq!((report.moved, report.already, report.missing), (1, 2, 1), "{report:?}");
+        let report = move_favorites(
+            &names(&["a.jpg", "dup.jpg", "there.jpg", "gone.jpg"]),
+            &cfg,
+            MoveTo::Favorites,
+        );
+        assert_eq!(
+            (report.moved, report.already, report.missing),
+            (1, 2, 1),
+            "{report:?}"
+        );
         assert!(report.failed.is_empty());
         assert!(favorites.join("a.jpg").is_file() && !downloads.join("a.jpg").exists());
-        assert_eq!(std::fs::read(favorites.join("dup.jpg")).unwrap(), b"favorites copy");
-        assert!(downloads.join("dup.jpg").is_file(), "a duplicate is left alone");
+        assert_eq!(
+            std::fs::read(favorites.join("dup.jpg")).unwrap(),
+            b"favorites copy"
+        );
+        assert!(
+            downloads.join("dup.jpg").is_file(),
+            "a duplicate is left alone"
+        );
     }
 
     #[test]
@@ -246,19 +310,41 @@ mod tests {
         std::fs::write(favorites.join("a.jpg"), b"a").unwrap();
         std::fs::write(favorites.join("dup.jpg"), b"favorites copy").unwrap();
         std::fs::write(downloads.join("dup.jpg"), b"downloads copy").unwrap();
-        let off = DirectoriesConfig { separate_favorites_dir: false, ..cfg };
+        let off = DirectoriesConfig {
+            separate_favorites_dir: false,
+            ..cfg
+        };
 
-        let report = move_favorites(&names(&["a.jpg", "dup.jpg", "gone.jpg"]), &off, MoveTo::Downloads);
-        assert_eq!((report.moved, report.already, report.missing), (1, 1, 1), "{report:?}");
+        let report = move_favorites(
+            &names(&["a.jpg", "dup.jpg", "gone.jpg"]),
+            &off,
+            MoveTo::Downloads,
+        );
+        assert_eq!(
+            (report.moved, report.already, report.missing),
+            (1, 1, 1),
+            "{report:?}"
+        );
         assert!(downloads.join("a.jpg").is_file() && !favorites.join("a.jpg").exists());
-        assert!(favorites.join("dup.jpg").is_file(), "a duplicate is left alone");
+        assert!(
+            favorites.join("dup.jpg").is_file(),
+            "a duplicate is left alone"
+        );
     }
 
     #[test]
     fn moving_back_needs_a_download_folder() {
         let (cfg, _, _) = folders("no-downloads");
-        let none = DirectoriesConfig { download_dir: "  ".into(), ..cfg };
-        assert_eq!(move_favorites(&names(&["a.jpg"]), &none, MoveTo::Downloads).failed.len(), 1);
+        let none = DirectoriesConfig {
+            download_dir: "  ".into(),
+            ..cfg
+        };
+        assert_eq!(
+            move_favorites(&names(&["a.jpg"]), &none, MoveTo::Downloads)
+                .failed
+                .len(),
+            1
+        );
     }
 
     #[test]
@@ -266,10 +352,21 @@ mod tests {
         let (cfg, downloads, _) = folders("refuse");
         std::fs::write(downloads.join("a.jpg"), b"x").unwrap();
 
-        let off = DirectoriesConfig { separate_favorites_dir: false, ..cfg.clone() };
-        assert_eq!(move_favorites(&names(&["a.jpg"]), &off, MoveTo::Favorites).failed.len(), 1);
+        let off = DirectoriesConfig {
+            separate_favorites_dir: false,
+            ..cfg.clone()
+        };
+        assert_eq!(
+            move_favorites(&names(&["a.jpg"]), &off, MoveTo::Favorites)
+                .failed
+                .len(),
+            1
+        );
 
-        let unplugged = DirectoriesConfig { favorites_dir: "/definitely/not/here/favorites".into(), ..cfg };
+        let unplugged = DirectoriesConfig {
+            favorites_dir: "/definitely/not/here/favorites".into(),
+            ..cfg
+        };
         let report = move_favorites(&names(&["a.jpg"]), &unplugged, MoveTo::Favorites);
         assert_eq!((report.moved, report.failed.len()), (0, 1));
         assert!(downloads.join("a.jpg").is_file());
@@ -281,15 +378,27 @@ mod tests {
         let (_, downloads, favorites) = folders("reach");
         assert!(folder_is_reachable(&downloads));
         assert!(folder_is_reachable(&favorites), "the parent exists");
-        assert!(!folder_is_reachable(&favorites.join("deeper").join("still")));
+        assert!(!folder_is_reachable(
+            &favorites.join("deeper").join("still")
+        ));
     }
 
     #[test]
     fn the_changer_does_not_get_favorites_when_it_uses_other_folders() {
-        let own = DirectoriesConfig { is_download_primary: false, changer_dir: "/pics/mine".into(), ..cfg() };
+        let own = DirectoriesConfig {
+            is_download_primary: false,
+            changer_dir: "/pics/mine".into(),
+            ..cfg()
+        };
         assert_eq!(all_changer_dirs(&own), vec![PathBuf::from("/pics/mine")]);
 
-        let off = DirectoriesConfig { separate_favorites_dir: false, ..cfg() };
-        assert_eq!(all_changer_dirs(&off), vec![PathBuf::from("/pics/downloads")]);
+        let off = DirectoriesConfig {
+            separate_favorites_dir: false,
+            ..cfg()
+        };
+        assert_eq!(
+            all_changer_dirs(&off),
+            vec![PathBuf::from("/pics/downloads")]
+        );
     }
 }

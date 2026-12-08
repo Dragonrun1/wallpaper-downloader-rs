@@ -52,8 +52,16 @@ pub struct Bounds {
 pub fn bounds(screens: &[Screen]) -> Bounds {
     let min_x = screens.iter().map(|s| s.x).min().unwrap_or(0);
     let min_y = screens.iter().map(|s| s.y).min().unwrap_or(0);
-    let max_x = screens.iter().map(|s| s.x + s.width as i32).max().unwrap_or(min_x);
-    let max_y = screens.iter().map(|s| s.y + s.height as i32).max().unwrap_or(min_y);
+    let max_x = screens
+        .iter()
+        .map(|s| s.x + s.width as i32)
+        .max()
+        .unwrap_or(min_x);
+    let max_y = screens
+        .iter()
+        .map(|s| s.y + s.height as i32)
+        .max()
+        .unwrap_or(min_y);
     Bounds {
         x: min_x,
         y: min_y,
@@ -67,7 +75,14 @@ mod tests {
     use super::*;
 
     fn screen(x: i32, y: i32, width: u32, height: u32) -> Screen {
-        Screen { name: format!("S{x}"), x, y, width, height, primary: x == 0 }
+        Screen {
+            name: format!("S{x}"),
+            x,
+            y,
+            width,
+            height,
+            primary: x == 0,
+        }
     }
 
     #[test]

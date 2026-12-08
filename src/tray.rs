@@ -34,8 +34,12 @@ fn show_window(weak: &Weak<MainWindow>, tab: i32) {
 #[cfg(all(unix, not(target_vendor = "apple"), not(target_os = "android")))]
 pub fn host_available() -> bool {
     zbus::block_on(async {
-        let Ok(bus) = zbus::Connection::session().await else { return false };
-        let Ok(dbus) = zbus::fdo::DBusProxy::new(&bus).await else { return false };
+        let Ok(bus) = zbus::Connection::session().await else {
+            return false;
+        };
+        let Ok(dbus) = zbus::fdo::DBusProxy::new(&bus).await else {
+            return false;
+        };
         dbus.name_has_owner("org.kde.StatusNotifierWatcher".try_into().unwrap())
             .await
             .unwrap_or(false)

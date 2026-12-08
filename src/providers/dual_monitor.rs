@@ -1,7 +1,7 @@
 use po_bundle::tr;
 use std::time::Duration;
 
-use anyhow::{anyhow, Result};
+use anyhow::{Result, anyhow};
 use async_trait::async_trait;
 use scraper::Html;
 
@@ -23,7 +23,10 @@ fn sort_params(sort: Option<Sort>) -> (&'static str, &'static str) {
 
 fn listing_url(keywords: &str, sort: Option<Sort>, page: u32) -> String {
     if keywords.trim().is_empty() {
-        format!("{BASE}index.php?{}&latestImagesPage={page}", sort_params(sort).0)
+        format!(
+            "{BASE}index.php?{}&latestImagesPage={page}",
+            sort_params(sort).0
+        )
     } else {
         let words: Vec<String> = keywords
             .split_whitespace()
@@ -101,7 +104,7 @@ impl Source for DualMonitor {
             let html = fetch_text(ctx, &listing_url(&ctx.keywords, sort, page)).await?;
             Ok(parse_listing(&html, container))
         })
-            .await?;
+        .await?;
 
         Ok(links
             .into_iter()
@@ -114,9 +117,14 @@ impl Source for DualMonitor {
     }
 
     async fn details(&self, ctx: &Ctx, mut wallpaper: Wallpaper) -> Result<Wallpaper> {
-        let page = wallpaper.page_url.clone().ok_or_else(|| anyhow!("no page URL"))?;
+        let page = wallpaper
+            .page_url
+            .clone()
+            .ok_or_else(|| anyhow!("no page URL"))?;
         let detail = parse_detail(&fetch_text(ctx, &page).await?);
-        wallpaper.image_url = detail.image.ok_or_else(|| anyhow!("no image URL found on {page}"))?;
+        wallpaper.image_url = detail
+            .image
+            .ok_or_else(|| anyhow!("no image URL found on {page}"))?;
         wallpaper.tags = detail.tags;
         Ok(wallpaper)
     }
@@ -138,7 +146,10 @@ mod tests {
             "http://www.dualmonitorbackgrounds.com/page/search/deep+AND+space/3"
         );
         assert_eq!(listing_container("", Some(Sort::Views)), "popular");
-        assert_eq!(listing_container("space", Some(Sort::Views)), "albumsSearch");
+        assert_eq!(
+            listing_container("space", Some(Sort::Views)),
+            "albumsSearch"
+        );
     }
 
     #[test]
@@ -163,7 +174,10 @@ mod tests {
         let html = r#"<div id="SingleImageContainer"><a href="/images/full/abc.jpg"><img src="/t.jpg"></a></div>
             <ul class="taglist"><li><a>Space</a></li><li><a>Planets</a></li></ul>"#;
         let detail = parse_detail(html);
-        assert_eq!(detail.image.as_deref(), Some("http://www.dualmonitorbackgrounds.com/images/full/abc.jpg"));
+        assert_eq!(
+            detail.image.as_deref(),
+            Some("http://www.dualmonitorbackgrounds.com/images/full/abc.jpg")
+        );
         assert_eq!(detail.tags, vec!["Space", "Planets"]);
         assert!(parse_detail("<p>nothing</p>").image.is_none());
     }

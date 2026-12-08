@@ -14,10 +14,14 @@ pub struct Image {
 pub fn scan(dirs: &[String]) -> Vec<Image> {
     let mut out = Vec::new();
     for dir in dirs {
-        let Ok(entries) = fs::read_dir(dir) else { continue };
+        let Ok(entries) = fs::read_dir(dir) else {
+            continue;
+        };
         for entry in entries.flatten() {
             let path = entry.path();
-            let Some(path_str) = path.to_str() else { continue };
+            let Some(path_str) = path.to_str() else {
+                continue;
+            };
             let Ok(meta) = entry.metadata() else { continue };
             if !media::is_image(&path) || !meta.is_file() {
                 continue;
@@ -37,7 +41,12 @@ pub fn scan(dirs: &[String]) -> Vec<Image> {
 /// by date for the two date orders. `last` is the picture used before: the
 /// dated orders carry on after it (wrapping round), and random avoids
 /// repeating it first when there is a choice.
-pub fn choose(images: &mut [Image], order: ChangeOrder, last: Option<&str>, count: usize) -> Vec<usize> {
+pub fn choose(
+    images: &mut [Image],
+    order: ChangeOrder,
+    last: Option<&str>,
+    count: usize,
+) -> Vec<usize> {
     match order {
         ChangeOrder::OldestToNewest => images.sort_by_key(|i| i.modified),
         ChangeOrder::NewestToOldest => images.sort_by_key(|i| std::cmp::Reverse(i.modified)),
@@ -75,7 +84,10 @@ mod tests {
 
     fn image(path: &str, age_secs: u64) -> Image {
         // a larger `age_secs` means an older picture
-        Image { path: path.into(), modified: SystemTime::UNIX_EPOCH + Duration::from_secs(10_000 - age_secs) }
+        Image {
+            path: path.into(),
+            modified: SystemTime::UNIX_EPOCH + Duration::from_secs(10_000 - age_secs),
+        }
     }
 
     /// Oldest to newest: a, b, c.
@@ -164,7 +176,10 @@ mod tests {
 
         let here = dir.to_string_lossy().into_owned();
         let found = scan(&[here.clone(), here, "/definitely/not/here".into()]);
-        let names: Vec<PathBuf> = found.iter().map(|i| PathBuf::from(&i.path).file_name().unwrap().into()).collect();
+        let names: Vec<PathBuf> = found
+            .iter()
+            .map(|i| PathBuf::from(&i.path).file_name().unwrap().into())
+            .collect();
         assert_eq!(names, vec![PathBuf::from("a.PNG"), PathBuf::from("b.jpg")]);
     }
 }
