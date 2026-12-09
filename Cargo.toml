@@ -73,4 +73,3 @@ opt-level = 3
 
 [dev-dependencies]
 http = "1.6.0"
-kamadak-exif = "0.6.2"

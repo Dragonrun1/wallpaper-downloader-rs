@@ -338,44 +338,6 @@ fn sanitize(id: &str) -> String {
 mod tests {
     use super::*;
 
-    /// Hits the real services. Run with:
-    ///   cargo test live_harvest -- --ignored --nocapture
-    #[tokio::test]
-    #[ignore = "uses the network"]
-    async fn live_harvest() {
-        let mut cfg = ProvidersConfig::default();
-        let mut dirs = DirectoriesConfig::default();
-        dirs.download_dir = std::env::temp_dir()
-            .join("wallpaper-downloader-test")
-            .to_string_lossy()
-            .into_owned();
-        // WD_LIVE=bing,deviantart picks providers (default: wallhaven,bing);
-        // credentials come from WD_DEVIANTART_ID and WD_DEVIANTART_SECRET.
-        let wanted = std::env::var("WD_LIVE").unwrap_or_else(|_| "wallhaven,bing".into());
-        for id in ProviderId::ALL {
-            let on = wanted.split(',').any(|k| k.trim() == id.key());
-            cfg.settings.entry(id.key().to_owned()).or_default().enabled = on;
-        }
-        let env = |name: &str| std::env::var(name).ok();
-        let deviantart = cfg.settings.entry("deviantart".into()).or_default();
-        deviantart.api_key = env("WD_DEVIANTART_ID");
-        deviantart.api_secret = env("WD_DEVIANTART_SECRET");
-
-        let library = Arc::new(Mutex::new(Library::default()));
-        let report = harvest(&cfg, &dirs, library.clone(), &cfg.enabled())
-            .await
-            .unwrap();
-        println!("cleanup: {:?}", report.cleanup);
-        for (id, result) in report.results {
-            match result {
-                Ok(Some(e)) => println!("{}: saved {} ({:?})", id.label(), e.file, e.wallpaper),
-                Ok(None) => println!("{}: nothing new", id.label()),
-                Err(e) => println!("{}: ERROR {e:#}", id.label()),
-            }
-        }
-        println!("download dir: {}", dirs.download_dir);
-    }
-
     #[test]
     fn forbidden_tags_match_case_insensitively() {
         let tags = vec!["Landscape".to_string(), "Night Sky".to_string()];
