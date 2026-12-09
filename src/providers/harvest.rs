@@ -137,7 +137,7 @@ pub async fn harvest(
 /// What came of trying one candidate.
 enum Attempt {
     /// Downloaded and recorded.
-    Saved(Entry),
+    Saved(Box<Entry>),
     /// Not wanted (a forbidden tag, the wrong size). Not an error.
     Passed,
     /// Something went wrong; remember it and try the next candidate.
@@ -191,7 +191,7 @@ async fn try_candidate(
     match download(ctx, &wallpaper, dir).await {
         Ok(entry) => {
             library.lock().unwrap().insert(entry.clone());
-            Attempt::Saved(entry)
+            Attempt::Saved(Box::new(entry))
         }
         Err(e) if e.downcast_ref::<Skipped>().is_some() => Attempt::Passed,
         Err(e) => failure(e.context(format!("{label}: download of {} failed", wallpaper.id))),
@@ -226,7 +226,7 @@ pub async fn harvest_one(
         }
 
         match try_candidate(source, ctx, library, dir, forbidden, candidate).await {
-            Attempt::Saved(entry) => return Ok(Some(entry)),
+            Attempt::Saved(entry) => return Ok(Some(*entry)),
             Attempt::Passed => {}
             Attempt::Failed(e) => last_error = Some(e),
             Attempt::Stop(e) => return Err(e),
