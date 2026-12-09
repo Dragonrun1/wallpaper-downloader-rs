@@ -84,7 +84,7 @@ mod tests {
             }
             let po = Path::new(env!("CARGO_MANIFEST_DIR"))
                 .join("lang")
-                .join(language.locale())
+                .join(language.locale().to_lowercase())
                 .join("LC_MESSAGES")
                 .join(format!("{}.po", env!("CARGO_PKG_NAME")));
             assert!(po.exists(), "missing {}", po.display());

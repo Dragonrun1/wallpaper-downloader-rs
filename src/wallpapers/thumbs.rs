@@ -181,7 +181,6 @@ pub fn prune(cache: &Path, live: &[PathBuf]) -> usize {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::config::default_wallpaper_dir;
 
     fn fresh(name: &str) -> PathBuf {
         let dir = std::env::temp_dir().join(name);
