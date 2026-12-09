@@ -71,6 +71,9 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      # Only runs on Linux (the action has `if: runner.os == 'linux'` built in)
+      - uses: rui314/setup-mold@v1
+
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
 
