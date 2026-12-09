@@ -323,13 +323,13 @@ mod tests {
     const HOUR: u64 = 3600;
 
     fn cfg() -> ProvidersConfig {
-        let mut  cfg = ProvidersConfig {
+        let mut cfg = ProvidersConfig {
             schedule: ScheduleConfig {
                 enabled: true,
                 interval: Interval {
                     every: 1,
                     unit: IntervalUnit::Hours,
-                }
+                },
             },
             ..Default::default()
         };
