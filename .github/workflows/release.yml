@@ -1,0 +1,95 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  pull_request:
+
+permissions:
+  contents: read  # least privilege by default; overridden per-job below
+
+jobs:
+  # ─── Fast checks: run on every PR and tag push ───────────────────────
+  check:
+    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pin to a specific toolchain for reproducibility
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Format
+        run: cargo fmt --check
+
+      - name: Lint
+        run: cargo clippy --all-targets --all-features -- -D warnings
+
+      - name: Test
+        run: cargo test --locked
+
+      # Optional: audit dependencies against RustSec advisories
+      - name: Audit
+        continue-on-error: true
+        run: |
+          cargo install cargo-audit --locked
+          cargo audit
+
+  # ─── Release build: only on tag pushes ───────────────────────────────
+  build:
+    if: github.ref_type == 'tag'
+    needs: check
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+            archive: tar.gz
+          - os: macos-latest
+            target: aarch64-apple-darwin
+            archive: tar.gz
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+            archive: zip
+    runs-on: ${{ matrix.os }}
+    permissions:
+      contents: write  # only this job needs write access
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Package
+        shell: bash
+        run: |
+          set -euo pipefail
+          BIN="target/${{ matrix.target }}/release/your-binary"
+          [[ "$RUNNER_OS" == "Windows" ]] && BIN="${BIN}.exe"
+          cd target/${{ matrix.target }}/release
+          if [[ "${{ matrix.archive }}" == "zip" ]]; then
+            7z a -tzip your-binary-${{ matrix.target }}.zip $(basename "$BIN")
+          else
+            tar czf your-binary-${{ matrix.target }}.tar.gz $(basename "$BIN")
+          fi
+
+      - name: Upload to release
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            target/${{ matrix.target }}/release/your-binary-${{ matrix.target }}.tar.gz
+            target/${{ matrix.target }}/release/your-binary-${{ matrix.target }}.zip
