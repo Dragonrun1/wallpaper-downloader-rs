@@ -109,6 +109,7 @@ jobs:
             libx11-dev \
             libxcursor-dev \
             libxkbcommon-x11-dev \
+            libxrandr-dev \
             libwayland-dev \
             wayland-protocols \
             libgl1-mesa-dev
@@ -118,6 +119,16 @@ jobs:
         with:
           make-default: false
 
+      - name: Get binary name
+        id: bin
+        shell: bash
+        run: |
+          echo "name=$(cargo metadata --no-deps --format-version 1 | python3 -c "
+          import json, sys
+          d = json.load(sys.stdin)
+          print(next(t['name'] for t in d['targets'] if 'bin' in t['kind']))
+          ")" >> "$GITHUB_OUTPUT"
+
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
 
@@ -125,18 +136,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          BIN="target/${{ matrix.target }}/release/your-binary"
+          BIN="target/${{ matrix.target }}/release/${{ steps.bin.outputs.name }}"
           [[ "$RUNNER_OS" == "Windows" ]] && BIN="${BIN}.exe"
           cd target/${{ matrix.target }}/release
           if [[ "${{ matrix.archive }}" == "zip" ]]; then
-            7z a -tzip your-binary-${{ matrix.target }}.zip $(basename "$BIN")
+            7z a -tzip ${{ steps.bin.outputs.name }}-${{ matrix.target }}.zip $(basename "$BIN")
           else
-            tar czf your-binary-${{ matrix.target }}.tar.gz $(basename "$BIN")
+            tar czf ${{ steps.bin.outputs.name }}-${{ matrix.target }}.tar.gz $(basename "$BIN")
           fi
 
       - name: Upload to release
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            target/${{ matrix.target }}/release/your-binary-${{ matrix.target }}.tar.gz
-            target/${{ matrix.target }}/release/your-binary-${{ matrix.target }}.zip
+            target/${{ matrix.target }}/release/${{ steps.bin.outputs.name }}-${{ matrix.target }}.tar.gz
+            target/${{ matrix.target }}/release/${{ steps.bin.outputs.name }}-${{ matrix.target }}.zip
