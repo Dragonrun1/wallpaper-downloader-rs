@@ -123,11 +123,7 @@ jobs:
         id: bin
         shell: bash
         run: |
-          echo "name=$(cargo metadata --no-deps --format-version 1 | python3 -c "
-          import json, sys
-          d = json.load(sys.stdin)
-          print(next(t['name'] for t in d['targets'] if 'bin' in t['kind']))
-          ")" >> "$GITHUB_OUTPUT"
+          echo "name=$(grep '^name' Cargo.toml | head -1 | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
 
       - name: Build
         run: cargo build --release --locked --target ${{ matrix.target }}
