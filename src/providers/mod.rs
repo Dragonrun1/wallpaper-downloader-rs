@@ -408,10 +408,12 @@ mod tests {
 
     #[test]
     fn config_round_trips_through_toml() {
-        let mut cfg = ProvidersConfig::default();
-        cfg.keywords = vec!["mountains".into(), "ocean".into()];
-        cfg.forbidden_tags = vec!["people".into()];
-        cfg.resolution = filter(ResolutionPolicy::Exact, &[(1920, 1080), (2560, 1440)]);
+        let mut cfg = ProvidersConfig {
+            keywords: vec!["mountains".into(), "ocean".into()],
+            forbidden_tags: vec!["people".into()],
+            resolution: filter(ResolutionPolicy::Exact, &[(1920, 1080), (2560, 1440)]),
+            ..Default::default()
+        };
         cfg.settings.get_mut("wallhaven").unwrap().sort = Some(Sort::Newest);
         cfg.settings.get_mut("bing").unwrap().interval = Some(Interval {
             every: 24,

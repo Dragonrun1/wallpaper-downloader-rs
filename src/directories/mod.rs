@@ -62,10 +62,8 @@ pub fn all_changer_dirs(cfg: &DirectoriesConfig) -> Vec<PathBuf> {
     }
     // Favorites live in their own folder now, but anyone who changes
     // wallpapers from the downloads should still get them.
-    if uses_downloads {
-        if let Some(favorites) = active_favorites_dir(cfg) {
-            push_unique(&favorites.to_string_lossy());
-        }
+    if uses_downloads && let Some(favorites) = active_favorites_dir(cfg) {
+        push_unique(&favorites.to_string_lossy());
     }
     dirs
 }

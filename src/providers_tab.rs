@@ -350,17 +350,17 @@ fn wire_targets(window: &MainWindow, targets: &Rc<VecModel<TargetSize>>, notify:
     s.on_edit_target({
         let (model, notify) = (targets.clone(), notify.clone());
         move |i, width, height| {
-            if let Ok(i) = usize::try_from(i) {
-                if i < model.row_count() {
-                    model.set_row_data(
-                        i,
-                        TargetSize {
-                            width: width.clamp(1, 16384),
-                            height: height.clamp(1, 16384),
-                        },
-                    );
-                    notify();
-                }
+            if let Ok(i) = usize::try_from(i)
+                && i < model.row_count()
+            {
+                model.set_row_data(
+                    i,
+                    TargetSize {
+                        width: width.clamp(1, 16384),
+                        height: height.clamp(1, 16384),
+                    },
+                );
+                notify();
             }
         }
     });

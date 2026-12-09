@@ -27,10 +27,12 @@ use std::{
     time::Duration,
 };
 
-use super::net::{check_status, rate_limit};
-use super::schedule::now_secs;
-use super::storage::{self, Cleanup};
-use super::{Ctx, ProviderId, Source, Wallpaper};
+use super::{
+    Ctx, ProviderId, Source, Wallpaper,
+    net::{check_status, rate_limit},
+    schedule::now_secs,
+    storage::{self, Cleanup},
+};
 use crate::config::{DirectoriesConfig, ProvidersConfig};
 use crate::library::{Entry, Library};
 use anyhow::{Context, Result, anyhow, bail};
@@ -211,10 +213,10 @@ pub async fn harvest_one(
         .with_context(|| format!("{}: could not list wallpapers", source.id().label()))?;
 
     let mut last_error = None;
-    let mut attempts = 0;
-    for candidate in candidates
+    for (attempts, candidate) in candidates
         .into_iter()
         .filter(|c| is_wanted(ctx, library, forbidden, c))
+        .enumerate()
     {
         if attempts >= MAX_ATTEMPTS {
             break;
@@ -222,7 +224,6 @@ pub async fn harvest_one(
         if attempts > 0 {
             tokio::time::sleep(source.pause()).await;
         }
-        attempts += 1;
 
         match try_candidate(source, ctx, library, dir, forbidden, candidate).await {
             Attempt::Saved(entry) => return Ok(Some(entry)),

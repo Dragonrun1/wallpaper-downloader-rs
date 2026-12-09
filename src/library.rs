@@ -215,7 +215,7 @@ mod tests {
         lib.insert(entry("a", "present.jpg"));
         lib.insert(entry("b", "gone.jpg"));
 
-        assert_eq!(lib.prune(&[dir.clone()]), 1);
+        assert_eq!(lib.prune(std::slice::from_ref(&dir)), 1);
         assert!(lib.contains(ProviderId::Wallhaven, "b")); // still known: never re-downloaded
         assert_eq!(lib.visible().count(), 1);
         assert_eq!(lib.prune(&[dir]), 0); // idempotent

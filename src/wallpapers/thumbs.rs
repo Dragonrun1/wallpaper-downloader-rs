@@ -120,10 +120,10 @@ pub fn load(path: &Path, cache: Option<&Path>, kind: Kind) -> Result<Thumb> {
     let cached = cache
         .zip(cache_name(path, kind))
         .map(|(dir, name)| dir.join(name));
-    if let Some(file) = cached.as_ref().filter(|f| f.is_file()) {
-        if let Ok(image) = image::open(file) {
-            return Ok(to_thumb(&image));
-        }
+    if let Some(file) = cached.as_ref().filter(|f| f.is_file())
+        && let Ok(image) = image::open(file)
+    {
+        return Ok(to_thumb(&image));
     }
 
     let image = image::ImageReader::open(path)
