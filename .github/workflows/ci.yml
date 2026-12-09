@@ -30,10 +30,29 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
 
+      - name: Install system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config \
+            libfontconfig1-dev \
+            libx11-xcb-dev \
+            libx11-dev \
+            libxcursor-dev \
+            libxkbcommon-x11-dev \
+            libwayland-dev \
+            wayland-protocols \
+            libgl1-mesa-dev
+
       # Only runs on Linux (the action has `if: runner.os == 'linux'` built in)
       - uses: rui314/setup-mold@v1
         with:
           make-default: false
+
+      - name: Install system dependencies
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev pkg-config
 
       - name: Format
         run: cargo fmt --check
@@ -77,6 +96,21 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
 
       - uses: Swatinem/rust-cache@v2
+
+      - name: Install system dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            pkg-config \
+            libfontconfig1-dev \
+            libx11-xcb-dev \
+            libx11-dev \
+            libxcursor-dev \
+            libxkbcommon-x11-dev \
+            libwayland-dev \
+            wayland-protocols \
+            libgl1-mesa-dev
 
       # Only runs on Linux (the action has `if: runner.os == 'linux'` built in)
       - uses: rui314/setup-mold@v1
