@@ -41,6 +41,7 @@ jobs:
             libx11-dev \
             libxcursor-dev \
             libxkbcommon-x11-dev \
+            libxrandr-dev \
             libwayland-dev \
             wayland-protocols \
             libgl1-mesa-dev
