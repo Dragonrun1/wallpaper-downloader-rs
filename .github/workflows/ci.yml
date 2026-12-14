@@ -2,148 +2,57 @@ name: CI
 
 on:
   push:
-    branches:
-      - main
-    tags:
-      - 'v*'
+    branches: [main]
   pull_request:
+  # The release workflow runs these checks before it builds anything.
+  workflow_call:
 
 permissions:
-  contents: read  # least privilege by default; overridden per-job below
+  contents: read
+
+# A newer push to a pull request replaces the run that is still going.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  CARGO_TERM_COLOR: always
 
 jobs:
-  # ─── Fast checks: run on every PR and tag push ───────────────────────
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+
+      - run: cargo fmt --check
+
   check:
-    if: github.event_name == 'pull_request' || github.event_name == 'push'
+    name: Lint and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
 
-      # Pin to a specific toolchain for reproducibility
       - uses: dtolnay/rust-toolchain@stable
         with:
-          components: clippy, rustfmt
+          components: clippy
 
       - uses: Swatinem/rust-cache@v2
 
-      - name: Install system dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            pkg-config \
-            libfontconfig1-dev \
-            libx11-xcb-dev \
-            libx11-dev \
-            libxcursor-dev \
-            libxkbcommon-x11-dev \
-            libxrandr-dev \
-            libwayland-dev \
-            wayland-protocols \
-            libgl1-mesa-dev
-
-      # Only runs on Linux (the action has `if: runner.os == 'linux'` built in)
-      - uses: rui314/setup-mold@v1
-        with:
-          make-default: false
-
-      - name: Install system dependencies
-        if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y libfontconfig1-dev pkg-config
-
-      - name: Format
-        run: cargo fmt --check
+      - uses: ./.github/actions/linux-deps
 
       - name: Lint
-        run: cargo clippy --all-targets --all-features -- -D warnings
+        run: cargo clippy --locked --all-targets --all-features -- -D warnings
 
       - name: Test
         run: cargo test --locked
-
-      # Optional: audit dependencies against RustSec advisories
-      - name: Audit
-        continue-on-error: true
-        run: |
-          cargo install cargo-audit --locked
-          cargo audit
-
-  # ─── Release build: only on tag pushes ───────────────────────────────
-  build:
-    if: github.ref_type == 'tag'
-    needs: check
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os: ubuntu-latest
-            target: x86_64-unknown-linux-gnu
-            archive: tar.gz
-          - os: macos-latest
-            target: aarch64-apple-darwin
-            archive: tar.gz
-          - os: windows-latest
-            target: x86_64-pc-windows-msvc
-            archive: zip
-    runs-on: ${{ matrix.os }}
-    permissions:
-      contents: write  # only this job needs write access
-    steps:
-      - uses: actions/checkout@v5
-
-      - uses: dtolnay/rust-toolchain@stable
-
-      - uses: Swatinem/rust-cache@v2
-
-      - name: Install system dependencies
-        if: runner.os == 'Linux'
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            pkg-config \
-            libfontconfig1-dev \
-            libx11-xcb-dev \
-            libx11-dev \
-            libxcursor-dev \
-            libxkbcommon-x11-dev \
-            libxrandr-dev \
-            libwayland-dev \
-            wayland-protocols \
-            libgl1-mesa-dev
-
-      # Only runs on Linux (the action has `if: runner.os == 'linux'` built in)
-      - uses: rui314/setup-mold@v1
-        with:
-          make-default: false
-
-      - name: Get binary name
-        id: bin
-        shell: bash
-        run: |
-          echo "name=$(grep '^name' Cargo.toml | head -1 | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
-
-      - name: Build
-        run: cargo build --release --locked --target ${{ matrix.target }}
-
-      - name: Package
-        shell: bash
-        run: |
-          set -euo pipefail
-          BIN="target/${{ matrix.target }}/release/${{ steps.bin.outputs.name }}"
-          [[ "$RUNNER_OS" == "Windows" ]] && BIN="${BIN}.exe"
-          cd target/${{ matrix.target }}/release
-          if [[ "${{ matrix.archive }}" == "zip" ]]; then
-            7z a -tzip ${{ steps.bin.outputs.name }}-${{ matrix.target }}.zip $(basename "$BIN")
-          else
-            tar czf ${{ steps.bin.outputs.name }}-${{ matrix.target }}.tar.gz $(basename "$BIN")
-          fi
-
-      - name: Upload to release
-        uses: softprops/action-gh-release@v3
-        with:
-          files: |
-            target/${{ matrix.target }}/release/${{ steps.bin.outputs.name }}-${{ matrix.target }}.tar.gz
-            target/${{ matrix.target }}/release/${{ steps.bin.outputs.name }}-${{ matrix.target }}.zip

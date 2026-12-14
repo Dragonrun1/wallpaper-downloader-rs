@@ -1,0 +1,148 @@
+name: Release
+
+# Pushing a tag like v0.2.0 builds the app for every platform and publishes a
+# GitHub release. "Run workflow" on this page does the same builds without
+# publishing anything, to try the packaging.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  ci:
+    name: Checks
+    uses: ./.github/workflows/ci.yml
+
+  version:
+    name: Check the version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      name: ${{ steps.package.outputs.name }}
+      version: ${{ steps.package.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Read the package name and version
+        id: package
+        shell: bash
+        run: |
+          name=$(sed -n 's/^name = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == "tag" && "$GITHUB_REF_NAME" != "v$version" ]]; then
+            echo "::error::The tag $GITHUB_REF_NAME does not match version $version in Cargo.toml"
+            exit 1
+          fi
+
+  build:
+    name: Build (${{ matrix.name }})
+    needs: [ci, version]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Only the latest system images are used. Older systems build from
+          # source (see the README). The ARM image has no "latest" name: it is
+          # the same Ubuntu release as ubuntu-latest, so move it along with that one.
+          - { name: linux-x86_64, os: ubuntu-latest, target: x86_64-unknown-linux-gnu, archive: tar.gz }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, archive: tar.gz }
+          - { name: macos-aarch64, os: macos-latest, target: aarch64-apple-darwin, archive: tar.gz }
+          - { name: windows-x86_64, os: windows-latest, target: x86_64-pc-windows-msvc, archive: zip }
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          key: ${{ matrix.target }}
+
+      - uses: ./.github/actions/linux-deps
+
+      - name: Build
+        run: cargo build --release --locked --target ${{ matrix.target }}
+
+      - name: Package
+        shell: bash
+        env:
+          NAME: ${{ needs.version.outputs.name }}
+          VERSION: ${{ needs.version.outputs.version }}
+          TARGET: ${{ matrix.target }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: |
+          set -euo pipefail
+          pkg="$NAME-$VERSION-$TARGET"
+          mkdir -p "dist/$pkg"
+
+          bin="$NAME"
+          if [[ "$RUNNER_OS" == "Windows" ]]; then bin="$NAME.exe"; fi
+          cp "target/$TARGET/release/$bin" "dist/$pkg/"
+          cp LICENSE README.md "dist/$pkg/"
+
+          # What a Linux desktop needs to list the app and show its icon.
+          if [[ "$RUNNER_OS" == "Linux" ]]; then
+            cp packaging/linux/*.desktop "dist/$pkg/"
+            cp ui/images/wallpaper_icon_128.png "dist/$pkg/$NAME.png"
+          fi
+
+          cd dist
+          if [[ "$ARCHIVE" == "zip" ]]; then
+            file="$pkg.zip"
+            7z a -tzip "$file" "$pkg"
+          else
+            file="$pkg.tar.gz"
+            tar czf "$file" "$pkg"
+          fi
+          rm -r "$pkg"
+
+          if command -v sha256sum > /dev/null; then
+            sha256sum "$file" > "$file.sha256"
+          else
+            shasum -a 256 "$file" > "$file.sha256"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: package-${{ matrix.name }}
+          path: dist/*
+          if-no-files-found: error
+
+  publish:
+    name: Publish the release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # the only job that may change the repository
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          pattern: package-*
+          merge-multiple: true
+
+      - name: Combine the checksums
+        run: |
+          cd dist
+          cat ./*.sha256 > SHA256SUMS
+          rm ./*.sha256
+
+      - uses: softprops/action-gh-release@v3
+        with:
+          files: dist/*
+          generate_release_notes: true
+          # A tag like v0.2.0-rc1 is published as a pre-release.
+          prerelease: ${{ contains(github.ref_name, '-') }}

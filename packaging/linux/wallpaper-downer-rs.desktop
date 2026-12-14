@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Wallpaper Downloader
+GenericName=Wallpaper Manager
+Comment=Downloads wallpapers and changes your desktop background
+Exec=wallpaper-downloader-rs
+Icon=wallpaper-downloader-rs
+Terminal=false
+Categories=Utility;Graphics;
+Keywords=wallpaper;background;desktop;
