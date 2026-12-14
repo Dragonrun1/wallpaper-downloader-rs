@@ -22,6 +22,8 @@ Download the archive for your system from the [Releases page](https://github.com
 
 The downloads are built on current systems (Ubuntu 24.04, recent Windows and macOS) and only those are supported. On an older system, or one that isn't listed, [build it from source](#building-from-source).
 
+On Debian, Ubuntu, and their relatives there is also a `.deb` package, `wallpaper-downloader-rs_<version>-1_amd64.deb` (or `_arm64.deb` for ARM); see [Debian and Ubuntu](#debian-and-ubuntu).
+
 Each release also has a `SHA256SUMS` file. On Linux you can check your download with `sha256sum -c SHA256SUMS --ignore-missing`; on Windows, `Get-FileHash <file>` in PowerShell prints the value to compare by eye.
 
 ### Windows
@@ -39,7 +41,17 @@ xattr -d com.apple.quarantine wallpaper-downloader-rs
 
 The icon appears in the menu bar.
 
-### Linux
+### Debian and Ubuntu
+
+Download the `.deb` for your processor and install it, which also installs the libraries it needs:
+
+```sh
+sudo apt install ./wallpaper-downloader-rs_<version>-1_amd64.deb
+```
+
+The app then appears in your application menu with its icon. To remove it, run `sudo apt remove wallpaper-downloader-rs`. The package is built on Ubuntu 24.04, so it needs Ubuntu 24.04 or newer, Debian 13 or newer, or a distribution based on one of those, such as Linux Mint 22. On anything older, build it from source.
+
+### Linux (other distributions)
 
 Unpack the archive and run `./wallpaper-downloader-rs`. To have it show up in your application menu with its icon, copy three files into your home folder:
 
@@ -85,7 +97,7 @@ On Linux the settings are in `~/.config/wallpaper-downloader-rs/` and the rest i
 
 ## Building from Source
 
-You need Rust 1.95 or newer (install it with [rustup](https://rustup.rs)) and an internet connection, because the first build downloads prebuilt graphics libraries and takes a while.
+You need Rust 1.95 or newer (install it with [rustup](https://rustup.rs)) and an internet connection, because the first build downloads prebuilt graphics libraries and takes awhile.
 
 ### Linux
 
@@ -160,4 +172,4 @@ Use the same variable with `cargo run`, `cargo test` and `cargo clippy`.
 1. Change `version` in `Cargo.toml`, commit it, and push.
 2. Tag that commit as `v` plus the version, for example `v0.2.0`, and push the tag.
 
-The Release workflow then runs the checks, builds the app for every platform, and publishes a GitHub release with the archives and `SHA256SUMS`. A tag with a suffix, such as `v0.2.0-rc1`, is published as a pre-release. The workflow stops if the tag doesn't match the version in `Cargo.toml`. To try the builds without publishing anything, use **Run workflow** on the Release page.
+The Release workflow then runs the checks, builds the app for every platform, and publishes a GitHub release with the archives and `SHA256SUMS`. A tag with a suffix, such as `v0.2.0-rc1`, is published as a prerelease. The workflow stops if the tag doesn't match the version in `Cargo.toml`. To try the builds without publishing anything, use **Run workflow** on the Release page.

@@ -107,11 +107,28 @@ jobs:
           fi
           rm -r "$pkg"
 
-          if command -v sha256sum > /dev/null; then
-            sha256sum "$file" > "$file.sha256"
-          else
-            shasum -a 256 "$file" > "$file.sha256"
-          fi
+      # The settings for the package are in Cargo.toml, under [package.metadata.deb].
+      - name: Install cargo-deb
+        if: runner.os == 'Linux'
+        uses: taiki-e/cache-cargo-install-action@v3
+        with:
+          tool: cargo-deb
+
+      - name: Debian package
+        if: runner.os == 'Linux'
+        run: cargo deb --no-build --target ${{ matrix.target }} --output dist
+
+      - name: Checksums
+        shell: bash
+        run: |
+          cd dist
+          for file in *; do
+            if command -v sha256sum > /dev/null; then
+              sha256sum "$file" > "$file.sha256"
+            else
+              shasum -a 256 "$file" > "$file.sha256"
+            fi
+          done
 
       - uses: actions/upload-artifact@v7
         with:
