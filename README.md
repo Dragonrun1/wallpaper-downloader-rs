@@ -22,7 +22,7 @@ Download the archive for your system from the [Releases page](https://github.com
 
 The downloads are built on current systems (Ubuntu 24.04, recent Windows and macOS) and only those are supported. On an older system, or one that isn't listed, [build it from source](#building-from-source).
 
-On Debian, Ubuntu, and their relatives there is also a `.deb` package, `wallpaper-downloader-rs_<version>-1_amd64.deb` (or `_arm64.deb` for ARM); see [Debian and Ubuntu](#debian-and-ubuntu).
+On Linux there are also native packages: a `.deb` (`wallpaper-downloader-rs_<version>-1_amd64.deb`, or `_arm64.deb` for ARM) for [Debian and Ubuntu](#debian-and-ubuntu), and an `.rpm` (`wallpaper-downloader-rs-<version>-1.x86_64.rpm`, or `.aarch64.rpm`) for [Fedora and openSUSE](#fedora-opensuse-and-other-rpm-distributions). [Arch Linux](#arch-linux) builds from a `PKGBUILD`.
 
 Each release also has a `SHA256SUMS` file. On Linux you can check your download with `sha256sum -c SHA256SUMS --ignore-missing`; on Windows, `Get-FileHash <file>` in PowerShell prints the value to compare by eye.
 
@@ -50,6 +50,32 @@ sudo apt install ./wallpaper-downloader-rs_<version>-1_amd64.deb
 ```
 
 The app then appears in your application menu with its icon. To remove it, run `sudo apt remove wallpaper-downloader-rs`. The package is built on Ubuntu 24.04, so it needs Ubuntu 24.04 or newer, Debian 13 or newer, or a distribution based on one of those, such as Linux Mint 22. On anything older, build it from source.
+
+### Fedora, openSUSE and other RPM distributions
+
+Download the `.rpm` for your processor and install it:
+
+```sh
+# Fedora, RHEL and relatives
+sudo dnf install ./wallpaper-downloader-rs-<version>-1.x86_64.rpm
+
+# openSUSE (the package isn't signed)
+sudo zypper install --allow-unsigned-rpm ./wallpaper-downloader-rs-<version>-1.x86_64.rpm
+```
+
+The libraries it needs are installed with it. The package is built on Ubuntu 24.04, so it needs a distribution with glibc 2.39 or newer, for example Fedora 40 or newer or openSUSE Tumbleweed. On an older one, build it from source. To remove it, use `sudo dnf remove wallpaper-downloader-rs` or `sudo zypper remove wallpaper-downloader-rs`.
+
+### Arch Linux
+
+There is a `PKGBUILD` in `packaging/arch/` that builds the tagged release from source:
+
+```sh
+git clone https://github.com/Dragonrun1/wallpaper-downloader-rs.git
+cd wallpaper-downloader-rs/packaging/arch
+makepkg -si
+```
+
+The first build takes a while, because it downloads prebuilt graphics libraries and compiles everything else.
 
 ### Linux (other distributions)
 
@@ -97,7 +123,7 @@ On Linux the settings are in `~/.config/wallpaper-downloader-rs/` and the rest i
 
 ## Building from Source
 
-You need Rust 1.95 or newer (install it with [rustup](https://rustup.rs)) and an internet connection, because the first build downloads prebuilt graphics libraries and takes awhile.
+You need Rust 1.95 or newer (install it with [rustup](https://rustup.rs)) and an internet connection, because the first build downloads prebuilt graphics libraries and takes a while.
 
 ### Linux
 
@@ -169,7 +195,7 @@ Use the same variable with `cargo run`, `cargo test` and `cargo clippy`.
 
 ## Making a Release
 
-1. Change `version` in `Cargo.toml`, commit it, and push.
+1. Change `version` in `Cargo.toml` and `pkgver` in `packaging/arch/PKGBUILD`, commit them, and push.
 2. Tag that commit as `v` plus the version, for example `v0.2.0`, and push the tag.
 
-The Release workflow then runs the checks, builds the app for every platform, and publishes a GitHub release with the archives and `SHA256SUMS`. A tag with a suffix, such as `v0.2.0-rc1`, is published as a prerelease. The workflow stops if the tag doesn't match the version in `Cargo.toml`. To try the builds without publishing anything, use **Run workflow** on the Release page.
+The Release workflow then runs the checks, builds the app for every platform, and publishes a GitHub release with the archives, the `.deb` and `.rpm` packages, and `SHA256SUMS`. Once the tag is on GitHub, run `updpkgsums` in `packaging/arch/` and commit the new checksum. A tag with a suffix, such as `v0.2.0-rc1`, is published as a pre-release. The workflow stops if the tag doesn't match the version in `Cargo.toml`. To try the builds without publishing anything, use **Run workflow** on the Release page.
