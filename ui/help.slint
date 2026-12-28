@@ -1,4 +1,10 @@
-import { Button, GroupBox, HorizontalBox, ScrollView, VerticalBox } from "std-widgets.slint";
+import {
+    Button,
+    GroupBox,
+    HorizontalBox,
+    ScrollView,
+    VerticalBox,
+} from "std-widgets.slint";
 
 export global HelpState {
     // True the first time the app runs, when this tab opens by itself.
@@ -44,7 +50,7 @@ export component HelpPage inherits Rectangle {
         VerticalBox {
             alignment: start;
 
-            if HelpState.first-run : Rectangle {
+            if HelpState.first-run: Rectangle {
                 background: Colors.green.with-alpha(0.2);
                 border-radius: 4px;
 

@@ -1,10 +1,26 @@
 export { Interval, IntervalUnit } from "components/interval.slint";
 export { DirectoriesState, FavoritesMoveResult } from "directories.slint";
-export { GalleryItem, GalleryOrder, WallpapersState, PreviewWindow } from "wallpapers.slint";
+export {
+    GalleryItem,
+    GalleryOrder,
+    WallpapersState,
+    PreviewWindow,
+} from "wallpapers.slint";
 export { GeneralState } from "general.slint";
 export { HelpState } from "help.slint";
-export { ProvidersState, ProviderCard, ResolutionPolicy, TargetSize } from "providers.slint";
-export { ChangeOrder, ChangerState, MonitorMode, ScreenMapData, ScreenTile } from "changer.slint";
+export {
+    ProvidersState,
+    ProviderCard,
+    ResolutionPolicy,
+    TargetSize,
+} from "providers.slint";
+export {
+    ChangeOrder,
+    ChangerState,
+    MonitorMode,
+    ScreenMapData,
+    ScreenTile,
+} from "changer.slint";
 import { ChangerPage } from "changer.slint";
 import { DirectoriesPage } from "directories.slint";
 import { GeneralPage } from "general.slint";
@@ -22,7 +38,7 @@ component AboutPage inherits Rectangle {
 
 export component MainWindow inherits Window {
     title: @tr("Wallpaper Download Manager");
-    icon: @image-url("./images/wallpaper_icon_128.png");
+    icon: @image-url("images/wallpaper-icon-128.png");
     min-height: 480px;
     min-width: 640px;
     preferred-height: 600px;
@@ -43,7 +59,7 @@ export component MainWindow inherits Window {
 
     changed current-tab => { root.tab-changed(); }
 
-    if !root.rebuilding : TabWidget {
+    if !root.rebuilding: TabWidget {
         current-index <=> root.current-tab;
 
         Tab {
@@ -92,11 +108,12 @@ export component MainWindow inherits Window {
 
 export component AppTray inherits SystemTrayIcon {
     in property <int> icon-size: 64;
-    icon: root.icon-size <= 16 ? @image-url("./images/wallpaper_icon_16.png")
-        : root.icon-size <= 24 ? @image-url("./images/wallpaper_icon_24.png")
-        : root.icon-size <= 32 ? @image-url("./images/wallpaper_icon_32.png")
-        : root.icon-size <= 64 ? @image-url("./images/wallpaper_icon_64.png")
-        : @image-url("./images/wallpaper_icon_128.png");
+    icon: root.icon-size <= 16 ? @image-url("images/wallpaper-icon-16.png")
+        : root.icon-size <= 24 ? @image-url("images/wallpaper-icon-24.png")
+        : root.icon-size <= 32 ? @image-url("images/wallpaper-icon-32.png")
+        : root.icon-size <= 64 ? @image-url("images/wallpaper-icon-64.png")
+        : root.icon-size <= 128 ? @image-url("images/wallpaper-icon-128.png")
+        : @image-url("images/wallpaper-icon-256.png");
     tooltip: "Wallpaper Download Manager";
 
     callback change-now();
@@ -120,7 +137,7 @@ export component AppTray inherits SystemTrayIcon {
 
         MenuItem {
             title: @tr("Settings…");
-            icon: @image-url("images/square-settings.svg");
+            icon: @image-url("images/square-cog.svg");
             activated => { root.open-tab(-1); }
         }
 

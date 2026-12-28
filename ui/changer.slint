@@ -188,9 +188,8 @@ export component ChangerPage inherits Rectangle {
                     Text {
                         text: @tr("Primary folder: ") + (
                             DirectoriesState.is-download-primary
-                                ? (DirectoriesState.download-dir != "" ? DirectoriesState.download-dir : @tr("Not set"))
-                                : (DirectoriesState.changer-dir != "" ? DirectoriesState.changer-dir : @tr("Not set"))
-                        );
+                            ? (DirectoriesState.download-dir != "" ? DirectoriesState.download-dir : @tr("Not set"))
+                            : (DirectoriesState.changer-dir != "" ? DirectoriesState.changer-dir : @tr("Not set")));
                         wrap: word-wrap;
                     }
 

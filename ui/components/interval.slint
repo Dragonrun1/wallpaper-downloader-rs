@@ -11,6 +11,6 @@ export enum IntervalUnit {
 @rust-attr(derive(Eq, Ord, PartialOrd, serde::Serialize, serde::Deserialize))
 @rust-attr(serde(rename_all = "snake_case"))
 export struct Interval {
-    every: int,
-    unit: IntervalUnit,
+        every: int,
+        unit: IntervalUnit,
 }

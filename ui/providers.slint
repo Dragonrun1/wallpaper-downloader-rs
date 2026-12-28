@@ -48,7 +48,7 @@ export struct ProviderCard {
 }
 
 // Which image sizes a provider may download. Saved in the config by name.
-@ rust-attr (derive(Eq, serde::Serialize, serde::Deserialize))
+@rust-attr(derive(Eq, serde::Serialize, serde::Deserialize))
 @rust-attr(serde(rename_all = "snake_case"))
 export enum ResolutionPolicy {
     // Don't care about size.
@@ -229,7 +229,9 @@ export component ProvidersPage inherits Rectangle {
 
                         Button {
                             text: ProvidersState.busy ? @tr("Checking…") : @tr("Download now");
-                            icon: Theme.is-dark-theme ? @image-url("images/download.svg") : @image-url("images/light/download.svg");
+                            icon: Theme.is-dark-theme
+                                ? @image-url("images/download.svg")
+                                : @image-url("images/light/download.svg");
                             enabled: !ProvidersState.busy;
                             clicked => { ProvidersState.download-now(); }
                         }
@@ -320,7 +322,9 @@ export component ProvidersPage inherits Rectangle {
 
                             Button {
                                 text: @tr("Remove");
-                                icon: Theme.is-dark-theme ? @image-url("images/monitor-x.svg") : @image-url("images/light/monitor-x.svg");
+                                icon: Theme.is-dark-theme
+                                    ? @image-url("images/monitor-x.svg")
+                                    : @image-url("images/light/monitor-x.svg");
                                 clicked => { ProvidersState.remove-target(i); }
                             }
                         }
@@ -329,13 +333,17 @@ export component ProvidersPage inherits Rectangle {
 
                             Button {
                                 text: @tr("Add size");
-                                icon: Theme.is-dark-theme ? @image-url("images/monitor-cog.svg") : @image-url("images/light/monitor-cog.svg");
+                                icon: Theme.is-dark-theme
+                                    ? @image-url("images/monitor-cog.svg")
+                                    : @image-url("images/light/monitor-cog.svg");
                                 clicked => { ProvidersState.add-target(); }
                             }
 
                             Button {
                                 text: @tr("Rescan monitors");
-                                icon: Theme.is-dark-theme ? @image-url("images/monitor-check.svg") : @image-url("images/light/monitor-check.svg");
+                                icon: Theme.is-dark-theme
+                                    ? @image-url("images/monitor-check.svg")
+                                    : @image-url("images/light/monitor-check.svg");
                                 clicked => { ProvidersState.reset-targets(); }
                             }
                         }

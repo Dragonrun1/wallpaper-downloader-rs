@@ -27,8 +27,8 @@ export component FolderPickerField inherits HorizontalBox {
         text: @tr("Browse…");
         enabled: root.disable ? false : true;
         icon: Theme.is-dark-theme
-            ? @image-url("../images/folder-search-2.svg")
-            : @image-url("../images/light/folder-search-2.svg");
+            ? @image-url("../images/folder-search.svg")
+            : @image-url("../images/light/folder-search.svg");
         clicked => { root.browse(); }
     }
 }

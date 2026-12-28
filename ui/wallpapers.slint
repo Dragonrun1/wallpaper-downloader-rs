@@ -1,5 +1,16 @@
-import { Button, CheckBox, ComboBox, HorizontalBox, LineEdit, Palette, ScrollView, SpinBox, VerticalBox } from "std-widgets.slint";
+import {
+    Button,
+    CheckBox,
+    ComboBox,
+    HorizontalBox,
+    LineEdit,
+    Palette,
+    ScrollView,
+    SpinBox,
+    VerticalBox,
+} from "std-widgets.slint";
 import { Hint } from "components/hint.slint";
+import { Theme } from "theme.slint";
 
 export struct GalleryItem {
     key: string,
@@ -11,7 +22,7 @@ export struct GalleryItem {
     author: string,
     tags: string,
     favorite: bool,
-    tracked: bool,          // false: the app has no record of it, so no favorite
+    tracked: bool, // false: the app has no record of it, so no favorite
     has-page: bool,
     has-author-link: bool,
 }
@@ -44,34 +55,34 @@ export global WallpapersState {
     in property <string> status;
 
     // paging
-    in-out property <int> page-number: 1;           // counting from 1
+    in-out property <int> page-number: 1; // counting from 1
     in property <int> page-count: 1;
-    in property <[string]> page-size-options;       // from the list in Rust
-    in-out property <int> page-size-index: 1;       // which of page-size-options
+    in property <[string]> page-size-options; // from the list in Rust
+    in-out property <int> page-size-index: 1; // which of page-size-options
 
     // preview of the selected picture
     in-out property <bool> previewing: false;
     in property <image> preview-image;
     in property <bool> has-preview: false;
     in property <[DetailLine]> detail-lines;
-    in property <string> preview-position;          // "12 of 212"
+    in property <string> preview-position; // "12 of 212"
     in property <bool> has-previous: false;
     in property <bool> has-next: false;
 
     callback filters-changed();
     callback refresh();
     callback toggle-favorite(int);
-    callback set-wallpaper(int, bool);              // index, primary screen only?
+    callback set-wallpaper(int, bool); // index, primary screen only?
     callback delete-item(int);
     callback open-page(int);
     callback open-author(int);
     callback open-folder();
-    callback go-to-page(int);                       // counting from 1
-    callback step-page(int);                        // -1 or 1
+    callback go-to-page(int); // counting from 1
+    callback step-page(int); // -1 or 1
     callback page-size-changed();
     callback open-preview(int);
     callback close-preview();
-    callback step-preview(int);                     // -1 or 1
+    callback step-preview(int); // -1 or 1
 }
 
 component Card inherits Rectangle {
@@ -98,11 +109,11 @@ component Card inherits Rectangle {
 
         Rectangle {
             height: 120px;
-            if root.item.has-thumb : Image {
+            if root.item.has-thumb: Image {
                 source: root.item.thumb;
                 image-fit: contain;
             }
-            if !root.item.has-thumb : Text {
+            if !root.item.has-thumb: Text {
                 text: "…";
                 color: Palette.foreground;
                 opacity: 0.4;
@@ -110,11 +121,13 @@ component Card inherits Rectangle {
                 vertical-alignment: center;
             }
         }
+
         Text {
             text: root.item.title;
             overflow: elide;
             font-size: 12px;
         }
+
         Text {
             text: root.item.size;
             font-size: 10px;
@@ -122,20 +135,29 @@ component Card inherits Rectangle {
         }
     }
 
-    if root.item.tracked : Rectangle {
+    if root.item.tracked: Rectangle {
         x: root.width - self.width - 6px;
         y: 6px;
         width: 26px;
         height: 26px;
         border-radius: 13px;
-        background: Palette.background.with-alpha(0.7);
-        Text {
-            text: root.item.favorite ? "★" : "☆";
-            font-size: 16px;
-            color: root.item.favorite ? #f5b301 : Palette.foreground;
-            horizontal-alignment: center;
-            vertical-alignment: center;
+        background: Palette.background.with-alpha(0.8);
+
+        private property <image> favor: {
+            if Theme.is-dark-theme {
+                return root.item.favorite
+                    ? @image-url("images/favorite-on.svg")
+                    : @image-url("images/favorite-off.svg");
+            }
+            return root.item.favorite
+                ? @image-url("images/light/favorite-on.svg")
+                : @image-url("images/light/favorite-off.svg");
         }
+
+        Image {
+            source: favor;
+        }
+
         TouchArea {
             clicked => { root.favorite(); }
         }
@@ -157,43 +179,77 @@ component ItemActions inherits VerticalLayout {
         primary: true;
         clicked => { WallpapersState.set-wallpaper(root.index, false); }
     }
+
     Button {
         text: @tr("Set on primary screen");
         clicked => { WallpapersState.set-wallpaper(root.index, true); }
     }
-    if root.item.tracked : Button {
-        text: root.item.favorite ? @tr("★ Remove from favorites") : @tr("☆ Add to favorites");
+
+    private property <image> favor: {
+        if Theme.is-dark-theme {
+            return root.item.favorite
+                ? @image-url("images/favorite-on.svg")
+                : @image-url("images/favorite-off.svg");
+        }
+        return root.item.favorite
+            ? @image-url("images/light/favorite-on.svg")
+            : @image-url("images/light/favorite-off.svg");
+    }
+    if root.item.tracked: Button {
+        icon: favor;
+        text: root.item.favorite
+            ? @tr("Remove from favorites")
+            : @tr("Add to favorites");
         clicked => { WallpapersState.toggle-favorite(root.index); }
     }
-    if root.item.has-page : Button {
+    if root.item.has-page: Button {
+        icon: Theme.is-dark-theme
+            ? @image-url("images/external-link.svg")
+            : @image-url("images/light/external-link.svg");
         text: @tr("Open its web page");
         clicked => { WallpapersState.open-page(root.index); }
     }
-    if root.item.has-author-link : Button {
+    if root.item.has-author-link: Button {
+        icon: Theme.is-dark-theme
+            ? @image-url("images/external-link.svg")
+            : @image-url("images/light/external-link.svg");
         text: @tr("Open the author's page");
         clicked => { WallpapersState.open-author(root.index); }
     }
-    if !root.confirming : Button {
+    if !root.confirming: Button {
+        icon: Theme.is-dark-theme
+            ? @image-url("images/trash-x.svg")
+            : @image-url("images/light/trash-x.svg");
         text: @tr("Delete…");
         clicked => { root.confirming = true; }
     }
-    if root.confirming : VerticalLayout {
+    if root.confirming: VerticalLayout {
         spacing: 6px;
+
         Hint {
             text: root.item.tracked
                 ? @tr("Delete this file? It won't be downloaded again.")
                 : @tr("Delete this file?");
         }
+
         HorizontalLayout {
             spacing: 6px;
+
             Button {
+            icon: Theme.is-dark-theme
+                ? @image-url("images/trash-x.svg")
+                : @image-url("images/light/trash-x.svg");
                 text: @tr("Delete");
                 clicked => {
                     root.confirming = false;
                     WallpapersState.delete-item(root.index);
                 }
             }
+
             Button {
+            icon: Theme.is-dark-theme
+                ? @image-url("images/circle-x.svg")
+                : @image-url("images/light/circle-x.svg");
                 text: @tr("Cancel");
                 clicked => { root.confirming = false; }
             }
@@ -209,32 +265,39 @@ component PageBar inherits HorizontalLayout {
         enabled: WallpapersState.page-number > 1;
         clicked => { WallpapersState.step-page(-1); }
     }
+
     Text {
         text: @tr("Page");
         vertical-alignment: center;
     }
+
     SpinBox {
         value <=> WallpapersState.page-number;
         minimum: 1;
         maximum: WallpapersState.page-count;
         edited(v) => { WallpapersState.go-to-page(v); }
     }
+
     Text {
         text: @tr("of ") + WallpapersState.page-count;
         vertical-alignment: center;
     }
+
     Button {
         text: "▶";
         enabled: WallpapersState.page-number < WallpapersState.page-count;
         clicked => { WallpapersState.step-page(1); }
     }
+
     Rectangle {
         horizontal-stretch: 1;
     }
+
     Text {
         text: @tr("Per page");
         vertical-alignment: center;
     }
+
     ComboBox {
         model: WallpapersState.page-size-options;
         current-index <=> WallpapersState.page-size-index;
@@ -254,29 +317,35 @@ component GalleryView inherits VerticalBox {
             horizontal-stretch: 1;
             edited(t) => { WallpapersState.filters-changed(); }
         }
+
         Button {
             text: @tr("Refresh");
             clicked => { WallpapersState.refresh(); }
         }
+
         Button {
             text: @tr("Open folder");
             clicked => { WallpapersState.open-folder(); }
         }
     }
+
     HorizontalBox {
         Text {
             text: @tr("Source");
             vertical-alignment: center;
         }
+
         ComboBox {
             model: WallpapersState.source-options;
             current-index <=> WallpapersState.source-index;
             selected(v) => { WallpapersState.filters-changed(); }
         }
+
         Text {
             text: @tr("Sort by date");
             vertical-alignment: center;
         }
+
         ComboBox {
             model: [@tr("Newest first"), @tr("Oldest first")];
             current-index: WallpapersState.sort-order == GalleryOrder.newest-first ? 0 : 1;
@@ -285,11 +354,13 @@ component GalleryView inherits VerticalBox {
                 WallpapersState.filters-changed();
             }
         }
+
         CheckBox {
             text: @tr("Favorites only");
             checked <=> WallpapersState.favorites-only;
             toggled => { WallpapersState.filters-changed(); }
         }
+
         Rectangle {
             horizontal-stretch: 1;
         }
@@ -306,7 +377,7 @@ component GalleryView inherits VerticalBox {
                 content-width: grid-area.width;
                 content-height: max(grid-area.height, ceil(WallpapersState.items.length / root.columns) * root.cell-h);
 
-                for item[i] in WallpapersState.items : Card {
+                for item[i] in WallpapersState.items: Card {
                     x: mod(i, root.columns) * root.cell-w;
                     y: floor(i / root.columns) * root.cell-h;
                     item: item;
@@ -315,14 +386,14 @@ component GalleryView inherits VerticalBox {
                     favorite => { WallpapersState.toggle-favorite(i); }
                 }
             }
-            if WallpapersState.items.length == 0 : Text {
+
+            if WallpapersState.items.length == 0: Text {
                 text: @tr("No wallpapers to show yet.");
                 opacity: 0.6;
                 horizontal-alignment: center;
                 vertical-alignment: center;
             }
         }
-
     }
 
     PageBar { }
@@ -360,13 +431,13 @@ component PreviewView inherits VerticalBox {
                 border-color: Palette.border;
                 clip: true;
 
-                if root.has-preview : Image {
+                if root.has-preview: Image {
                     width: 100%;
                     height: 100%;
                     source: root.preview-image;
                     image-fit: contain;
                 }
-                if !root.has-preview && root.item.has-thumb : Image {
+                if !root.has-preview && root.item.has-thumb: Image {
                     width: 100%;
                     height: 100%;
                     source: root.item.thumb;
@@ -374,7 +445,7 @@ component PreviewView inherits VerticalBox {
                 }
             }
 
-            if !root.has-preview : Text {
+            if !root.has-preview: Text {
                 text: @tr("Loading preview…");
                 horizontal-alignment: center;
                 opacity: 0.7;
@@ -383,11 +454,13 @@ component PreviewView inherits VerticalBox {
             HorizontalLayout {
                 spacing: 8px;
                 alignment: center;
+
                 Button {
                     text: @tr("◀ Previous");
                     enabled: root.has-previous;
                     clicked => { WallpapersState.step-preview(-1); }
                 }
+
                 Rectangle {
                     min-width: 108px;
                     height: max(pos-text.preferred-height + 8px, 28px);
@@ -405,6 +478,7 @@ component PreviewView inherits VerticalBox {
                         vertical-alignment: center;
                     }
                 }
+
                 Button {
                     text: @tr("Next ▶");
                     enabled: root.has-next;
@@ -421,17 +495,20 @@ component PreviewView inherits VerticalBox {
                 text: @tr("Close");
                 clicked => { WallpapersState.close-preview(); }
             }
+
             ScrollView {
                 VerticalLayout {
                     spacing: 4px;
-                    for line in root.detail-lines : HorizontalLayout {
+                    for line in root.detail-lines: HorizontalLayout {
                         spacing: 8px;
+
                         Text {
                             text: line.label;
                             width: 84px;
                             opacity: 0.6;
                             font-size: 12px;
                         }
+
                         Text {
                             text: line.value;
                             wrap: word-wrap;
@@ -441,10 +518,12 @@ component PreviewView inherits VerticalBox {
                     }
                 }
             }
+
             ItemActions {
                 item: root.item;
                 index: root.index;
             }
+
             Rectangle {
                 vertical-stretch: 1;
             }

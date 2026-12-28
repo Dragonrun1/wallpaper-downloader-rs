@@ -170,11 +170,11 @@ export component DirectoriesPage inherits Rectangle {
                         }
                     }
 
-                    if DirectoriesState.moving-favorites : Text {
+                    if DirectoriesState.moving-favorites: Text {
                         text: @tr("Moving favorites…");
                     }
 
-                    if DirectoriesState.has-favorites-result : Text {
+                    if DirectoriesState.has-favorites-result: Text {
                         wrap: word-wrap;
                         text: @tr("Moved {}, already there {}, not found {}, failed {}.",
                             DirectoriesState.favorites-result.moved,
@@ -183,7 +183,7 @@ export component DirectoriesPage inherits Rectangle {
                             DirectoriesState.favorites-result.failed);
                     }
 
-                    if DirectoriesState.has-favorites-result && DirectoriesState.favorites-result.error != "" : Text {
+                    if DirectoriesState.has-favorites-result && DirectoriesState.favorites-result.error != "": Text {
                         wrap: word-wrap;
                         text: DirectoriesState.favorites-result.error;
                         color: Colors.orange;
