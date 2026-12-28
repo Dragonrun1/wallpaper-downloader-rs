@@ -40,7 +40,7 @@ pub fn load_table() -> Table {
     FILE.load_toml_or_default()
 }
 
-/// One part's memory: its table in the file, or the defaults if it has none
+/// One part's memory: its table in the file, or the defaults if it has none,
 /// or it is damaged.
 pub fn load<T: DeserializeOwned + Default>(section: &str) -> T {
     section_of(&load_table(), section)

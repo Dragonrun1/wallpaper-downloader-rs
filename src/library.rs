@@ -172,7 +172,7 @@ impl Library {
         }
     }
 
-    /// Entries whose file is in none of `dirs` any more (the user deleted it)
+    /// Entries whose file is not in any of the `dirs` (the user deleted it)
     /// become blocked, so the image isn't downloaded again. Returns how many
     /// were newly blocked. Does nothing if any of the folders is missing, so
     /// an unplugged drive can't block everything.

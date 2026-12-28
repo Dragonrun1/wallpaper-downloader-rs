@@ -249,7 +249,7 @@ mod tests {
             Some(image::ImageFormat::Jpeg)
         );
 
-        // swap the cached thumbnail for a recognisable one: the next load must return it
+        // swap the cached thumbnail for a recognizable one: the next load must return it
         write_png(&thumb_file, 10, 5);
         let again = load(&dir.join("a.png"), Some(&cache), Kind::Thumb).unwrap();
         assert_eq!((again.width, again.height), (10, 5));

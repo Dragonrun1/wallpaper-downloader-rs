@@ -100,7 +100,7 @@ pub fn folder_is_reachable(dir: &Path) -> bool {
 #[derive(Debug, Default, PartialEq, Eq)]
 pub struct MoveReport {
     pub moved: usize,
-    /// Already in the favorites folder.
+    /// Already in the favorites' folder.
     pub already: usize,
     /// The file isn't in any of the folders (the user deleted it).
     pub missing: usize,

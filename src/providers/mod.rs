@@ -294,7 +294,7 @@ pub struct ProviderSettings {
     pub market: Option<String>,
     /// Wallhaven: include "sketchy" images. Off unless asked for.
     pub allow_sketchy: bool,
-    /// Wallhaven: include NSFW images. Only honoured with an API key.
+    /// Wallhaven: include NSFW images. Only honored with an API key.
     pub allow_nsfw: bool,
 }
 

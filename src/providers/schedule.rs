@@ -283,7 +283,7 @@ impl Runs {
         }
     }
 
-    /// Note a failed check. If the service asked us to slow down, honour its
+    /// Note a failed check. If the service asked us to slow down, honor its
     /// `Retry-After`, or wait a growing default when it didn't say.
     pub fn record_failure(
         &mut self,

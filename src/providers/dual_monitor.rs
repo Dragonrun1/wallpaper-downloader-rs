@@ -28,7 +28,7 @@ use scraper::Html;
 use super::scrape::{attrs, fetch_text, join, paged_links, texts, url_id};
 use super::{Capabilities, Ctx, KeyUse, ProviderId, ProviderSettings, Sort, Source, Wallpaper};
 
-const BASE: &str = "http://www.dualmonitorbackgrounds.com/";
+const BASE: &str = "https://www.dualmonitorbackgrounds.com/";
 
 pub struct DualMonitor;
 
@@ -158,12 +158,12 @@ mod tests {
     fn urls_for_each_kind_of_listing() {
         assert_eq!(
             listing_url("", None, 2),
-            "http://www.dualmonitorbackgrounds.com/index.php?sortby=date&latestImagesPage=2"
+            "https://www.dualmonitorbackgrounds.com/index.php?sortby=date&latestImagesPage=2"
         );
         assert!(listing_url("", Some(Sort::Top), 1).contains("sortby=rating"));
         assert_eq!(
             listing_url("deep space", None, 3),
-            "http://www.dualmonitorbackgrounds.com/page/search/deep+AND+space/3"
+            "https://www.dualmonitorbackgrounds.com/page/search/deep+AND+space/3"
         );
         assert_eq!(listing_container("", Some(Sort::Views)), "popular");
         assert_eq!(
@@ -181,8 +181,8 @@ mod tests {
         assert_eq!(
             parse_listing(html, "latest"),
             vec![
-                "http://www.dualmonitorbackgrounds.com/wallpaper-a.php",
-                "http://www.dualmonitorbackgrounds.com/wallpaper-b.php?id=2",
+                "https://www.dualmonitorbackgrounds.com/wallpaper-a.php",
+                "https://www.dualmonitorbackgrounds.com/wallpaper-b.php?id=2",
             ]
         );
         assert_eq!(parse_listing(html, "toprated").len(), 1);
@@ -196,7 +196,7 @@ mod tests {
         let detail = parse_detail(html);
         assert_eq!(
             detail.image.as_deref(),
-            Some("http://www.dualmonitorbackgrounds.com/images/full/abc.jpg")
+            Some("https://www.dualmonitorbackgrounds.com/images/full/abc.jpg")
         );
         assert_eq!(detail.tags, vec!["Space", "Planets"]);
         assert!(parse_detail("<p>nothing</p>").image.is_none());

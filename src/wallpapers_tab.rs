@@ -709,61 +709,24 @@ impl Gallery {
     // ─── Actions ────────────────────────────────────────────────────────────
 
     fn toggle_favorite(&self, index: i32) {
-        let Some(item) = self.item_at(index) else {
-            return;
-        };
-        let Some(entry) = item.entry.clone() else {
-            return;
-        };
+        let Some(item) = self.item_at(index) else { return; };
+        let Some(entry) = item.entry.clone() else { return; };
         let favorite = !entry.favorite;
 
-        // With a separate favorites folder the file moves along with the flag.
-        let dirs = self.saver.directories();
-        let mut new_path = None;
-        if let Some(favorites_dir) = active_favorites_dir(&dirs) {
-            let target_dir = if favorite {
-                favorites_dir
-            } else {
-                PathBuf::from(dirs.download_dir.trim())
-            };
-            let target = target_dir.join(&item.file);
-            if target != item.path {
-                if !folder_is_reachable(&target_dir) {
-                    self.say(
-                        tr!(
-                            "{folder} can't be reached. Is the drive connected?",
-                            folder = target_dir.display()
-                        )
-                        .into_owned(),
-                    );
-                    return;
-                }
-                if let Err(e) = files::move_file(&item.path, &target) {
-                    self.say(
-                        tr!(
-                            "Could not move {title} to {folder}: {error}",
-                            title = item.title(),
-                            folder = target_dir.display(),
-                            error = e
-                        )
-                        .into_owned(),
-                    );
-                    return;
-                }
-                new_path = Some(target);
+        // Move the file if a favorites directory is configured.
+        let new_path = match self.try_move_for_favorite(&item, favorite) {
+            Ok(p) => p,
+            Err(msg) => {
+                self.say(msg);
+                return;
             }
-        }
+        };
 
         self.save_library(|library| {
             library.set_favorite(entry.wallpaper.provider, &entry.wallpaper.id, favorite)
         });
 
-        if let Some(stored) = self
-            .items
-            .borrow_mut()
-            .iter_mut()
-            .find(|i| i.file == entry.file)
-        {
+        if let Some(stored) = self.items.borrow_mut().iter_mut().find(|i| i.file == entry.file) {
             if let Some(e) = stored.entry.as_mut() {
                 e.favorite = favorite;
             }
@@ -772,6 +735,43 @@ impl Gallery {
             }
         }
         self.recompute();
+    }
+
+    /// Moves the file into or out of the favorites' directory.
+    /// Returns the new path (if it changed), or an error message.
+    fn try_move_for_favorite(&self, item: &Item, favorite: bool) -> Result<Option<PathBuf>, String> {
+        let Some(favorites_dir) = active_favorites_dir(&self.saver.directories()) else {
+            return Ok(None);
+        };
+
+        let target_dir = if favorite {
+            favorites_dir
+        } else {
+            PathBuf::from(self.saver.directories().download_dir.trim())
+        };
+
+        let target = target_dir.join(&item.file);
+        if target == item.path {
+            return Ok(None);
+        }
+
+        if !folder_is_reachable(&target_dir) {
+            return Err(tr!(
+            "{folder} can't be reached. Is the drive connected?",
+            folder = target_dir.display()
+        ).into_owned());
+        }
+
+        files::move_file(&item.path, &target).map_err(|e| {
+            tr!(
+            "Could not move {title} to {folder}: {error}",
+            title = item.title(),
+            folder = target_dir.display(),
+            error = e
+        ).into_owned()
+        })?;
+
+        Ok(Some(target))
     }
 
     fn save_library(&self, change: impl FnOnce(&mut Library)) {
@@ -832,7 +832,7 @@ impl Gallery {
 
         let was_previewing = self.previewing.get();
         if was_previewing {
-            // Avoid sync_preview() closing early during recompute() while we pick the neighbour.
+            // Avoid sync_preview() closing early during recompute() while we pick the neighbor.
             self.previewing.set(false);
         }
 

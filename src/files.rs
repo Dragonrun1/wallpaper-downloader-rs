@@ -275,7 +275,7 @@ fn writer_for(path: &Path) -> Arc<WriteBehind> {
 }
 
 /// Writes one file on a background thread. `put` hands over the newest
-/// contents and returns at once. If more arrive while a write is under way,
+/// contents and returns at once. If more arrive while a file write is underway,
 /// only the latest of them is written next, so a burst of saves costs a write
 /// or two and an old snapshot can never land after a newer one.
 struct WriteBehind {
