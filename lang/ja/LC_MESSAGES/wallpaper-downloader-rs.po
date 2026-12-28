@@ -951,15 +951,15 @@ msgctxt "ItemActions"
 msgid "Set on primary screen"
 msgstr "プライマリ画面に設定"
 
-#: ui/wallpapers.slint:165
+#: ui/wallpapers.slint:182
 msgctxt "ItemActions"
-msgid "★ Remove from favorites"
-msgstr "★ お気に入りから削除"
+msgid "Remove from favorites"
+msgstr "お気に入りから削除"
 
-#: ui/wallpapers.slint:165
+#: ui/wallpapers.slint:182
 msgctxt "ItemActions"
-msgid "☆ Add to favorites"
-msgstr "☆ お気に入りに追加"
+msgid "Add to favorites"
+msgstr "お気に入りに追加"
 
 #: ui/wallpapers.slint:169
 msgctxt "ItemActions"
