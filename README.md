@@ -123,7 +123,7 @@ On Linux the settings are in `~/.config/wallpaper-downloader-rs/` and the rest i
 
 ## Building from Source
 
-You need Rust 1.95 or newer (install it with [rustup](https://rustup.rs)) and an internet connection, because the first build downloads prebuilt graphics libraries and takes a while.
+You need Rust 1.95 or newer (install it with [rustup](https://rustup.rs)) and an internet connection, because the first build downloads prebuilt graphics libraries and takes awhile.
 
 ### Linux
 
